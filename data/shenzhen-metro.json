@@ -1,0 +1,2874 @@
+{
+  "city": "深圳",
+  "cityPinyin": "shenzhen",
+  "lines": [
+    {
+      "id": "1",
+      "name": "1号线",
+      "nameEn": "Line 1",
+      "color": "#00ab39",
+      "stations": [
+        {
+          "name": "机场东",
+          "pinyin": "jichangdong",
+          "fullPinyin": "ji chang dong"
+        },
+        {
+          "name": "后瑞",
+          "pinyin": "hourui",
+          "fullPinyin": "hou rui"
+        },
+        {
+          "name": "固戍",
+          "pinyin": "gushu",
+          "fullPinyin": "gu shu"
+        },
+        {
+          "name": "西乡",
+          "pinyin": "xixiang",
+          "fullPinyin": "xi xiang"
+        },
+        {
+          "name": "坪洲",
+          "pinyin": "pingzhou",
+          "fullPinyin": "ping zhou"
+        },
+        {
+          "name": "宝体",
+          "pinyin": "baoti",
+          "fullPinyin": "bao ti"
+        },
+        {
+          "name": "宝安中心",
+          "pinyin": "baoanzhongxin",
+          "fullPinyin": "bao an zhong xin"
+        },
+        {
+          "name": "新安",
+          "pinyin": "xinan",
+          "fullPinyin": "xin an"
+        },
+        {
+          "name": "前海湾",
+          "pinyin": "qianhaiwan",
+          "fullPinyin": "qian hai wan"
+        },
+        {
+          "name": "鲤鱼门",
+          "pinyin": "liyumen",
+          "fullPinyin": "li yu men"
+        },
+        {
+          "name": "大新",
+          "pinyin": "daxin",
+          "fullPinyin": "da xin"
+        },
+        {
+          "name": "桃园",
+          "pinyin": "taoyuan",
+          "fullPinyin": "tao yuan"
+        },
+        {
+          "name": "深大",
+          "pinyin": "shenda",
+          "fullPinyin": "shen da"
+        },
+        {
+          "name": "高新园",
+          "pinyin": "gaoxinyuan",
+          "fullPinyin": "gao xin yuan"
+        },
+        {
+          "name": "白石洲",
+          "pinyin": "baishizhou",
+          "fullPinyin": "bai shi zhou"
+        },
+        {
+          "name": "世界之窗",
+          "pinyin": "shijiezhichuang",
+          "fullPinyin": "shi jie zhi chuang"
+        },
+        {
+          "name": "华侨城",
+          "pinyin": "huaqiaocheng",
+          "fullPinyin": "hua qiao cheng"
+        },
+        {
+          "name": "侨城东",
+          "pinyin": "qiaochengdong",
+          "fullPinyin": "qiao cheng dong"
+        },
+        {
+          "name": "竹子林",
+          "pinyin": "zhuzilin",
+          "fullPinyin": "zhu zi lin"
+        },
+        {
+          "name": "车公庙",
+          "pinyin": "chegongmiao",
+          "fullPinyin": "che gong miao"
+        },
+        {
+          "name": "香蜜湖",
+          "pinyin": "xiangmihu",
+          "fullPinyin": "xiang mi hu"
+        },
+        {
+          "name": "购物公园",
+          "pinyin": "gouwugongyuan",
+          "fullPinyin": "gou wu gong yuan"
+        },
+        {
+          "name": "会展中心",
+          "pinyin": "huizhanzhongxin",
+          "fullPinyin": "hui zhan zhong xin"
+        },
+        {
+          "name": "岗厦",
+          "pinyin": "gangsha",
+          "fullPinyin": "gang sha"
+        },
+        {
+          "name": "华强路",
+          "pinyin": "huaqianglu",
+          "fullPinyin": "hua qiang lu"
+        },
+        {
+          "name": "科学馆",
+          "pinyin": "kexueguan",
+          "fullPinyin": "ke xue guan"
+        },
+        {
+          "name": "大剧院",
+          "pinyin": "dajuyuan",
+          "fullPinyin": "da ju yuan"
+        },
+        {
+          "name": "老街",
+          "pinyin": "laojie",
+          "fullPinyin": "lao jie"
+        },
+        {
+          "name": "国贸",
+          "pinyin": "guomao",
+          "fullPinyin": "guo mao"
+        },
+        {
+          "name": "罗湖",
+          "pinyin": "luohu",
+          "fullPinyin": "luo hu"
+        }
+      ]
+    },
+    {
+      "id": "2",
+      "name": "2号线",
+      "nameEn": "Line 2",
+      "color": "#db6d1c",
+      "stations": [
+        {
+          "name": "赤湾",
+          "pinyin": "chiwan",
+          "fullPinyin": "chi wan"
+        },
+        {
+          "name": "蛇口港",
+          "pinyin": "shekougang",
+          "fullPinyin": "she kou gang"
+        },
+        {
+          "name": "海上世界",
+          "pinyin": "haishangshijie",
+          "fullPinyin": "hai shang shi jie"
+        },
+        {
+          "name": "水湾",
+          "pinyin": "shuiwan",
+          "fullPinyin": "shui wan"
+        },
+        {
+          "name": "东角头",
+          "pinyin": "dongjiaotou",
+          "fullPinyin": "dong jiao tou"
+        },
+        {
+          "name": "湾厦",
+          "pinyin": "wansha",
+          "fullPinyin": "wan sha"
+        },
+        {
+          "name": "海月",
+          "pinyin": "haiyue",
+          "fullPinyin": "hai yue"
+        },
+        {
+          "name": "登良",
+          "pinyin": "dengliang",
+          "fullPinyin": "deng liang"
+        },
+        {
+          "name": "后海",
+          "pinyin": "houhai",
+          "fullPinyin": "hou hai"
+        },
+        {
+          "name": "科苑",
+          "pinyin": "keyuan",
+          "fullPinyin": "ke yuan"
+        },
+        {
+          "name": "红树湾",
+          "pinyin": "hongshuwan",
+          "fullPinyin": "hong shu wan"
+        },
+        {
+          "name": "世界之窗",
+          "pinyin": "shijiezhichuang",
+          "fullPinyin": "shi jie zhi chuang"
+        },
+        {
+          "name": "侨城北",
+          "pinyin": "qiaochengbei",
+          "fullPinyin": "qiao cheng bei"
+        },
+        {
+          "name": "深康",
+          "pinyin": "shenkang",
+          "fullPinyin": "shen kang"
+        },
+        {
+          "name": "安托山",
+          "pinyin": "antuoshan",
+          "fullPinyin": "an tuo shan"
+        },
+        {
+          "name": "侨香",
+          "pinyin": "qiaoxiang",
+          "fullPinyin": "qiao xiang"
+        },
+        {
+          "name": "香蜜",
+          "pinyin": "xiangmi",
+          "fullPinyin": "xiang mi"
+        },
+        {
+          "name": "香梅北",
+          "pinyin": "xiangmeibei",
+          "fullPinyin": "xiang mei bei"
+        },
+        {
+          "name": "景田",
+          "pinyin": "jingtian",
+          "fullPinyin": "jing tian"
+        },
+        {
+          "name": "莲花西",
+          "pinyin": "lianhuaxi",
+          "fullPinyin": "lian hua xi"
+        },
+        {
+          "name": "福田",
+          "pinyin": "futian",
+          "fullPinyin": "fu tian"
+        },
+        {
+          "name": "市民中心",
+          "pinyin": "shiminzhongxin",
+          "fullPinyin": "shi min zhong xin"
+        },
+        {
+          "name": "岗厦北",
+          "pinyin": "gangshabei",
+          "fullPinyin": "gang sha bei"
+        },
+        {
+          "name": "华强北",
+          "pinyin": "huaqiangbei",
+          "fullPinyin": "hua qiang bei"
+        },
+        {
+          "name": "燕南",
+          "pinyin": "yannan",
+          "fullPinyin": "yan nan"
+        },
+        {
+          "name": "大剧院",
+          "pinyin": "dajuyuan",
+          "fullPinyin": "da ju yuan"
+        },
+        {
+          "name": "湖贝",
+          "pinyin": "hubei",
+          "fullPinyin": "hu bei"
+        },
+        {
+          "name": "黄贝岭",
+          "pinyin": "huangbeiling",
+          "fullPinyin": "huang bei ling"
+        },
+        {
+          "name": "新秀",
+          "pinyin": "xinxiu",
+          "fullPinyin": "xin xiu"
+        },
+        {
+          "name": "莲塘口岸",
+          "pinyin": "liantangkouan",
+          "fullPinyin": "lian tang kou an"
+        },
+        {
+          "name": "仙湖路",
+          "pinyin": "xianhulu",
+          "fullPinyin": "xian hu lu"
+        },
+        {
+          "name": "莲塘",
+          "pinyin": "liantang",
+          "fullPinyin": "lian tang"
+        }
+      ]
+    },
+    {
+      "id": "3",
+      "name": "3号线",
+      "nameEn": "Line 3",
+      "color": "#00a2e1",
+      "stations": [
+        {
+          "name": "福保",
+          "pinyin": "fubao",
+          "fullPinyin": "fu bao"
+        },
+        {
+          "name": "益田",
+          "pinyin": "yitian",
+          "fullPinyin": "yi tian"
+        },
+        {
+          "name": "石厦",
+          "pinyin": "shisha",
+          "fullPinyin": "shi sha"
+        },
+        {
+          "name": "购物公园",
+          "pinyin": "gouwugongyuan",
+          "fullPinyin": "gou wu gong yuan"
+        },
+        {
+          "name": "福田",
+          "pinyin": "futian",
+          "fullPinyin": "fu tian"
+        },
+        {
+          "name": "少年宫",
+          "pinyin": "shaoniangong",
+          "fullPinyin": "shao nian gong"
+        },
+        {
+          "name": "莲花村",
+          "pinyin": "lianhuacun",
+          "fullPinyin": "lian hua cun"
+        },
+        {
+          "name": "华新",
+          "pinyin": "huaxin",
+          "fullPinyin": "hua xin"
+        },
+        {
+          "name": "通新岭",
+          "pinyin": "tongxinling",
+          "fullPinyin": "tong xin ling"
+        },
+        {
+          "name": "红岭",
+          "pinyin": "hongling",
+          "fullPinyin": "hong ling"
+        },
+        {
+          "name": "老街",
+          "pinyin": "laojie",
+          "fullPinyin": "lao jie"
+        },
+        {
+          "name": "晒布",
+          "pinyin": "shaibu",
+          "fullPinyin": "shai bu"
+        },
+        {
+          "name": "翠竹",
+          "pinyin": "cuizhu",
+          "fullPinyin": "cui zhu"
+        },
+        {
+          "name": "田贝",
+          "pinyin": "tianbei",
+          "fullPinyin": "tian bei"
+        },
+        {
+          "name": "水贝",
+          "pinyin": "shuibei",
+          "fullPinyin": "shui bei"
+        },
+        {
+          "name": "草埔",
+          "pinyin": "caopu",
+          "fullPinyin": "cao pu"
+        },
+        {
+          "name": "布吉",
+          "pinyin": "buji",
+          "fullPinyin": "bu ji"
+        },
+        {
+          "name": "木棉湾",
+          "pinyin": "mumianwan",
+          "fullPinyin": "mu mian wan"
+        },
+        {
+          "name": "大芬",
+          "pinyin": "dafen",
+          "fullPinyin": "da fen"
+        },
+        {
+          "name": "丹竹头",
+          "pinyin": "danzhutou",
+          "fullPinyin": "dan zhu tou"
+        },
+        {
+          "name": "六约",
+          "pinyin": "liuyue",
+          "fullPinyin": "liu yue"
+        },
+        {
+          "name": "塘坑",
+          "pinyin": "tangkeng",
+          "fullPinyin": "tang keng"
+        },
+        {
+          "name": "横岗",
+          "pinyin": "henggang",
+          "fullPinyin": "heng gang"
+        },
+        {
+          "name": "永湖",
+          "pinyin": "yonghu",
+          "fullPinyin": "yong hu"
+        },
+        {
+          "name": "荷坳",
+          "pinyin": "heao",
+          "fullPinyin": "he ao"
+        },
+        {
+          "name": "大运",
+          "pinyin": "dayun",
+          "fullPinyin": "da yun"
+        },
+        {
+          "name": "爱联",
+          "pinyin": "ailian",
+          "fullPinyin": "ai lian"
+        },
+        {
+          "name": "吉祥",
+          "pinyin": "jixiang",
+          "fullPinyin": "ji xiang"
+        },
+        {
+          "name": "龙城广场",
+          "pinyin": "longchengguangchang",
+          "fullPinyin": "long cheng guang chang"
+        },
+        {
+          "name": "南联",
+          "pinyin": "nanlian",
+          "fullPinyin": "nan lian"
+        },
+        {
+          "name": "双龙",
+          "pinyin": "shuanglong",
+          "fullPinyin": "shuang long"
+        },
+        {
+          "name": "梨园",
+          "pinyin": "liyuan",
+          "fullPinyin": "li yuan"
+        },
+        {
+          "name": "新生",
+          "pinyin": "xinsheng",
+          "fullPinyin": "xin sheng"
+        },
+        {
+          "name": "坪西",
+          "pinyin": "pingxi",
+          "fullPinyin": "ping xi"
+        },
+        {
+          "name": "低碳城",
+          "pinyin": "ditancheng",
+          "fullPinyin": "di tan cheng"
+        },
+        {
+          "name": "白石塘",
+          "pinyin": "baishitang",
+          "fullPinyin": "bai shi tang"
+        },
+        {
+          "name": "富坪",
+          "pinyin": "fuping",
+          "fullPinyin": "fu ping"
+        },
+        {
+          "name": "坪地六联",
+          "pinyin": "pingdiliulian",
+          "fullPinyin": "ping di liu lian"
+        }
+      ]
+    },
+    {
+      "id": "4",
+      "name": "4号线",
+      "nameEn": "Line 4",
+      "color": "#dc241f",
+      "stations": [
+        {
+          "name": "福田口岸",
+          "pinyin": "futiankouan",
+          "fullPinyin": "fu tian kou an"
+        },
+        {
+          "name": "福民",
+          "pinyin": "fumin",
+          "fullPinyin": "fu min"
+        },
+        {
+          "name": "会展中心",
+          "pinyin": "huizhanzhongxin",
+          "fullPinyin": "hui zhan zhong xin"
+        },
+        {
+          "name": "市民中心",
+          "pinyin": "shiminzhongxin",
+          "fullPinyin": "shi min zhong xin"
+        },
+        {
+          "name": "少年宫",
+          "pinyin": "shaoniangong",
+          "fullPinyin": "shao nian gong"
+        },
+        {
+          "name": "莲花北",
+          "pinyin": "lianhuabei",
+          "fullPinyin": "lian hua bei"
+        },
+        {
+          "name": "上梅林",
+          "pinyin": "shangmeilin",
+          "fullPinyin": "shang mei lin"
+        },
+        {
+          "name": "民乐",
+          "pinyin": "minyue",
+          "fullPinyin": "min yue"
+        },
+        {
+          "name": "白石龙",
+          "pinyin": "baishilong",
+          "fullPinyin": "bai shi long"
+        },
+        {
+          "name": "深圳北站",
+          "pinyin": "shenzhenbeizhan",
+          "fullPinyin": "shen zhen bei zhan"
+        },
+        {
+          "name": "红山",
+          "pinyin": "hongshan",
+          "fullPinyin": "hong shan"
+        },
+        {
+          "name": "上塘",
+          "pinyin": "shangtang",
+          "fullPinyin": "shang tang"
+        },
+        {
+          "name": "龙胜",
+          "pinyin": "longsheng",
+          "fullPinyin": "long sheng"
+        },
+        {
+          "name": "龙华",
+          "pinyin": "longhua",
+          "fullPinyin": "long hua"
+        },
+        {
+          "name": "清湖",
+          "pinyin": "qinghu",
+          "fullPinyin": "qing hu"
+        },
+        {
+          "name": "清湖北",
+          "pinyin": "qinghubei",
+          "fullPinyin": "qing hu bei"
+        },
+        {
+          "name": "竹村",
+          "pinyin": "zhucun",
+          "fullPinyin": "zhu cun"
+        },
+        {
+          "name": "茜坑",
+          "pinyin": "qiankeng",
+          "fullPinyin": "qian keng"
+        },
+        {
+          "name": "长湖",
+          "pinyin": "zhanghu",
+          "fullPinyin": "zhang hu"
+        },
+        {
+          "name": "观澜",
+          "pinyin": "guanlan",
+          "fullPinyin": "guan lan"
+        },
+        {
+          "name": "松元厦",
+          "pinyin": "songyuansha",
+          "fullPinyin": "song yuan sha"
+        },
+        {
+          "name": "观澜湖",
+          "pinyin": "guanlanhu",
+          "fullPinyin": "guan lan hu"
+        },
+        {
+          "name": "牛湖",
+          "pinyin": "niuhu",
+          "fullPinyin": "niu hu"
+        }
+      ]
+    },
+    {
+      "id": "5",
+      "name": "5号线",
+      "nameEn": "Line 5",
+      "color": "#9950b2",
+      "stations": [
+        {
+          "name": "赤湾",
+          "pinyin": "chiwan",
+          "fullPinyin": "chi wan"
+        },
+        {
+          "name": "荔湾",
+          "pinyin": "liwan",
+          "fullPinyin": "li wan"
+        },
+        {
+          "name": "铁路公园",
+          "pinyin": "tielugongyuan",
+          "fullPinyin": "tie lu gong yuan"
+        },
+        {
+          "name": "妈湾",
+          "pinyin": "mawan",
+          "fullPinyin": "ma wan"
+        },
+        {
+          "name": "前湾公园",
+          "pinyin": "qianwangongyuan",
+          "fullPinyin": "qian wan gong yuan"
+        },
+        {
+          "name": "前湾",
+          "pinyin": "qianwan",
+          "fullPinyin": "qian wan"
+        },
+        {
+          "name": "桂湾",
+          "pinyin": "guiwan",
+          "fullPinyin": "gui wan"
+        },
+        {
+          "name": "前海湾",
+          "pinyin": "qianhaiwan",
+          "fullPinyin": "qian hai wan"
+        },
+        {
+          "name": "临海",
+          "pinyin": "linhai",
+          "fullPinyin": "lin hai"
+        },
+        {
+          "name": "宝华",
+          "pinyin": "baohua",
+          "fullPinyin": "bao hua"
+        },
+        {
+          "name": "宝安中心",
+          "pinyin": "baoanzhongxin",
+          "fullPinyin": "bao an zhong xin"
+        },
+        {
+          "name": "翻身",
+          "pinyin": "fanshen",
+          "fullPinyin": "fan shen"
+        },
+        {
+          "name": "灵芝",
+          "pinyin": "lingzhi",
+          "fullPinyin": "ling zhi"
+        },
+        {
+          "name": "洪浪北",
+          "pinyin": "honglangbei",
+          "fullPinyin": "hong lang bei"
+        },
+        {
+          "name": "兴东",
+          "pinyin": "xingdong",
+          "fullPinyin": "xing dong"
+        },
+        {
+          "name": "留仙洞",
+          "pinyin": "liuxiandong",
+          "fullPinyin": "liu xian dong"
+        },
+        {
+          "name": "西丽",
+          "pinyin": "xili",
+          "fullPinyin": "xi li"
+        },
+        {
+          "name": "大学城",
+          "pinyin": "daxuecheng",
+          "fullPinyin": "da xue cheng"
+        },
+        {
+          "name": "塘朗",
+          "pinyin": "tanglang",
+          "fullPinyin": "tang lang"
+        },
+        {
+          "name": "长岭陂",
+          "pinyin": "zhanglingbei",
+          "fullPinyin": "zhang ling bei"
+        },
+        {
+          "name": "深圳北站",
+          "pinyin": "shenzhenbeizhan",
+          "fullPinyin": "shen zhen bei zhan"
+        },
+        {
+          "name": "民治",
+          "pinyin": "minzhi",
+          "fullPinyin": "min zhi"
+        },
+        {
+          "name": "五和",
+          "pinyin": "wuhe",
+          "fullPinyin": "wu he"
+        },
+        {
+          "name": "坂田",
+          "pinyin": "bantian",
+          "fullPinyin": "ban tian"
+        },
+        {
+          "name": "杨美",
+          "pinyin": "yangmei",
+          "fullPinyin": "yang mei"
+        },
+        {
+          "name": "上水径",
+          "pinyin": "shangshuijing",
+          "fullPinyin": "shang shui jing"
+        },
+        {
+          "name": "下水径",
+          "pinyin": "xiashuijing",
+          "fullPinyin": "xia shui jing"
+        },
+        {
+          "name": "长龙",
+          "pinyin": "changlong",
+          "fullPinyin": "chang long"
+        },
+        {
+          "name": "布吉",
+          "pinyin": "buji",
+          "fullPinyin": "bu ji"
+        },
+        {
+          "name": "百鸽笼",
+          "pinyin": "baigelong",
+          "fullPinyin": "bai ge long"
+        },
+        {
+          "name": "布心",
+          "pinyin": "buxin",
+          "fullPinyin": "bu xin"
+        },
+        {
+          "name": "太安",
+          "pinyin": "taian",
+          "fullPinyin": "tai an"
+        },
+        {
+          "name": "怡景",
+          "pinyin": "yijing",
+          "fullPinyin": "yi jing"
+        },
+        {
+          "name": "黄贝岭",
+          "pinyin": "huangbeiling",
+          "fullPinyin": "huang bei ling"
+        },
+        {
+          "name": "湖贝",
+          "pinyin": "hubei",
+          "fullPinyin": "hu bei"
+        },
+        {
+          "name": "东门",
+          "pinyin": "dongmen",
+          "fullPinyin": "dong men"
+        },
+        {
+          "name": "大剧院",
+          "pinyin": "dajuyuan",
+          "fullPinyin": "da ju yuan"
+        }
+      ]
+    },
+    {
+      "id": "6",
+      "name": "6号线",
+      "nameEn": "Line 6",
+      "color": "#3abca8",
+      "stations": [
+        {
+          "name": "科学馆",
+          "pinyin": "kexueguan",
+          "fullPinyin": "ke xue guan"
+        },
+        {
+          "name": "通新岭",
+          "pinyin": "tongxinling",
+          "fullPinyin": "tong xin ling"
+        },
+        {
+          "name": "体育中心",
+          "pinyin": "tiyuzhongxin",
+          "fullPinyin": "ti yu zhong xin"
+        },
+        {
+          "name": "八卦岭",
+          "pinyin": "bagualing",
+          "fullPinyin": "ba gua ling"
+        },
+        {
+          "name": "银湖",
+          "pinyin": "yinhu",
+          "fullPinyin": "yin hu"
+        },
+        {
+          "name": "翰岭",
+          "pinyin": "hanling",
+          "fullPinyin": "han ling"
+        },
+        {
+          "name": "梅林关",
+          "pinyin": "meilinguan",
+          "fullPinyin": "mei lin guan"
+        },
+        {
+          "name": "深圳北站",
+          "pinyin": "shenzhenbeizhan",
+          "fullPinyin": "shen zhen bei zhan"
+        },
+        {
+          "name": "红山",
+          "pinyin": "hongshan",
+          "fullPinyin": "hong shan"
+        },
+        {
+          "name": "上芬",
+          "pinyin": "shangfen",
+          "fullPinyin": "shang fen"
+        },
+        {
+          "name": "元芬",
+          "pinyin": "yuanfen",
+          "fullPinyin": "yuan fen"
+        },
+        {
+          "name": "阳台山东",
+          "pinyin": "yangtaishandong",
+          "fullPinyin": "yang tai shan dong"
+        },
+        {
+          "name": "官田",
+          "pinyin": "guantian",
+          "fullPinyin": "guan tian"
+        },
+        {
+          "name": "上屋",
+          "pinyin": "shangwu",
+          "fullPinyin": "shang wu"
+        },
+        {
+          "name": "长圳",
+          "pinyin": "zhangzhen",
+          "fullPinyin": "zhang zhen"
+        },
+        {
+          "name": "凤凰城",
+          "pinyin": "fenghuangcheng",
+          "fullPinyin": "feng huang cheng"
+        },
+        {
+          "name": "光明大街",
+          "pinyin": "guangmingdajie",
+          "fullPinyin": "guang ming da jie"
+        },
+        {
+          "name": "光明",
+          "pinyin": "guangming",
+          "fullPinyin": "guang ming"
+        },
+        {
+          "name": "科学公园",
+          "pinyin": "kexuegongyuan",
+          "fullPinyin": "ke xue gong yuan"
+        },
+        {
+          "name": "楼村",
+          "pinyin": "loucun",
+          "fullPinyin": "lou cun"
+        },
+        {
+          "name": "红花山",
+          "pinyin": "honghuashan",
+          "fullPinyin": "hong hua shan"
+        },
+        {
+          "name": "公明广场",
+          "pinyin": "gongmingguangchang",
+          "fullPinyin": "gong ming guang chang"
+        },
+        {
+          "name": "合水口",
+          "pinyin": "heshuikou",
+          "fullPinyin": "he shui kou"
+        },
+        {
+          "name": "薯田埔",
+          "pinyin": "shutianpu",
+          "fullPinyin": "shu tian pu"
+        },
+        {
+          "name": "松岗公园",
+          "pinyin": "songganggongyuan",
+          "fullPinyin": "song gang gong yuan"
+        },
+        {
+          "name": "溪头",
+          "pinyin": "xitou",
+          "fullPinyin": "xi tou"
+        },
+        {
+          "name": "松岗",
+          "pinyin": "songgang",
+          "fullPinyin": "song gang"
+        }
+      ]
+    },
+    {
+      "id": "6B",
+      "name": "6号线支线",
+      "nameEn": "Line 6 Branch",
+      "color": "#037776",
+      "stations": [
+        {
+          "name": "深理工",
+          "pinyin": "shenligong",
+          "fullPinyin": "shen li gong"
+        },
+        {
+          "name": "中大",
+          "pinyin": "zhongda",
+          "fullPinyin": "zhong da"
+        },
+        {
+          "name": "圳美",
+          "pinyin": "zhenmei",
+          "fullPinyin": "zhen mei"
+        },
+        {
+          "name": "光明",
+          "pinyin": "guangming",
+          "fullPinyin": "guang ming"
+        },
+        {
+          "name": "碧眼",
+          "pinyin": "biyan",
+          "fullPinyin": "bi yan"
+        },
+        {
+          "name": "虹桥公园",
+          "pinyin": "hongqiaogongyuan",
+          "fullPinyin": "hong qiao gong yuan"
+        },
+        {
+          "name": "光明城",
+          "pinyin": "guangmingcheng",
+          "fullPinyin": "guang ming cheng"
+        }
+      ]
+    },
+    {
+      "id": "7",
+      "name": "7号线",
+      "nameEn": "Line 7",
+      "color": "#0035ad",
+      "stations": [
+        {
+          "name": "太安",
+          "pinyin": "taian",
+          "fullPinyin": "tai an"
+        },
+        {
+          "name": "田贝",
+          "pinyin": "tianbei",
+          "fullPinyin": "tian bei"
+        },
+        {
+          "name": "洪湖",
+          "pinyin": "honghu",
+          "fullPinyin": "hong hu"
+        },
+        {
+          "name": "笋岗",
+          "pinyin": "sungang",
+          "fullPinyin": "sun gang"
+        },
+        {
+          "name": "红岭北",
+          "pinyin": "honglingbei",
+          "fullPinyin": "hong ling bei"
+        },
+        {
+          "name": "八卦岭",
+          "pinyin": "bagualing",
+          "fullPinyin": "ba gua ling"
+        },
+        {
+          "name": "黄木岗",
+          "pinyin": "huangmugang",
+          "fullPinyin": "huang mu gang"
+        },
+        {
+          "name": "华新",
+          "pinyin": "huaxin",
+          "fullPinyin": "hua xin"
+        },
+        {
+          "name": "华强北",
+          "pinyin": "huaqiangbei",
+          "fullPinyin": "hua qiang bei"
+        },
+        {
+          "name": "华强南",
+          "pinyin": "huaqiangnan",
+          "fullPinyin": "hua qiang nan"
+        },
+        {
+          "name": "赤尾",
+          "pinyin": "chiwei",
+          "fullPinyin": "chi wei"
+        },
+        {
+          "name": "皇岗口岸",
+          "pinyin": "huanggangkouan",
+          "fullPinyin": "huang gang kou an"
+        },
+        {
+          "name": "福民",
+          "pinyin": "fumin",
+          "fullPinyin": "fu min"
+        },
+        {
+          "name": "皇岗村",
+          "pinyin": "huanggangcun",
+          "fullPinyin": "huang gang cun"
+        },
+        {
+          "name": "石厦",
+          "pinyin": "shisha",
+          "fullPinyin": "shi sha"
+        },
+        {
+          "name": "沙尾",
+          "pinyin": "shawei",
+          "fullPinyin": "sha wei"
+        },
+        {
+          "name": "上沙",
+          "pinyin": "shangsha",
+          "fullPinyin": "shang sha"
+        },
+        {
+          "name": "车公庙",
+          "pinyin": "chegongmiao",
+          "fullPinyin": "che gong miao"
+        },
+        {
+          "name": "农林",
+          "pinyin": "nonglin",
+          "fullPinyin": "nong lin"
+        },
+        {
+          "name": "安托山",
+          "pinyin": "antuoshan",
+          "fullPinyin": "an tuo shan"
+        },
+        {
+          "name": "深云",
+          "pinyin": "shenyun",
+          "fullPinyin": "shen yun"
+        },
+        {
+          "name": "桃源村",
+          "pinyin": "taoyuancun",
+          "fullPinyin": "tao yuan cun"
+        },
+        {
+          "name": "龙井",
+          "pinyin": "longjing",
+          "fullPinyin": "long jing"
+        },
+        {
+          "name": "珠光",
+          "pinyin": "zhuguang",
+          "fullPinyin": "zhu guang"
+        },
+        {
+          "name": "茶光",
+          "pinyin": "chaguang",
+          "fullPinyin": "cha guang"
+        },
+        {
+          "name": "西丽",
+          "pinyin": "xili",
+          "fullPinyin": "xi li"
+        },
+        {
+          "name": "西丽湖",
+          "pinyin": "xilihu",
+          "fullPinyin": "xi li hu"
+        },
+        {
+          "name": "北大",
+          "pinyin": "beida",
+          "fullPinyin": "bei da"
+        },
+        {
+          "name": "深大丽湖",
+          "pinyin": "shendalihu",
+          "fullPinyin": "shen da li hu"
+        }
+      ]
+    },
+    {
+      "id": "8",
+      "name": "8号线",
+      "nameEn": "Line 8",
+      "color": "#db6d1c",
+      "stations": [
+        {
+          "name": "莲塘",
+          "pinyin": "liantang",
+          "fullPinyin": "lian tang"
+        },
+        {
+          "name": "梧桐山南",
+          "pinyin": "wutongshannan",
+          "fullPinyin": "wu tong shan nan"
+        },
+        {
+          "name": "沙头角",
+          "pinyin": "shatoujiao",
+          "fullPinyin": "sha tou jiao"
+        },
+        {
+          "name": "海山",
+          "pinyin": "haishan",
+          "fullPinyin": "hai shan"
+        },
+        {
+          "name": "盐田港西",
+          "pinyin": "yantiangangxi",
+          "fullPinyin": "yan tian gang xi"
+        },
+        {
+          "name": "深外高中",
+          "pinyin": "shenwaigaozhong",
+          "fullPinyin": "shen wai gao zhong"
+        },
+        {
+          "name": "盐田路",
+          "pinyin": "yantianlu",
+          "fullPinyin": "yan tian lu"
+        },
+        {
+          "name": "鸿安围",
+          "pinyin": "honganwei",
+          "fullPinyin": "hong an wei"
+        },
+        {
+          "name": "盐田墟",
+          "pinyin": "yantianxu",
+          "fullPinyin": "yan tian xu"
+        },
+        {
+          "name": "大梅沙",
+          "pinyin": "dameisha",
+          "fullPinyin": "da mei sha"
+        },
+        {
+          "name": "小梅沙",
+          "pinyin": "xiaomeisha",
+          "fullPinyin": "xiao mei sha"
+        },
+        {
+          "name": "溪涌",
+          "pinyin": "xiyong",
+          "fullPinyin": "xi yong"
+        }
+      ]
+    },
+    {
+      "id": "9",
+      "name": "9号线",
+      "nameEn": "Line 9",
+      "color": "#846e74",
+      "stations": [
+        {
+          "name": "文锦",
+          "pinyin": "wenjin",
+          "fullPinyin": "wen jin"
+        },
+        {
+          "name": "向西村",
+          "pinyin": "xiangxicun",
+          "fullPinyin": "xiang xi cun"
+        },
+        {
+          "name": "人民南",
+          "pinyin": "renminnan",
+          "fullPinyin": "ren min nan"
+        },
+        {
+          "name": "鹿丹村",
+          "pinyin": "ludancun",
+          "fullPinyin": "lu dan cun"
+        },
+        {
+          "name": "红岭南",
+          "pinyin": "honglingnan",
+          "fullPinyin": "hong ling nan"
+        },
+        {
+          "name": "红岭",
+          "pinyin": "hongling",
+          "fullPinyin": "hong ling"
+        },
+        {
+          "name": "园岭",
+          "pinyin": "yuanling",
+          "fullPinyin": "yuan ling"
+        },
+        {
+          "name": "红岭北",
+          "pinyin": "honglingbei",
+          "fullPinyin": "hong ling bei"
+        },
+        {
+          "name": "泥岗",
+          "pinyin": "nigang",
+          "fullPinyin": "ni gang"
+        },
+        {
+          "name": "银湖",
+          "pinyin": "yinhu",
+          "fullPinyin": "yin hu"
+        },
+        {
+          "name": "孖岭",
+          "pinyin": "maling",
+          "fullPinyin": "ma ling"
+        },
+        {
+          "name": "上梅林",
+          "pinyin": "shangmeilin",
+          "fullPinyin": "shang mei lin"
+        },
+        {
+          "name": "梅村",
+          "pinyin": "meicun",
+          "fullPinyin": "mei cun"
+        },
+        {
+          "name": "下梅林",
+          "pinyin": "xiameilin",
+          "fullPinyin": "xia mei lin"
+        },
+        {
+          "name": "梅景",
+          "pinyin": "meijing",
+          "fullPinyin": "mei jing"
+        },
+        {
+          "name": "景田",
+          "pinyin": "jingtian",
+          "fullPinyin": "jing tian"
+        },
+        {
+          "name": "香梅",
+          "pinyin": "xiangmei",
+          "fullPinyin": "xiang mei"
+        },
+        {
+          "name": "车公庙",
+          "pinyin": "chegongmiao",
+          "fullPinyin": "che gong miao"
+        },
+        {
+          "name": "下沙",
+          "pinyin": "xiasha",
+          "fullPinyin": "xia sha"
+        },
+        {
+          "name": "深圳湾公园",
+          "pinyin": "shenzhenwangongyuan",
+          "fullPinyin": "shen zhen wan gong yuan"
+        },
+        {
+          "name": "深湾",
+          "pinyin": "shenwan",
+          "fullPinyin": "shen wan"
+        },
+        {
+          "name": "红树湾南",
+          "pinyin": "hongshuwannan",
+          "fullPinyin": "hong shu wan nan"
+        },
+        {
+          "name": "高新南",
+          "pinyin": "gaoxinnan",
+          "fullPinyin": "gao xin nan"
+        },
+        {
+          "name": "粤海门",
+          "pinyin": "yuehaimen",
+          "fullPinyin": "yue hai men"
+        },
+        {
+          "name": "深大南",
+          "pinyin": "shendanan",
+          "fullPinyin": "shen da nan"
+        },
+        {
+          "name": "南山书城",
+          "pinyin": "nanshanshucheng",
+          "fullPinyin": "nan shan shu cheng"
+        },
+        {
+          "name": "南油",
+          "pinyin": "nanyou",
+          "fullPinyin": "nan you"
+        },
+        {
+          "name": "南油西",
+          "pinyin": "nanyouxi",
+          "fullPinyin": "nan you xi"
+        },
+        {
+          "name": "荔林",
+          "pinyin": "lilin",
+          "fullPinyin": "li lin"
+        },
+        {
+          "name": "怡海",
+          "pinyin": "yihai",
+          "fullPinyin": "yi hai"
+        },
+        {
+          "name": "梦海",
+          "pinyin": "menghai",
+          "fullPinyin": "meng hai"
+        },
+        {
+          "name": "前湾",
+          "pinyin": "qianwan",
+          "fullPinyin": "qian wan"
+        }
+      ]
+    },
+    {
+      "id": "10",
+      "name": "10号线",
+      "nameEn": "Line 10",
+      "color": "#F8779E",
+      "stations": [
+        {
+          "name": "福田口岸",
+          "pinyin": "futiankouan",
+          "fullPinyin": "fu tian kou an"
+        },
+        {
+          "name": "福民",
+          "pinyin": "fumin",
+          "fullPinyin": "fu min"
+        },
+        {
+          "name": "岗厦",
+          "pinyin": "gangsha",
+          "fullPinyin": "gang sha"
+        },
+        {
+          "name": "岗厦北",
+          "pinyin": "gangshabei",
+          "fullPinyin": "gang sha bei"
+        },
+        {
+          "name": "莲花村",
+          "pinyin": "lianhuacun",
+          "fullPinyin": "lian hua cun"
+        },
+        {
+          "name": "冬瓜岭",
+          "pinyin": "donggualing",
+          "fullPinyin": "dong gua ling"
+        },
+        {
+          "name": "孖岭",
+          "pinyin": "maling",
+          "fullPinyin": "ma ling"
+        },
+        {
+          "name": "雅宝",
+          "pinyin": "yabao",
+          "fullPinyin": "ya bao"
+        },
+        {
+          "name": "南坑",
+          "pinyin": "nankeng",
+          "fullPinyin": "nan keng"
+        },
+        {
+          "name": "光雅园",
+          "pinyin": "guangyayuan",
+          "fullPinyin": "guang ya yuan"
+        },
+        {
+          "name": "五和",
+          "pinyin": "wuhe",
+          "fullPinyin": "wu he"
+        },
+        {
+          "name": "坂田北",
+          "pinyin": "bantianbei",
+          "fullPinyin": "ban tian bei"
+        },
+        {
+          "name": "贝尔路",
+          "pinyin": "beierlu",
+          "fullPinyin": "bei er lu"
+        },
+        {
+          "name": "华为",
+          "pinyin": "huawei",
+          "fullPinyin": "hua wei"
+        },
+        {
+          "name": "岗头",
+          "pinyin": "gangtou",
+          "fullPinyin": "gang tou"
+        },
+        {
+          "name": "雪象",
+          "pinyin": "xuexiang",
+          "fullPinyin": "xue xiang"
+        },
+        {
+          "name": "甘坑",
+          "pinyin": "gankeng",
+          "fullPinyin": "gan keng"
+        },
+        {
+          "name": "凉帽山",
+          "pinyin": "liangmaoshan",
+          "fullPinyin": "liang mao shan"
+        },
+        {
+          "name": "上李朗",
+          "pinyin": "shanglilang",
+          "fullPinyin": "shang li lang"
+        },
+        {
+          "name": "木古",
+          "pinyin": "mugu",
+          "fullPinyin": "mu gu"
+        },
+        {
+          "name": "华南城",
+          "pinyin": "huanancheng",
+          "fullPinyin": "hua nan cheng"
+        },
+        {
+          "name": "禾花",
+          "pinyin": "hehua",
+          "fullPinyin": "he hua"
+        },
+        {
+          "name": "平湖",
+          "pinyin": "pinghu",
+          "fullPinyin": "ping hu"
+        },
+        {
+          "name": "双拥街",
+          "pinyin": "shuangyongjie",
+          "fullPinyin": "shuang yong jie"
+        }
+      ]
+    },
+    {
+      "id": "11",
+      "name": "11号线",
+      "nameEn": "Line 11",
+      "color": "#6a1d44",
+      "stations": [
+        {
+          "name": "碧头",
+          "pinyin": "bitou",
+          "fullPinyin": "bi tou"
+        },
+        {
+          "name": "松岗",
+          "pinyin": "songgang",
+          "fullPinyin": "song gang"
+        },
+        {
+          "name": "后亭",
+          "pinyin": "houting",
+          "fullPinyin": "hou ting"
+        },
+        {
+          "name": "沙井",
+          "pinyin": "shajing",
+          "fullPinyin": "sha jing"
+        },
+        {
+          "name": "马安山",
+          "pinyin": "maanshan",
+          "fullPinyin": "ma an shan"
+        },
+        {
+          "name": "塘尾",
+          "pinyin": "tangwei",
+          "fullPinyin": "tang wei"
+        },
+        {
+          "name": "桥头",
+          "pinyin": "qiaotou",
+          "fullPinyin": "qiao tou"
+        },
+        {
+          "name": "福永",
+          "pinyin": "fuyong",
+          "fullPinyin": "fu yong"
+        },
+        {
+          "name": "机场北",
+          "pinyin": "jichangbei",
+          "fullPinyin": "ji chang bei"
+        },
+        {
+          "name": "机场",
+          "pinyin": "jichang",
+          "fullPinyin": "ji chang"
+        },
+        {
+          "name": "碧海湾",
+          "pinyin": "bihaiwan",
+          "fullPinyin": "bi hai wan"
+        },
+        {
+          "name": "宝安",
+          "pinyin": "baoan",
+          "fullPinyin": "bao an"
+        },
+        {
+          "name": "前海湾",
+          "pinyin": "qianhaiwan",
+          "fullPinyin": "qian hai wan"
+        },
+        {
+          "name": "南山",
+          "pinyin": "nanshan",
+          "fullPinyin": "nan shan"
+        },
+        {
+          "name": "后海",
+          "pinyin": "houhai",
+          "fullPinyin": "hou hai"
+        },
+        {
+          "name": "红树湾南",
+          "pinyin": "hongshuwannan",
+          "fullPinyin": "hong shu wan nan"
+        },
+        {
+          "name": "车公庙",
+          "pinyin": "chegongmiao",
+          "fullPinyin": "che gong miao"
+        },
+        {
+          "name": "福田",
+          "pinyin": "futian",
+          "fullPinyin": "fu tian"
+        },
+        {
+          "name": "岗厦北",
+          "pinyin": "gangshabei",
+          "fullPinyin": "gang sha bei"
+        },
+        {
+          "name": "福星",
+          "pinyin": "fuxing",
+          "fullPinyin": "fu xing"
+        },
+        {
+          "name": "华强南",
+          "pinyin": "huaqiangnan",
+          "fullPinyin": "hua qiang nan"
+        },
+        {
+          "name": "红岭南",
+          "pinyin": "honglingnan",
+          "fullPinyin": "hong ling nan"
+        }
+      ]
+    },
+    {
+      "id": "12",
+      "name": "12号线",
+      "nameEn": "Line 12",
+      "color": "#a192b2",
+      "stations": [
+        {
+          "name": "左炮台东",
+          "pinyin": "zuopaotaidong",
+          "fullPinyin": "zuo pao tai dong"
+        },
+        {
+          "name": "太子湾",
+          "pinyin": "taiziwan",
+          "fullPinyin": "tai zi wan"
+        },
+        {
+          "name": "海上世界",
+          "pinyin": "haishangshijie",
+          "fullPinyin": "hai shang shi jie"
+        },
+        {
+          "name": "花果山",
+          "pinyin": "huaguoshan",
+          "fullPinyin": "hua guo shan"
+        },
+        {
+          "name": "四海",
+          "pinyin": "sihai",
+          "fullPinyin": "si hai"
+        },
+        {
+          "name": "南油",
+          "pinyin": "nanyou",
+          "fullPinyin": "nan you"
+        },
+        {
+          "name": "南光",
+          "pinyin": "nanguang",
+          "fullPinyin": "nan guang"
+        },
+        {
+          "name": "南山",
+          "pinyin": "nanshan",
+          "fullPinyin": "nan shan"
+        },
+        {
+          "name": "桃园",
+          "pinyin": "taoyuan",
+          "fullPinyin": "tao yuan"
+        },
+        {
+          "name": "南头古城",
+          "pinyin": "nantougucheng",
+          "fullPinyin": "nan tou gu cheng"
+        },
+        {
+          "name": "中山公园",
+          "pinyin": "zhongshangongyuan",
+          "fullPinyin": "zhong shan gong yuan"
+        },
+        {
+          "name": "同乐南",
+          "pinyin": "tonglenan",
+          "fullPinyin": "tong le nan"
+        },
+        {
+          "name": "新安公园",
+          "pinyin": "xinangongyuan",
+          "fullPinyin": "xin an gong yuan"
+        },
+        {
+          "name": "灵芝",
+          "pinyin": "lingzhi",
+          "fullPinyin": "ling zhi"
+        },
+        {
+          "name": "上川",
+          "pinyin": "shangchuan",
+          "fullPinyin": "shang chuan"
+        },
+        {
+          "name": "流塘",
+          "pinyin": "liutang",
+          "fullPinyin": "liu tang"
+        },
+        {
+          "name": "宝安客运站",
+          "pinyin": "baoankeyunzhan",
+          "fullPinyin": "bao an ke yun zhan"
+        },
+        {
+          "name": "宝田一路",
+          "pinyin": "baotianyilu",
+          "fullPinyin": "bao tian yi lu"
+        },
+        {
+          "name": "平峦山",
+          "pinyin": "pingluanshan",
+          "fullPinyin": "ping luan shan"
+        },
+        {
+          "name": "西乡桃源",
+          "pinyin": "xixiangtaoyuan",
+          "fullPinyin": "xi xiang tao yuan"
+        },
+        {
+          "name": "钟屋南",
+          "pinyin": "zhongwunan",
+          "fullPinyin": "zhong wu nan"
+        },
+        {
+          "name": "黄田",
+          "pinyin": "huangtian",
+          "fullPinyin": "huang tian"
+        },
+        {
+          "name": "兴围",
+          "pinyin": "xingwei",
+          "fullPinyin": "xing wei"
+        },
+        {
+          "name": "机场东",
+          "pinyin": "jichangdong",
+          "fullPinyin": "ji chang dong"
+        },
+        {
+          "name": "福围",
+          "pinyin": "fuwei",
+          "fullPinyin": "fu wei"
+        },
+        {
+          "name": "怀德",
+          "pinyin": "huaide",
+          "fullPinyin": "huai de"
+        },
+        {
+          "name": "福永",
+          "pinyin": "fuyong",
+          "fullPinyin": "fu yong"
+        },
+        {
+          "name": "桥头西",
+          "pinyin": "qiaotouxi",
+          "fullPinyin": "qiao tou xi"
+        },
+        {
+          "name": "福海西",
+          "pinyin": "fuhaixi",
+          "fullPinyin": "fu hai xi"
+        },
+        {
+          "name": "国展",
+          "pinyin": "guozhan",
+          "fullPinyin": "guo zhan"
+        },
+        {
+          "name": "国展北",
+          "pinyin": "guozhanbei",
+          "fullPinyin": "guo zhan bei"
+        },
+        {
+          "name": "海上田园南",
+          "pinyin": "haishangtianyuannan",
+          "fullPinyin": "hai shang tian yuan nan"
+        },
+        {
+          "name": "海上田园东",
+          "pinyin": "haishangtianyuandong",
+          "fullPinyin": "hai shang tian yuan dong"
+        },
+        {
+          "name": "蚝乡",
+          "pinyin": "haoxiang",
+          "fullPinyin": "hao xiang"
+        },
+        {
+          "name": "沙蚝",
+          "pinyin": "shahao",
+          "fullPinyin": "sha hao"
+        },
+        {
+          "name": "沙井古墟",
+          "pinyin": "shajingguxu",
+          "fullPinyin": "sha jing gu xu"
+        },
+        {
+          "name": "步涌",
+          "pinyin": "buyong",
+          "fullPinyin": "bu yong"
+        },
+        {
+          "name": "朗下",
+          "pinyin": "langxia",
+          "fullPinyin": "lang xia"
+        },
+        {
+          "name": "松岗",
+          "pinyin": "songgang",
+          "fullPinyin": "song gang"
+        }
+      ]
+    },
+    {
+      "id": "13",
+      "name": "13号线",
+      "nameEn": "Line 13",
+      "color": "#de7c00",
+      "stations": [
+        {
+          "name": "深圳湾口岸",
+          "pinyin": "shenzhenwankouan",
+          "fullPinyin": "shen zhen wan kou an"
+        },
+        {
+          "name": "人才公园",
+          "pinyin": "rencaigongyuan",
+          "fullPinyin": "ren cai gong yuan"
+        },
+        {
+          "name": "后海",
+          "pinyin": "houhai",
+          "fullPinyin": "hou hai"
+        },
+        {
+          "name": "科苑",
+          "pinyin": "keyuan",
+          "fullPinyin": "ke yuan"
+        },
+        {
+          "name": "粤海门",
+          "pinyin": "yuehaimen",
+          "fullPinyin": "yue hai men"
+        },
+        {
+          "name": "深大",
+          "pinyin": "shenda",
+          "fullPinyin": "shen da"
+        },
+        {
+          "name": "高新中",
+          "pinyin": "gaoxinzhong",
+          "fullPinyin": "gao xin zhong"
+        },
+        {
+          "name": "高新北",
+          "pinyin": "gaoxinbei",
+          "fullPinyin": "gao xin bei"
+        },
+        {
+          "name": "石鼓",
+          "pinyin": "shigu",
+          "fullPinyin": "shi gu"
+        },
+        {
+          "name": "留仙洞",
+          "pinyin": "liuxiandong",
+          "fullPinyin": "liu xian dong"
+        },
+        {
+          "name": "百旺",
+          "pinyin": "baiwang",
+          "fullPinyin": "bai wang"
+        },
+        {
+          "name": "应人石",
+          "pinyin": "yingrenshi",
+          "fullPinyin": "ying ren shi"
+        },
+        {
+          "name": "罗租",
+          "pinyin": "luozu",
+          "fullPinyin": "luo zu"
+        },
+        {
+          "name": "石岩",
+          "pinyin": "shiyan",
+          "fullPinyin": "shi yan"
+        },
+        {
+          "name": "上屋",
+          "pinyin": "shangwu",
+          "fullPinyin": "shang wu"
+        },
+        {
+          "name": "红坳公园",
+          "pinyin": "hongaogongyuan",
+          "fullPinyin": "hong ao gong yuan"
+        },
+        {
+          "name": "光明城",
+          "pinyin": "guangmingcheng",
+          "fullPinyin": "guang ming cheng"
+        },
+        {
+          "name": "德雅路",
+          "pinyin": "deyalu",
+          "fullPinyin": "de ya lu"
+        },
+        {
+          "name": "凤凰城",
+          "pinyin": "fenghuangcheng",
+          "fullPinyin": "feng huang cheng"
+        },
+        {
+          "name": "月亮路",
+          "pinyin": "yuelianglu",
+          "fullPinyin": "yue liang lu"
+        },
+        {
+          "name": "将围",
+          "pinyin": "jiangwei",
+          "fullPinyin": "jiang wei"
+        },
+        {
+          "name": "新庄",
+          "pinyin": "xinzhuang",
+          "fullPinyin": "xin zhuang"
+        },
+        {
+          "name": "公明广场",
+          "pinyin": "gongmingguangchang",
+          "fullPinyin": "gong ming guang chang"
+        },
+        {
+          "name": "上村",
+          "pinyin": "shangcun",
+          "fullPinyin": "shang cun"
+        },
+        {
+          "name": "下村",
+          "pinyin": "xiacun",
+          "fullPinyin": "xia cun"
+        },
+        {
+          "name": "李松蓢",
+          "pinyin": "lisonglang",
+          "fullPinyin": "li song lang"
+        }
+      ]
+    },
+    {
+      "id": "14",
+      "name": "14号线",
+      "nameEn": "Line 14",
+      "color": "#f2c75c",
+      "stations": [
+        {
+          "name": "沙田",
+          "pinyin": "shatian",
+          "fullPinyin": "sha tian"
+        },
+        {
+          "name": "坑梓",
+          "pinyin": "kengzi",
+          "fullPinyin": "keng zi"
+        },
+        {
+          "name": "坪山中心",
+          "pinyin": "pingshanzhongxin",
+          "fullPinyin": "ping shan zhong xin"
+        },
+        {
+          "name": "坪山广场",
+          "pinyin": "pingshanguangchang",
+          "fullPinyin": "ping shan guang chang"
+        },
+        {
+          "name": "坪山围",
+          "pinyin": "pingshanwei",
+          "fullPinyin": "ping shan wei"
+        },
+        {
+          "name": "锦龙",
+          "pinyin": "jinlong",
+          "fullPinyin": "jin long"
+        },
+        {
+          "name": "宝龙",
+          "pinyin": "baolong",
+          "fullPinyin": "bao long"
+        },
+        {
+          "name": "南约",
+          "pinyin": "nanyue",
+          "fullPinyin": "nan yue"
+        },
+        {
+          "name": "嶂背",
+          "pinyin": "zhangbei",
+          "fullPinyin": "zhang bei"
+        },
+        {
+          "name": "大运",
+          "pinyin": "dayun",
+          "fullPinyin": "da yun"
+        },
+        {
+          "name": "坳背",
+          "pinyin": "aobei",
+          "fullPinyin": "ao bei"
+        },
+        {
+          "name": "四联",
+          "pinyin": "silian",
+          "fullPinyin": "si lian"
+        },
+        {
+          "name": "六约北",
+          "pinyin": "liuyuebei",
+          "fullPinyin": "liu yue bei"
+        },
+        {
+          "name": "石芽岭",
+          "pinyin": "shiyaling",
+          "fullPinyin": "shi ya ling"
+        },
+        {
+          "name": "布吉",
+          "pinyin": "buji",
+          "fullPinyin": "bu ji"
+        },
+        {
+          "name": "罗湖北",
+          "pinyin": "luohubei",
+          "fullPinyin": "luo hu bei"
+        },
+        {
+          "name": "黄木岗",
+          "pinyin": "huangmugang",
+          "fullPinyin": "huang mu gang"
+        },
+        {
+          "name": "岗厦北",
+          "pinyin": "gangshabei",
+          "fullPinyin": "gang sha bei"
+        }
+      ]
+    },
+    {
+      "id": "16",
+      "name": "16号线",
+      "nameEn": "Line 16",
+      "color": "#1e22aa",
+      "stations": [
+        {
+          "name": "园山西坑",
+          "pinyin": "yuanshanxikeng",
+          "fullPinyin": "yuan shan xi keng"
+        },
+        {
+          "name": "安良",
+          "pinyin": "anliang",
+          "fullPinyin": "an liang"
+        },
+        {
+          "name": "福坑",
+          "pinyin": "fukeng",
+          "fullPinyin": "fu keng"
+        },
+        {
+          "name": "大康",
+          "pinyin": "dakang",
+          "fullPinyin": "da kang"
+        },
+        {
+          "name": "园山",
+          "pinyin": "yuanshan",
+          "fullPinyin": "yuan shan"
+        },
+        {
+          "name": "大安",
+          "pinyin": "daan",
+          "fullPinyin": "da an"
+        },
+        {
+          "name": "吉溪",
+          "pinyin": "jixi",
+          "fullPinyin": "ji xi"
+        },
+        {
+          "name": "金源",
+          "pinyin": "jinyuan",
+          "fullPinyin": "jin yuan"
+        },
+        {
+          "name": "大运",
+          "pinyin": "dayun",
+          "fullPinyin": "da yun"
+        },
+        {
+          "name": "大运中心",
+          "pinyin": "dayunzhongxin",
+          "fullPinyin": "da yun zhong xin"
+        },
+        {
+          "name": "龙城公园",
+          "pinyin": "longchenggongyuan",
+          "fullPinyin": "long cheng gong yuan"
+        },
+        {
+          "name": "黄阁坑",
+          "pinyin": "huanggekeng",
+          "fullPinyin": "huang ge keng"
+        },
+        {
+          "name": "愉园",
+          "pinyin": "yuyuan",
+          "fullPinyin": "yu yuan"
+        },
+        {
+          "name": "回龙埔",
+          "pinyin": "huilongpu",
+          "fullPinyin": "hui long pu"
+        },
+        {
+          "name": "尚景",
+          "pinyin": "shangjing",
+          "fullPinyin": "shang jing"
+        },
+        {
+          "name": "盛平",
+          "pinyin": "shengping",
+          "fullPinyin": "sheng ping"
+        },
+        {
+          "name": "龙园",
+          "pinyin": "longyuan",
+          "fullPinyin": "long yuan"
+        },
+        {
+          "name": "双龙",
+          "pinyin": "shuanglong",
+          "fullPinyin": "shuang long"
+        },
+        {
+          "name": "新塘围",
+          "pinyin": "xintangwei",
+          "fullPinyin": "xin tang wei"
+        },
+        {
+          "name": "龙东",
+          "pinyin": "longdong",
+          "fullPinyin": "long dong"
+        },
+        {
+          "name": "宝龙同乐",
+          "pinyin": "baolongtongle",
+          "fullPinyin": "bao long tong le"
+        },
+        {
+          "name": "坪山",
+          "pinyin": "pingshan",
+          "fullPinyin": "ping shan"
+        },
+        {
+          "name": "新和",
+          "pinyin": "xinhe",
+          "fullPinyin": "xin he"
+        },
+        {
+          "name": "六和",
+          "pinyin": "liuhe",
+          "fullPinyin": "liu he"
+        },
+        {
+          "name": "坪山围",
+          "pinyin": "pingshanwei",
+          "fullPinyin": "ping shan wei"
+        },
+        {
+          "name": "坪环",
+          "pinyin": "pinghuan",
+          "fullPinyin": "ping huan"
+        },
+        {
+          "name": "东纵纪念馆",
+          "pinyin": "dongzongjinianguan",
+          "fullPinyin": "dong zong ji nian guan"
+        },
+        {
+          "name": "沙壆",
+          "pinyin": "shaxue",
+          "fullPinyin": "sha xue"
+        },
+        {
+          "name": "燕子湖",
+          "pinyin": "yanzihu",
+          "fullPinyin": "yan zi hu"
+        },
+        {
+          "name": "石井",
+          "pinyin": "shijing",
+          "fullPinyin": "shi jing"
+        },
+        {
+          "name": "技术大学",
+          "pinyin": "jishudaxue",
+          "fullPinyin": "ji shu da xue"
+        },
+        {
+          "name": "田心",
+          "pinyin": "tianxin",
+          "fullPinyin": "tian xin"
+        }
+      ]
+    },
+    {
+      "id": "20",
+      "name": "20号线",
+      "nameEn": "Line 20",
+      "color": "#88dbdf",
+      "stations": [
+        {
+          "name": "机场北",
+          "pinyin": "jichangbei",
+          "fullPinyin": "ji chang bei"
+        },
+        {
+          "name": "国展南",
+          "pinyin": "guozhannan",
+          "fullPinyin": "guo zhan nan"
+        },
+        {
+          "name": "国展",
+          "pinyin": "guozhan",
+          "fullPinyin": "guo zhan"
+        },
+        {
+          "name": "国展北",
+          "pinyin": "guozhanbei",
+          "fullPinyin": "guo zhan bei"
+        },
+        {
+          "name": "会展城",
+          "pinyin": "huizhancheng",
+          "fullPinyin": "hui zhan cheng"
+        }
+      ]
+    }
+  ],
+  "transfers": [
+    {
+      "station": "世界之窗",
+      "pinyin": "shijiezhichuang",
+      "lines": [
+        "1",
+        "2"
+      ]
+    },
+    {
+      "station": "会展中心",
+      "pinyin": "huizhanzhongxin",
+      "lines": [
+        "1",
+        "4"
+      ]
+    },
+    {
+      "station": "前海湾",
+      "pinyin": "qianhaiwan",
+      "lines": [
+        "1",
+        "5",
+        "11"
+      ]
+    },
+    {
+      "station": "大剧院",
+      "pinyin": "dajuyuan",
+      "lines": [
+        "1",
+        "2",
+        "5"
+      ]
+    },
+    {
+      "station": "宝安中心",
+      "pinyin": "baoanzhongxin",
+      "lines": [
+        "1",
+        "5"
+      ]
+    },
+    {
+      "station": "岗厦",
+      "pinyin": "gangsha",
+      "lines": [
+        "1",
+        "10"
+      ]
+    },
+    {
+      "station": "机场东",
+      "pinyin": "jichangdong",
+      "lines": [
+        "1",
+        "12"
+      ]
+    },
+    {
+      "station": "桃园",
+      "pinyin": "taoyuan",
+      "lines": [
+        "1",
+        "12"
+      ]
+    },
+    {
+      "station": "深大",
+      "pinyin": "shenda",
+      "lines": [
+        "1",
+        "13"
+      ]
+    },
+    {
+      "station": "科学馆",
+      "pinyin": "kexueguan",
+      "lines": [
+        "1",
+        "6"
+      ]
+    },
+    {
+      "station": "老街",
+      "pinyin": "laojie",
+      "lines": [
+        "1",
+        "3"
+      ]
+    },
+    {
+      "station": "购物公园",
+      "pinyin": "gouwugongyuan",
+      "lines": [
+        "1",
+        "3"
+      ]
+    },
+    {
+      "station": "车公庙",
+      "pinyin": "chegongmiao",
+      "lines": [
+        "1",
+        "7",
+        "9",
+        "11"
+      ]
+    },
+    {
+      "station": "华强北",
+      "pinyin": "huaqiangbei",
+      "lines": [
+        "2",
+        "7"
+      ]
+    },
+    {
+      "station": "后海",
+      "pinyin": "houhai",
+      "lines": [
+        "2",
+        "11",
+        "13"
+      ]
+    },
+    {
+      "station": "安托山",
+      "pinyin": "antuoshan",
+      "lines": [
+        "2",
+        "7"
+      ]
+    },
+    {
+      "station": "岗厦北",
+      "pinyin": "gangshabei",
+      "lines": [
+        "2",
+        "10",
+        "11",
+        "14"
+      ]
+    },
+    {
+      "station": "市民中心",
+      "pinyin": "shiminzhongxin",
+      "lines": [
+        "2",
+        "4"
+      ]
+    },
+    {
+      "station": "景田",
+      "pinyin": "jingtian",
+      "lines": [
+        "2",
+        "9"
+      ]
+    },
+    {
+      "station": "海上世界",
+      "pinyin": "haishangshijie",
+      "lines": [
+        "2",
+        "12"
+      ]
+    },
+    {
+      "station": "湖贝",
+      "pinyin": "hubei",
+      "lines": [
+        "2",
+        "5"
+      ]
+    },
+    {
+      "station": "福田",
+      "pinyin": "futian",
+      "lines": [
+        "2",
+        "3",
+        "11"
+      ]
+    },
+    {
+      "station": "科苑",
+      "pinyin": "keyuan",
+      "lines": [
+        "2",
+        "13"
+      ]
+    },
+    {
+      "station": "莲塘",
+      "pinyin": "liantang",
+      "lines": [
+        "2",
+        "8"
+      ]
+    },
+    {
+      "station": "赤湾",
+      "pinyin": "chiwan",
+      "lines": [
+        "2",
+        "5"
+      ]
+    },
+    {
+      "station": "黄贝岭",
+      "pinyin": "huangbeiling",
+      "lines": [
+        "2",
+        "5"
+      ]
+    },
+    {
+      "station": "华新",
+      "pinyin": "huaxin",
+      "lines": [
+        "3",
+        "7"
+      ]
+    },
+    {
+      "station": "双龙",
+      "pinyin": "shuanglong",
+      "lines": [
+        "3",
+        "16"
+      ]
+    },
+    {
+      "station": "大运",
+      "pinyin": "dayun",
+      "lines": [
+        "3",
+        "14",
+        "16"
+      ]
+    },
+    {
+      "station": "少年宫",
+      "pinyin": "shaoniangong",
+      "lines": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "station": "布吉",
+      "pinyin": "buji",
+      "lines": [
+        "3",
+        "5",
+        "14"
+      ]
+    },
+    {
+      "station": "田贝",
+      "pinyin": "tianbei",
+      "lines": [
+        "3",
+        "7"
+      ]
+    },
+    {
+      "station": "石厦",
+      "pinyin": "shisha",
+      "lines": [
+        "3",
+        "7"
+      ]
+    },
+    {
+      "station": "红岭",
+      "pinyin": "hongling",
+      "lines": [
+        "3",
+        "9"
+      ]
+    },
+    {
+      "station": "莲花村",
+      "pinyin": "lianhuacun",
+      "lines": [
+        "3",
+        "10"
+      ]
+    },
+    {
+      "station": "通新岭",
+      "pinyin": "tongxinling",
+      "lines": [
+        "3",
+        "6"
+      ]
+    },
+    {
+      "station": "上梅林",
+      "pinyin": "shangmeilin",
+      "lines": [
+        "4",
+        "9"
+      ]
+    },
+    {
+      "station": "深圳北站",
+      "pinyin": "shenzhenbeizhan",
+      "lines": [
+        "4",
+        "5",
+        "6"
+      ]
+    },
+    {
+      "station": "福民",
+      "pinyin": "fumin",
+      "lines": [
+        "4",
+        "7",
+        "10"
+      ]
+    },
+    {
+      "station": "福田口岸",
+      "pinyin": "futiankouan",
+      "lines": [
+        "4",
+        "10"
+      ]
+    },
+    {
+      "station": "红山",
+      "pinyin": "hongshan",
+      "lines": [
+        "4",
+        "6"
+      ]
+    },
+    {
+      "station": "五和",
+      "pinyin": "wuhe",
+      "lines": [
+        "5",
+        "10"
+      ]
+    },
+    {
+      "station": "前湾",
+      "pinyin": "qianwan",
+      "lines": [
+        "5",
+        "9"
+      ]
+    },
+    {
+      "station": "太安",
+      "pinyin": "taian",
+      "lines": [
+        "5",
+        "7"
+      ]
+    },
+    {
+      "station": "灵芝",
+      "pinyin": "lingzhi",
+      "lines": [
+        "5",
+        "12"
+      ]
+    },
+    {
+      "station": "留仙洞",
+      "pinyin": "liuxiandong",
+      "lines": [
+        "5",
+        "13"
+      ]
+    },
+    {
+      "station": "西丽",
+      "pinyin": "xili",
+      "lines": [
+        "5",
+        "7"
+      ]
+    },
+    {
+      "station": "上屋",
+      "pinyin": "shangwu",
+      "lines": [
+        "6",
+        "13"
+      ]
+    },
+    {
+      "station": "光明",
+      "pinyin": "guangming",
+      "lines": [
+        "6",
+        "6B"
+      ]
+    },
+    {
+      "station": "八卦岭",
+      "pinyin": "bagualing",
+      "lines": [
+        "6",
+        "7"
+      ]
+    },
+    {
+      "station": "公明广场",
+      "pinyin": "gongmingguangchang",
+      "lines": [
+        "6",
+        "13"
+      ]
+    },
+    {
+      "station": "凤凰城",
+      "pinyin": "fenghuangcheng",
+      "lines": [
+        "6",
+        "13"
+      ]
+    },
+    {
+      "station": "松岗",
+      "pinyin": "songgang",
+      "lines": [
+        "6",
+        "11",
+        "12"
+      ]
+    },
+    {
+      "station": "银湖",
+      "pinyin": "yinhu",
+      "lines": [
+        "6",
+        "9"
+      ]
+    },
+    {
+      "station": "华强南",
+      "pinyin": "huaqiangnan",
+      "lines": [
+        "7",
+        "11"
+      ]
+    },
+    {
+      "station": "红岭北",
+      "pinyin": "honglingbei",
+      "lines": [
+        "7",
+        "9"
+      ]
+    },
+    {
+      "station": "黄木岗",
+      "pinyin": "huangmugang",
+      "lines": [
+        "7",
+        "14"
+      ]
+    },
+    {
+      "station": "南油",
+      "pinyin": "nanyou",
+      "lines": [
+        "9",
+        "12"
+      ]
+    },
+    {
+      "station": "孖岭",
+      "pinyin": "maling",
+      "lines": [
+        "9",
+        "10"
+      ]
+    },
+    {
+      "station": "粤海门",
+      "pinyin": "yuehaimen",
+      "lines": [
+        "9",
+        "13"
+      ]
+    },
+    {
+      "station": "红岭南",
+      "pinyin": "honglingnan",
+      "lines": [
+        "9",
+        "11"
+      ]
+    },
+    {
+      "station": "红树湾南",
+      "pinyin": "hongshuwannan",
+      "lines": [
+        "9",
+        "11"
+      ]
+    },
+    {
+      "station": "南山",
+      "pinyin": "nanshan",
+      "lines": [
+        "11",
+        "12"
+      ]
+    },
+    {
+      "station": "机场北",
+      "pinyin": "jichangbei",
+      "lines": [
+        "11",
+        "20"
+      ]
+    },
+    {
+      "station": "福永",
+      "pinyin": "fuyong",
+      "lines": [
+        "11",
+        "12"
+      ]
+    },
+    {
+      "station": "国展",
+      "pinyin": "guozhan",
+      "lines": [
+        "12",
+        "20"
+      ]
+    },
+    {
+      "station": "国展北",
+      "pinyin": "guozhanbei",
+      "lines": [
+        "12",
+        "20"
+      ]
+    },
+    {
+      "station": "光明城",
+      "pinyin": "guangmingcheng",
+      "lines": [
+        "13",
+        "6B"
+      ]
+    },
+    {
+      "station": "坪山围",
+      "pinyin": "pingshanwei",
+      "lines": [
+        "14",
+        "16"
+      ]
+    }
+  ]
+}

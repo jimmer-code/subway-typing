@@ -1,0 +1,124 @@
+import shenzhenData from "@/data/shenzhen-metro.json";
+import type { CityData, MetroLine, Station, TransferInfo } from "./types";
+
+const cityMap: Record<string, CityData> = {
+  shenzhen: shenzhenData as CityData,
+};
+
+export function getCityData(cityPinyin: string): CityData | undefined {
+  return cityMap[cityPinyin];
+}
+
+export function getAllCities(): { id: string; name: string }[] {
+  return Object.entries(cityMap).map(([id, data]) => ({
+    id,
+    name: data.city,
+  }));
+}
+
+export function getLineData(
+  cityPinyin: string,
+  lineId: string
+): MetroLine | undefined {
+  const city = getCityData(cityPinyin);
+  return city?.lines.find((l) => l.id === lineId);
+}
+
+export function getTransferStations(cityPinyin: string): TransferInfo[] {
+  const city = getCityData(cityPinyin);
+  return city?.transfers ?? [];
+}
+
+export function getAdjacentStations(
+  cityPinyin: string,
+  stationName: string
+): { lineId: string; station: Station; direction: "prev" | "next" }[] {
+  const city = getCityData(cityPinyin);
+  if (!city) return [];
+
+  const adjacent: {
+    lineId: string;
+    station: Station;
+    direction: "prev" | "next";
+  }[] = [];
+
+  for (const line of city.lines) {
+    const idx = line.stations.findIndex((s) => s.name === stationName);
+    if (idx === -1) continue;
+
+    if (idx > 0) {
+      adjacent.push({
+        lineId: line.id,
+        station: line.stations[idx - 1],
+        direction: "prev",
+      });
+    }
+    if (idx < line.stations.length - 1) {
+      adjacent.push({
+        lineId: line.id,
+        station: line.stations[idx + 1],
+        direction: "next",
+      });
+    }
+  }
+
+  return adjacent;
+}
+
+export function findStationByName(
+  cityPinyin: string,
+  name: string
+): { lineId: string; station: Station; index: number } | null {
+  const city = getCityData(cityPinyin);
+  if (!city) return null;
+
+  for (const line of city.lines) {
+    const idx = line.stations.findIndex(
+      (s) => s.name === name || s.pinyin === name
+    );
+    if (idx !== -1) {
+      return { lineId: line.id, station: line.stations[idx], index: idx };
+    }
+  }
+  return null;
+}
+
+export function searchStations(
+  cityPinyin: string,
+  query: string,
+  limit = 20
+): { lineId: string; lineName: string; station: Station; index: number }[] {
+  const city = getCityData(cityPinyin);
+  if (!city) return [];
+
+  const q = query.toLowerCase().trim();
+  if (!q) return [];
+
+  const results: {
+    lineId: string;
+    lineName: string;
+    station: Station;
+    index: number;
+  }[] = [];
+
+  for (const line of city.lines) {
+    for (let i = 0; i < line.stations.length; i++) {
+      const s = line.stations[i];
+      if (
+        s.name.includes(query) ||
+        s.pinyin.includes(q) ||
+        s.fullPinyin.replace(/\s/g, "").includes(q)
+      ) {
+        results.push({
+          lineId: line.id,
+          lineName: line.name,
+          station: s,
+          index: i,
+        });
+        if (results.length >= limit) return results;
+      }
+    }
+  }
+
+  return results;
+}

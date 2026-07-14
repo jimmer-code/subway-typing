@@ -1,0 +1,75 @@
+export interface Station {
+  name: string;
+  pinyin: string;
+  fullPinyin: string;
+  x?: number;
+  y?: number;
+}
+
+export interface MetroLine {
+  id: string;
+  name: string;
+  nameEn: string;
+  color: string;
+  stations: Station[];
+  segments?: string[];
+}
+
+export interface TransferInfo {
+  station: string;
+  lines: string[];
+}
+
+export interface CityData {
+  city: string;
+  cityPinyin: string;
+  lines: MetroLine[];
+  transfers: TransferInfo[];
+}
+
+export type InputMethod = "quanpin" | "shuangpin";
+export type ShuangpinScheme =
+  | "xiaohe"
+  | "ziranma"
+  | "sogou"
+  | "microsoft"
+  | "pinyinjiajia"
+  | "abc";
+
+export type GameMode =
+  | "adventure"
+  | "loop"
+  | "random"
+  | "section"
+  | "fullline";
+
+export type Theme = "day" | "night";
+
+export interface GameStats {
+  wpm: number;
+  accuracy: number;
+  score: number;
+  totalChars: number;
+  correctChars: number;
+  wrongChars: number;
+  startTime: number;
+  stationCount: number;
+}
+
+export interface PlayResult {
+  mode: GameMode;
+  lineId: string;
+  stationsCompleted: number;
+  totalStations: number;
+  wpm: number;
+  accuracy: number;
+  score: number;
+  timestamp: number;
+}
+
+export interface UnlockedData {
+  unlockedStations: string[];
+  unlockedLines: string[];
+  playHistory: PlayResult[];
+  bestScores: Record<string, number>;
+}
