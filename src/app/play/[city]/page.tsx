@@ -1,21 +1,15 @@
 "use client";
 
-import { useState, use } from "react";
-import { useRouter } from "next/navigation";
+import { useState, use, Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { getCityData, searchStations } from "@/lib/metro-data";
 import { getUnlockedData, unlockStation, recordPlayResult } from "@/lib/storage";
 import TypingGame from "@/components/TypingGame";
 import type { Station, GameMode, CityData } from "@/lib/types";
 
-export default function PlayPage({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ city: string }>;
-  searchParams: Promise<{ mode: string; line?: string; from?: string; to?: string }>;
-}) {
-  const { city } = use(params);
-  const { mode } = use(searchParams);
+function PlayPageInner({ city }: { city: string }) {
+  const searchParams = useSearchParams();
+  const mode = (searchParams.get("mode") as GameMode) || "adventure";
   const router = useRouter();
 
   const [gameState, setGameState] = useState<
@@ -44,7 +38,7 @@ export default function PlayPage({
     );
   }
 
-  const gameMode = (mode as GameMode) || "adventure";
+  const gameMode = mode;
 
   // Setup based on mode
   const startGame = (selectedStations: Station[], color: string, name: string, id: string = "") => {
@@ -105,6 +99,25 @@ export default function PlayPage({
       onStart={startGame}
       onBack={() => router.push("/")}
     />
+  );
+}
+
+export default function PlayPage({
+  params,
+}: {
+  params: Promise<{ city: string }>;
+}) {
+  const { city } = use(params);
+  return (
+    <Suspense
+      fallback={
+        <div className="h-full flex items-center justify-center text-[var(--text-muted)]">
+          加载中…
+        </div>
+      }
+    >
+      <PlayPageInner city={city} />
+    </Suspense>
   );
 }
 
