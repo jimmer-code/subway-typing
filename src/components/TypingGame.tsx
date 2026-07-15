@@ -977,10 +977,16 @@ function GameResult({
   const needNext = next ? Math.max(0, next.min - score) : 0;
 
   const mm = Math.floor(elapsed / 60);
-  const ss = (elapsed % 60).toString().padStart(2, "0");
+  const ss = elapsed % 60;
   const endName = stationsCompleted > 0 ? toStation : fromStation;
   const isPerfect =
     perfectStations === stationsCompleted && stationsCompleted > 0;
+  const journeyKind = timeLimit ? "环线" : "旅途";
+  // 可读用时：不足 1 分只报秒；否则「M 分 S 秒」
+  const elapsedReadable =
+    mm > 0
+      ? `${mm} 分 ${ss} 秒`
+      : `${elapsed} 秒`;
 
   // 一句话水平解读（给截图看的，不堆表格）
   const tierBlurb: Record<string, string> = {
@@ -1016,8 +1022,19 @@ function GameResult({
           <span>{endName || "—"}</span>
         </div>
         <div className="share-card-path-sub">
-          {stationsCompleted}/{totalStations} 站 · {mm}:{ss}
+          {stationsCompleted}/{totalStations} 站
           {isPerfect ? " · 全完美" : ""}
+        </div>
+
+        {/* 完成时间：分享卡视觉焦点之一 */}
+        <div className="share-card-elapsed">
+          <p className="share-card-elapsed-line">
+            你用时{" "}
+            <strong className="share-card-elapsed-num">{elapsedReadable}</strong>
+          </p>
+          <p className="share-card-elapsed-sub">
+            完成了本次{journeyKind}
+          </p>
         </div>
 
         <div className="share-card-tier">{grade.tier}</div>

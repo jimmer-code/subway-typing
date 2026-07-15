@@ -4,8 +4,8 @@
   "lines": [
     {
       "id": "1",
-      "name": "1号线",
-      "nameEn": "Line 1",
+      "name": "1号线八通线",
+      "nameEn": "Line 1 Batong",
       "color": "#A4343A",
       "stations": [
         {
@@ -168,6 +168,97 @@
           "fullPinyin": "si hui dong",
           "x": 8188.0,
           "y": 5188.9
+        },
+        {
+          "name": "高碑店",
+          "pinyin": "gaobeidian",
+          "fullPinyin": "gao bei dian",
+          "x": 8361.7,
+          "y": 5175.5
+        },
+        {
+          "name": "传媒大学",
+          "pinyin": "chuanmeidaxue",
+          "fullPinyin": "chuan mei da xue",
+          "x": 8613.4,
+          "y": 5178.5
+        },
+        {
+          "name": "双桥",
+          "pinyin": "shuangqiao",
+          "fullPinyin": "shuang qiao",
+          "x": 8852.9,
+          "y": 5164.0
+        },
+        {
+          "name": "管庄",
+          "pinyin": "guaanzhuang",
+          "fullPinyin": "guaan zhuang",
+          "x": 9092.7,
+          "y": 5177.9
+        },
+        {
+          "name": "八里桥",
+          "pinyin": "baliqiao",
+          "fullPinyin": "ba li qiao",
+          "x": 9303.9,
+          "y": 5220.7
+        },
+        {
+          "name": "通州北苑",
+          "pinyin": "tongzhoubeiyuan",
+          "fullPinyin": "tong zhou bei yuan",
+          "x": 9506.1,
+          "y": 5253.2
+        },
+        {
+          "name": "果园",
+          "pinyin": "guoyuan",
+          "fullPinyin": "guo yuan",
+          "x": 9607.2,
+          "y": 5400.7
+        },
+        {
+          "name": "九棵树",
+          "pinyin": "jiukeshu",
+          "fullPinyin": "jiu ke shu",
+          "x": 9724.7,
+          "y": 5444.7
+        },
+        {
+          "name": "梨园",
+          "pinyin": "liyuan",
+          "fullPinyin": "li yuan",
+          "x": 9839.5,
+          "y": 5549.6
+        },
+        {
+          "name": "临河里",
+          "pinyin": "linheli",
+          "fullPinyin": "lin he li",
+          "x": 9954.2,
+          "y": 5654.5
+        },
+        {
+          "name": "土桥",
+          "pinyin": "tuqiao",
+          "fullPinyin": "tu qiao",
+          "x": 10034.4,
+          "y": 5704.5
+        },
+        {
+          "name": "花庄",
+          "pinyin": "huazhuang",
+          "fullPinyin": "hua zhuang",
+          "x": 10128.9,
+          "y": 5921.2
+        },
+        {
+          "name": "环球度假区",
+          "pinyin": "huanqiudujiaqu",
+          "fullPinyin": "huan qiu du jia qu",
+          "x": 9961.5,
+          "y": 6023.0
         }
       ]
     },
@@ -2543,119 +2634,6 @@
       ]
     },
     {
-      "id": "batong",
-      "name": "八通线",
-      "nameEn": "Batong Line",
-      "color": "#A4343A",
-      "stations": [
-        {
-          "name": "四惠",
-          "pinyin": "sihui",
-          "fullPinyin": "si hui",
-          "x": 7970.7,
-          "y": 5185.1
-        },
-        {
-          "name": "四惠东",
-          "pinyin": "sihuidong",
-          "fullPinyin": "si hui dong",
-          "x": 8188.0,
-          "y": 5188.9
-        },
-        {
-          "name": "高碑店",
-          "pinyin": "gaobeidian",
-          "fullPinyin": "gao bei dian",
-          "x": 8361.7,
-          "y": 5175.5
-        },
-        {
-          "name": "传媒大学",
-          "pinyin": "chuanmeidaxue",
-          "fullPinyin": "chuan mei da xue",
-          "x": 8613.4,
-          "y": 5178.5
-        },
-        {
-          "name": "双桥",
-          "pinyin": "shuangqiao",
-          "fullPinyin": "shuang qiao",
-          "x": 8852.9,
-          "y": 5164.0
-        },
-        {
-          "name": "管庄",
-          "pinyin": "guanzhuang",
-          "fullPinyin": "guan zhuang",
-          "x": 9092.7,
-          "y": 5177.9
-        },
-        {
-          "name": "八里桥",
-          "pinyin": "baliqiao",
-          "fullPinyin": "ba li qiao",
-          "x": 9303.9,
-          "y": 5220.7
-        },
-        {
-          "name": "通州北苑",
-          "pinyin": "tongzhoubeiyuan",
-          "fullPinyin": "tong zhou bei yuan",
-          "x": 9506.1,
-          "y": 5253.2
-        },
-        {
-          "name": "果园",
-          "pinyin": "guoyuan",
-          "fullPinyin": "guo yuan",
-          "x": 9607.2,
-          "y": 5400.7
-        },
-        {
-          "name": "九棵树",
-          "pinyin": "jiukeshu",
-          "fullPinyin": "jiu ke shu",
-          "x": 9724.7,
-          "y": 5444.7
-        },
-        {
-          "name": "梨园",
-          "pinyin": "liyuan",
-          "fullPinyin": "li yuan",
-          "x": 9839.5,
-          "y": 5549.6
-        },
-        {
-          "name": "临河里",
-          "pinyin": "linheli",
-          "fullPinyin": "lin he li",
-          "x": 9954.2,
-          "y": 5654.5
-        },
-        {
-          "name": "土桥",
-          "pinyin": "tuqiao",
-          "fullPinyin": "tu qiao",
-          "x": 10034.4,
-          "y": 5704.5
-        },
-        {
-          "name": "花庄",
-          "pinyin": "huazhuang",
-          "fullPinyin": "hua zhuang",
-          "x": 10128.9,
-          "y": 5921.2
-        },
-        {
-          "name": "环球度假区",
-          "pinyin": "huanqiudujiaqu",
-          "fullPinyin": "huan qiu du jia qu",
-          "x": 9961.5,
-          "y": 6023.0
-        }
-      ]
-    },
-    {
       "id": "changping",
       "name": "昌平线",
       "nameEn": "Changping Line",
@@ -3293,20 +3271,6 @@
       ]
     },
     {
-      "station": "四惠",
-      "lines": [
-        "1",
-        "batong"
-      ]
-    },
-    {
-      "station": "四惠东",
-      "lines": [
-        "1",
-        "batong"
-      ]
-    },
-    {
       "station": "国家图书馆",
       "lines": [
         "4",
@@ -3493,8 +3457,8 @@
     {
       "station": "环球度假区",
       "lines": [
-        "7",
-        "batong"
+        "1",
+        "7"
       ]
     },
     {
@@ -3543,8 +3507,8 @@
     {
       "station": "花庄",
       "lines": [
-        "7",
-        "batong"
+        "1",
+        "7"
       ]
     },
     {

@@ -22,6 +22,7 @@ OVERRIDES: dict[str, str] = {
     "长龙": "chang long",
     "溪涌": "xi chong",  # Xichong
     "步涌": "bu chong",  # Buchong
+    "茜坑": "xi keng",  # Xikeng（茜读 xi，非 qian）
     # ── 北京 ──
     "长椿街": "chang chun jie",
     "长春桥": "chang chun qiao",
@@ -35,6 +36,9 @@ OVERRIDES: dict[str, str] = {
     "什刹海": "shi cha hai",  # Shichahai，非 shen sha
     "车公庄": "che gong zhuang",
     "车公庄西": "che gong zhuang xi",
+    # 北京地铁官方罗马字：管庄 Guaanzhuang vs 关庄 Guanzhuang
+    "管庄": "guaan zhuang",
+    "关庄": "guan zhuang",
     # ── 上海 ──
     "莘庄": "xin zhuang",
     "七莘路": "qi xin lu",  # Qixin Road

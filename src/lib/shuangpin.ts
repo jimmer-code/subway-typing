@@ -598,7 +598,8 @@ export function quanpinToShuangpin(
   return parts
     .map((s) => {
       if (/^\d+$/.test(s)) return s;
-      // 音节里夹数字极少见；纯数字 token 已处理
+      // 地铁罗马字特例：管庄 Guaanzhuang 多一个 a，双拼仍按 guan
+      if (s === "guaan") return syllableToShuangpin("guan", scheme);
       return syllableToShuangpin(s, scheme);
     })
     .join("");

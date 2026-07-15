@@ -55,7 +55,11 @@ export function getStationReading(
       ? source.toLowerCase().split(/\s+/).filter(Boolean)
       : [source.toLowerCase()];
     return parts
-      .map((s) => (/^\d+$/.test(s) ? s : syllableToShuangpin(s, scheme)))
+      .map((s) => {
+        if (/^\d+$/.test(s)) return s;
+        if (s === "guaan") return syllableToShuangpin("guan", scheme);
+        return syllableToShuangpin(s, scheme);
+      })
       .join(" ");
   }
   return station.fullPinyin || station.pinyin;
