@@ -1,7 +1,7 @@
 "use client";
 
-import { useRef, useEffect, useMemo } from "react";
-import type { CSSProperties } from "react";
+import { useRef, useEffect, useMemo, memo } from "react";
+import type { CSSProperties, RefObject } from "react";
 import type { CityMapScene, Station, MetroLine } from "@/lib/types";
 import {
   prepareMapPath,
@@ -20,7 +20,7 @@ interface MetroMapProps {
   currentStations: Station[];
   lineColor: string;
   currentStationIndex: number;
-  typingProgress: number;
+  typingProgressRef: RefObject<number>;
   onReady?: (handle: MetroMapHandle) => void;
 }
 
@@ -131,14 +131,14 @@ function focusCamera(
   };
 }
 
-export default function MetroMap({
+function MetroMapInner({
   lines,
   mapScene,
   currentLineId,
   currentStations,
   lineColor,
   currentStationIndex,
-  typingProgress,
+  typingProgressRef,
   onReady,
 }: MetroMapProps) {
   const svgRef = useRef<SVGSVGElement>(null);
@@ -150,22 +150,17 @@ export default function MetroMap({
 
   const stationsRef = useRef(currentStations);
   const indexRef = useRef(currentStationIndex);
-  const progressRef = useRef(typingProgress);
-  const visualJourneyRef = useRef(currentStationIndex + typingProgress);
+  const visualJourneyRef = useRef(currentStationIndex);
   const lastTypingChangeRef = useRef(0);
   const zoomRetargetedForIdleRef = useRef(false);
   const viewportHeightRef = useRef(VIEWPORT_H);
   const screenScaleRef = useRef(1);
   const reducedMotionRef = useRef(false);
+  const prevProgressRef = useRef(0);
 
   useEffect(() => {
     stationsRef.current = currentStations;
   }, [currentStations]);
-  useEffect(() => {
-    progressRef.current = typingProgress;
-    lastTypingChangeRef.current = performance.now();
-    zoomRetargetedForIdleRef.current = false;
-  }, [typingProgress]);
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     const update = () => {
@@ -431,7 +426,13 @@ export default function MetroMap({
       const stations = stationsRef.current;
       const currIdx = indexRef.current;
       // densya: segmentProgress 线性，不用 smoothstep
-      const progress = Math.max(0, Math.min(1, progressRef.current));
+      const rawProgress = typingProgressRef.current ?? 0;
+      const progress = Math.max(0, Math.min(1, rawProgress));
+      if (rawProgress !== prevProgressRef.current) {
+        prevProgressRef.current = rawProgress;
+        lastTypingChangeRef.current = now;
+        zoomRetargetedForIdleRef.current = false;
+      }
       const journeyTarget = currIdx + progress;
       visualJourneyRef.current = reducedMotionRef.current
         ? journeyTarget
@@ -972,3 +973,5 @@ export default function MetroMap({
     </svg>
   );
 }
+
+export default memo(MetroMapInner);

@@ -109,7 +109,7 @@ export default function TypingGame({
   const [shakeKey, setShakeKey] = useState(0);
   const [recentWpm, setRecentWpm] = useState(0);
   const [streak, setStreak] = useState(0);
-  const [typingProgress, setTypingProgress] = useState(0);
+  const typingProgressRef = useRef(0);
   const [perfectStations, setPerfectStations] = useState(0);
   const [stationPhase, setStationPhase] = useState<"entering" | "idle" | "exiting">(
     "entering"
@@ -123,6 +123,9 @@ export default function TypingGame({
   const inputRef = useRef<HTMLInputElement>(null);
   const recentKeys = useRef<{ time: number; correct: boolean }[]>([]);
   const mapRef = useRef<MetroMapHandle | null>(null);
+  const handleMapReady = useCallback((handle: MetroMapHandle) => {
+    mapRef.current = handle;
+  }, []);
   const prevStationIndex = useRef(0);
   const needsSoftKeyboardRef = useRef(false);
   const rankedEventsRef = useRef<RankedInputEvent[]>([]);
@@ -308,7 +311,7 @@ export default function TypingGame({
       const done = finishSession(finalSession);
       setSession(done);
       setShowResult(true);
-      setTypingProgress(0);
+      typingProgressRef.current = 0;
       const stats = calculateStats(done);
       onComplete?.(
         {
@@ -322,7 +325,7 @@ export default function TypingGame({
       return;
     }
 
-    setTypingProgress(0);
+    typingProgressRef.current = 0;
     setStationPhase("exiting");
     setTimeout(() => advanceToNextStation(nextIndex, finalSession), 300);
   }, [
@@ -356,7 +359,7 @@ export default function TypingGame({
 
       const tLen = [...newState.target].length;
       const typedLen = [...newState.typed].length;
-      if (tLen > 0) setTypingProgress(typedLen / tLen);
+      if (tLen > 0) typingProgressRef.current = typedLen / tLen;
 
       if (isCorrect) {
         setPopKey((k) => k + 1);
@@ -396,7 +399,7 @@ export default function TypingGame({
         const done = finishSession(finalSession);
         setSession(done);
         setShowResult(true);
-        setTypingProgress(0);
+        typingProgressRef.current = 0;
         const stats = calculateStats(done);
         onComplete?.(
           {
@@ -410,7 +413,7 @@ export default function TypingGame({
         return;
       }
 
-      setTypingProgress(0);
+      typingProgressRef.current = 0;
       const nextSta = stations[nextIndex];
       const newMatchState = makeMatchState(nextSta);
       matchStateRef.current = newMatchState;
@@ -470,7 +473,7 @@ export default function TypingGame({
           setMatchState(backspaced);
           const tLen = [...backspaced.target].length;
           if (tLen > 0) {
-            setTypingProgress([...backspaced.typed].length / tLen);
+            typingProgressRef.current = [...backspaced.typed].length / tLen;
           }
           mapRef.current?.setMiss(false);
         }
@@ -486,7 +489,7 @@ export default function TypingGame({
         setMatchState(backspaced);
         const tLen = [...backspaced.target].length;
         if (tLen > 0) {
-          setTypingProgress([...backspaced.typed].length / tLen);
+          typingProgressRef.current = [...backspaced.typed].length / tLen;
         }
         // miss 态退格：只消红闪，不删字；主动回退正确字时同步清列车 miss
         mapRef.current?.setMiss(false);
@@ -619,7 +622,7 @@ export default function TypingGame({
       matchStateRef.current = newState;
       setMatchState(newState);
       const tLen = [...newState.target].length;
-      if (tLen > 0) setTypingProgress([...newState.typed].length / tLen);
+      if (tLen > 0) typingProgressRef.current = [...newState.typed].length / tLen;
 
       if (correctCount > 0) {
         setPopKey((k) => k + 1);
@@ -654,7 +657,7 @@ export default function TypingGame({
           const done = finishSession(finalSession);
           setSession(done);
           setShowResult(true);
-          setTypingProgress(0);
+          typingProgressRef.current = 0;
           const stats = calculateStats(done);
           onComplete?.(
             {
@@ -667,7 +670,7 @@ export default function TypingGame({
           );
           return;
         }
-        setTypingProgress(0);
+        typingProgressRef.current = 0;
         const nextSta = stations[nextIndex];
         const nm = makeMatchState(nextSta);
         matchStateRef.current = nm;
@@ -872,7 +875,7 @@ export default function TypingGame({
               setMatchState(backspaced);
               const tLen = [...backspaced.target].length;
               if (tLen > 0) {
-                setTypingProgress([...backspaced.typed].length / tLen);
+                typingProgressRef.current = [...backspaced.typed].length / tLen;
               }
             }
           }}
@@ -904,10 +907,8 @@ export default function TypingGame({
               currentStations={stations}
               lineColor={lineColor}
               currentStationIndex={currentIndex}
-              typingProgress={typingProgress}
-              onReady={(handle) => {
-                mapRef.current = handle;
-              }}
+              typingProgressRef={typingProgressRef}
+              onReady={handleMapReady}
             />
           </div>
           <div className="reveal-fade game-map-vignette" />
@@ -1178,7 +1179,7 @@ export default function TypingGame({
                   setMatchState(backspaced);
                   const tLen = [...backspaced.target].length;
                   if (tLen > 0) {
-                    setTypingProgress([...backspaced.typed].length / tLen);
+                    typingProgressRef.current = [...backspaced.typed].length / tLen;
                   }
                   mapRef.current?.setMiss(false);
                 }
