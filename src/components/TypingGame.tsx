@@ -347,24 +347,31 @@ export default function TypingGame({
 
       if (e.key === "Backspace") {
         e.preventDefault();
-        const backspaced = handleBackspace(matchStateRef.current);
+        const before = matchStateRef.current;
+        const backspaced = handleBackspace(before);
         matchStateRef.current = backspaced;
         setMatchState(backspaced);
         const tLen = [...backspaced.target].length;
         if (tLen > 0) {
           setTypingProgress([...backspaced.typed].length / tLen);
         }
+        // miss 态退格：只消红闪，不删字；主动回退正确字时同步清列车 miss
         mapRef.current?.setMiss(false);
         return;
       }
 
-      // 字母 + 分号（搜狗/微软双拼 ing）
-      if (e.key.length !== 1 || !/^[a-z;；]$/i.test(e.key)) return;
+      // 字母 + 数字（虹桥2号…）+ 分号（搜狗/微软 ing）
+      if (e.key.length !== 1 || !/^[a-z0-9;；]$/i.test(e.key)) return;
 
       e.preventDefault();
 
       const currentMatchState = matchStateRef.current;
-      const keyChar = e.key === "；" ? ";" : e.key;
+      const keyChar =
+        e.key === "；"
+          ? ";"
+          : /[0-9]/.test(e.key)
+            ? e.key
+            : e.key.toLowerCase();
       const newState = matchInput(currentMatchState, keyChar);
       const isCorrect = newState.typed.length > currentMatchState.typed.length;
       applyMatchResult(newState, isCorrect, !isCorrect);
@@ -390,12 +397,20 @@ export default function TypingGame({
       el.value = "";
       if (!raw) return;
 
-      const hanziOnly = [...raw].filter((c) => /[\u4e00-\u9fff]/.test(c)).join("");
-      if (!hanziOnly) return;
+      // 汉字 + 半角/全角数字（虹桥2号航站楼 的 "2"）
+      const chunk = [...raw]
+        .map((c) => {
+          const fw = "０１２３４５６７８９".indexOf(c);
+          if (fw >= 0) return String(fw);
+          return c;
+        })
+        .filter((c) => /[\u4e00-\u9fff0-9]/.test(c))
+        .join("");
+      if (!chunk) return;
 
       const { state: newState, correctCount, wrongCount } = matchHanziChunk(
         matchStateRef.current,
-        hanziOnly
+        chunk
       );
 
       // 按字记键（多字上屏时逐字计入）

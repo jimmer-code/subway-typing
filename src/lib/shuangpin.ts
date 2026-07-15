@@ -587,7 +587,7 @@ export function syllableToShuangpin(
   return sKey + pickKey(yKey);
 }
 
-/** 全拼（空格分音节或连写）→ 双拼键序列 */
+/** 全拼（空格分音节或连写）→ 双拼键序列；数字原样保留（虹桥2号…） */
 export function quanpinToShuangpin(
   pinyin: string,
   scheme: ShuangpinScheme = "xiaohe"
@@ -595,7 +595,13 @@ export function quanpinToShuangpin(
   const parts = pinyin.includes(" ")
     ? pinyin.toLowerCase().split(/\s+/).filter(Boolean)
     : splitSyllables(pinyin);
-  return parts.map((s) => syllableToShuangpin(s, scheme)).join("");
+  return parts
+    .map((s) => {
+      if (/^\d+$/.test(s)) return s;
+      // 音节里夹数字极少见；纯数字 token 已处理
+      return syllableToShuangpin(s, scheme);
+    })
+    .join("");
 }
 
 /** 键 → 声母（用于反向展示，兼容旧 API） */

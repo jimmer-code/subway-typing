@@ -54,7 +54,9 @@ export function getStationReading(
     const parts = source.includes(" ")
       ? source.toLowerCase().split(/\s+/).filter(Boolean)
       : [source.toLowerCase()];
-    return parts.map((s) => syllableToShuangpin(s, scheme)).join(" ");
+    return parts
+      .map((s) => (/^\d+$/.test(s) ? s : syllableToShuangpin(s, scheme)))
+      .join(" ");
   }
   return station.fullPinyin || station.pinyin;
 }
@@ -81,21 +83,25 @@ export function createMatchState(target: string, asHanzi = false): MatchState {
  * - 对键：append，清除 missFlash
  * 支持：a-z / 分号（双拼）/ 汉字（汉字模式）
  */
+function normalizeInputChar(char: string): string {
+  const keyRaw = [...char][0] ?? "";
+  if (!keyRaw) return "";
+  // 全角数字 ０-９ → 0-9
+  const fw = "０１２３４５６７８９".indexOf(keyRaw);
+  if (fw >= 0) return String(fw);
+  if (keyRaw === "；") return ";";
+  if (/[\u4e00-\u9fff]/.test(keyRaw)) return keyRaw;
+  if (/[0-9;]/.test(keyRaw)) return keyRaw;
+  if (keyRaw.length === 1) return keyRaw.toLowerCase();
+  return "";
+}
+
 export function matchInput(state: MatchState, char: string): MatchState {
   if (state.isComplete) return state;
   if (!char || char.length === 0) return state;
 
-  // 取第一个码点（兼容汉字）
-  const keyRaw = [...char][0] ?? "";
-  const isHanzi = /[\u4e00-\u9fff]/.test(keyRaw);
-  const key =
-    keyRaw === ";" || keyRaw === "；"
-      ? ";"
-      : isHanzi
-        ? keyRaw
-        : keyRaw.length === 1
-          ? keyRaw.toLowerCase()
-          : "";
+  const key = normalizeInputChar(char);
+  const isHanzi = /[\u4e00-\u9fff]/.test(key);
 
   if (!key) return state;
   if (!isHanzi && !/^[a-z;0-9]$/.test(key)) return state;
@@ -132,7 +138,7 @@ export function matchInput(state: MatchState, char: string): MatchState {
   };
 }
 
-/** 汉字模式：一次上屏可能多个字，按序消费 */
+/** 汉字模式：一次上屏可能多个字/数字，按序消费 */
 export function matchHanziChunk(state: MatchState, chunk: string): {
   state: MatchState;
   correctCount: number;
@@ -142,22 +148,44 @@ export function matchHanziChunk(state: MatchState, chunk: string): {
   let correctCount = 0;
   let wrongCount = 0;
   for (const ch of chunk) {
-    if (!/[\u4e00-\u9fff]/.test(ch)) continue;
+    const norm = normalizeInputChar(ch);
+    // 汉字，或站名里的数字（如 虹桥2号航站楼）
+    if (!norm || !/[\u4e00-\u9fff0-9]/.test(norm)) continue;
     if (s.isComplete) break;
     const before = s.typed.length;
-    s = matchInput(s, ch);
+    s = matchInput(s, norm);
     if (s.typed.length > before) correctCount++;
     else wrongCount++;
   }
   return { state: s, correctCount, wrongCount };
 }
 
-/** 可选：允许退格撤销正确输入（原版罗马字一般不需要，保留作辅助） */
+/**
+ * 退格语义（配合「错键不写入 typed」）：
+ *
+ * 用户打错后习惯按删除。若删除仍回退已正确字符，会变成：
+ *   删掉前一个正确键 → 再输入「本该纠正的字母」→ 实际在打更早的位置 → 连环 miss。
+ *
+ * 规则：
+ * 1. 当前正处于 miss 红闪 / 本格已计过 miss：只清 miss 状态，不删任何正确输入
+ * 2. 无 miss 时：才撤销上一个正确字符（主动重打）
+ * 3. typed 为空：只清 miss 标志
+ */
 export function handleBackspace(state: MatchState): MatchState {
+  // ★ 打错后的删除：当作「取消红闪 / 继续当前格」，不是删前一个正确字母
+  if (state.missFlash || state.missAlreadyCountedHere) {
+    return {
+      ...state,
+      missFlash: false,
+      missAlreadyCountedHere: false,
+    };
+  }
+
   const typedArr = [...state.typed];
   if (typedArr.length === 0) {
     return { ...state, missFlash: false, missAlreadyCountedHere: false };
   }
+
   typedArr.pop();
   const newTyped = typedArr.join("");
   const remaining = [...state.target].slice(typedArr.length).join("");
