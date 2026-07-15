@@ -2,6 +2,10 @@ import type { Metadata } from "next";
 import Script from "next/script";
 import "./globals.css";
 
+/** Umami website id for typing.lemonation.cloud (ops-hub self-hosted) */
+const UMAMI_WEBSITE_ID = "d1717500-d3cb-44c3-8826-bb68cf31c39a";
+const UMAMI_SCRIPT_SRC = "https://analytics.kangupiao.cn/script.js";
+
 export const metadata: Metadata = {
   title: "地铁打字 | 站名打字练习",
   description:
@@ -32,6 +36,11 @@ export default function RootLayout({
         <Script id="theme-init" strategy="beforeInteractive">
           {`try{document.documentElement.dataset.theme=localStorage.getItem("subway-typing:theme")==="night"?"night":"day"}catch(e){document.documentElement.dataset.theme="day"}`}
         </Script>
+        <Script
+          src={UMAMI_SCRIPT_SRC}
+          data-website-id={UMAMI_WEBSITE_ID}
+          strategy="afterInteractive"
+        />
         {children}
       </body>
     </html>
