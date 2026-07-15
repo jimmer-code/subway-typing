@@ -1,15 +1,52 @@
 "use client";
 
-import { useState, use, Suspense } from "react";
+import {
+  useState,
+  use,
+  useEffect,
+  useRef,
+  useTransition,
+  Suspense,
+  type FormEvent,
+} from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { getCityData, searchStations } from "@/lib/metro-data";
 import {
   unlockStation,
   recordPlayResult,
   clearLine,
+  getSettings,
 } from "@/lib/storage";
+import {
+  createRankedRun,
+  finishRankedRun,
+  LeaderboardApiError,
+  updateLeaderboardNickname,
+} from "@/lib/leaderboard";
+import {
+  ADVENTURE_MIN_TARGET_UNITS,
+  adventureRouteIsRanked,
+  countAdventureTargetUnits,
+} from "@/lib/adventure-ranking";
+import {
+  peekCityMapScene,
+  preloadCityMapScene,
+} from "@/lib/map-scene-loader";
 import TypingGame from "@/components/TypingGame";
-import type { Station, GameMode, CityData, MetroLine } from "@/lib/types";
+import type {
+  Station,
+  GameMode,
+  CityData,
+  InputMethod,
+  MetroLine,
+  ShuangpinScheme,
+  CityMapScene,
+} from "@/lib/types";
+import type {
+  RankedInputEvent,
+  RankedRun,
+  RankedSubmissionState,
+} from "@/lib/leaderboard-types";
 
 /** 本次站点序列是否覆盖整条线路（正序或逆序） */
 function isFullLineRun(line: MetroLine | undefined, stations: Station[]): boolean {
@@ -20,6 +57,72 @@ function isFullLineRun(line: MetroLine | undefined, stations: Station[]): boolea
   const fwd = names.every((n, i) => n === full[i]);
   const rev = names.every((n, i) => n === full[full.length - 1 - i]);
   return fwd || rev;
+}
+
+function hasGeneratedGuestName(player: RankedRun["player"]): boolean {
+  return player.nickname === `乘客·${player.tag}`;
+}
+
+function NicknameDialog({
+  tag,
+  nickname,
+  error,
+  isSaving,
+  onNicknameChange,
+  onCancel,
+  onSubmit,
+}: {
+  tag: string;
+  nickname: string;
+  error: string;
+  isSaving: boolean;
+  onNicknameChange: (nickname: string) => void;
+  onCancel: () => void;
+  onSubmit: (event: FormEvent<HTMLFormElement>) => void;
+}) {
+  return (
+    <div className="ranked-nickname-backdrop">
+      <form
+        className="ranked-nickname-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="ranked-nickname-title"
+        onSubmit={onSubmit}
+      >
+        <div className="ranked-nickname-ticket" aria-hidden="true">
+          RANKED TICKET · {tag}
+        </div>
+        <h2 id="ranked-nickname-title">先取一个上榜昵称</h2>
+        <p>无需登录。以后这台设备会记住你，点击即可直接发榜。</p>
+
+        <label className="ranked-nickname-field">
+          <span>排行榜昵称</span>
+          <input
+            autoFocus
+            value={nickname}
+            minLength={2}
+            maxLength={12}
+            placeholder="例如：南山早班车"
+            disabled={isSaving}
+            onChange={(event) => onNicknameChange(event.target.value)}
+          />
+        </label>
+
+        <div className="ranked-nickname-hint" aria-live="polite">
+          {error || "2–12 个字符，之后可在排行榜里修改"}
+        </div>
+
+        <div className="ranked-nickname-actions">
+          <button type="button" disabled={isSaving} onClick={onCancel}>
+            暂不发布
+          </button>
+          <button type="submit" className="primary" disabled={isSaving}>
+            {isSaving ? "正在发榜…" : "保存昵称并发榜"}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
 }
 
 function PlayPageInner({ city }: { city: string }) {
@@ -34,8 +137,41 @@ function PlayPageInner({ city }: { city: string }) {
   const [lineColor, setLineColor] = useState<string>("#00ab39");
   const [lineName, setLineName] = useState<string>("");
   const [lineId, setLineId] = useState<string>("");
+  const [gameMapScene, setGameMapScene] = useState<
+    CityMapScene | undefined
+  >();
+  const [startingLineId, setStartingLineId] = useState<string | null>(null);
+  const [rankedRun, setRankedRun] = useState<RankedRun | null>(null);
+  const [rankedInputMethod, setRankedInputMethod] =
+    useState<InputMethod | null>(null);
+  const [pendingRankedEvents, setPendingRankedEvents] = useState<
+    RankedInputEvent[] | null
+  >(null);
+  const [rankedSubmission, setRankedSubmission] =
+    useState<RankedSubmissionState>({ status: "idle" });
+  const [isNicknameDialogOpen, setIsNicknameDialogOpen] = useState(false);
+  const [nicknameDraft, setNicknameDraft] = useState("");
+  const [nicknameError, setNicknameError] = useState("");
+  const [isSavingNickname, startSavingNickname] = useTransition();
+  const rankedIdempotencyKeyRef = useRef<string | null>(null);
+  const [setupInput, setSetupInput] = useState<{
+    method: InputMethod;
+    scheme: ShuangpinScheme;
+  }>({ method: "quanpin", scheme: "xiaohe" });
 
   const cityData = getCityData(city);
+
+  useEffect(() => {
+    const settings = getSettings();
+    setSetupInput({
+      method: settings.inputMethod,
+      scheme: settings.shuangpinScheme as ShuangpinScheme,
+    });
+  }, []);
+
+  useEffect(() => {
+    void preloadCityMapScene(city);
+  }, [city]);
 
   if (!cityData) {
     return (
@@ -56,21 +192,66 @@ function PlayPageInner({ city }: { city: string }) {
   const gameMode = mode;
 
   // Setup based on mode
-  const startGame = (selectedStations: Station[], color: string, name: string, id: string = "") => {
+  const startGame = async (
+    selectedStations: Station[],
+    color: string,
+    name: string,
+    id: string = ""
+  ) => {
     if (selectedStations.length === 0) return;
+    setStartingLineId(id);
+    setRankedRun(null);
+    setRankedInputMethod(null);
+    setPendingRankedEvents(null);
+    setRankedSubmission({ status: "idle" });
+    setIsNicknameDialogOpen(false);
+    setNicknameDraft("");
+    setNicknameError("");
+    rankedIdempotencyKeyRef.current = null;
+
+    if ((gameMode === "loop" || gameMode === "adventure") && id) {
+      const settings = getSettings();
+      try {
+        const run = await createRankedRun({
+          mode: gameMode,
+          city,
+          lineId: id,
+          inputMethod: settings.inputMethod,
+          shuangpinScheme: settings.shuangpinScheme as ShuangpinScheme,
+          stationNames:
+            gameMode === "adventure"
+              ? selectedStations.map((station) => station.name)
+              : undefined,
+        });
+        setRankedRun(run);
+        setRankedInputMethod(settings.inputMethod);
+      } catch (error) {
+        const message =
+          error instanceof LeaderboardApiError
+            ? error.message
+            : "排行榜服务未连接，本局仍可正常练习";
+        setRankedSubmission({ status: "error", message });
+      }
+    }
+
     setStations(selectedStations);
     setLineColor(color);
     setLineName(name);
     setLineId(id);
+    setGameMapScene(peekCityMapScene(city));
     setGameState("playing");
+    setStartingLineId(null);
   };
 
-  const handleComplete = (stats: {
-    wpm: number;
-    accuracy: number;
-    score: number;
-    stationsCompleted: number;
-  }) => {
+  const handleComplete = async (
+    stats: {
+      wpm: number;
+      accuracy: number;
+      score: number;
+      stationsCompleted: number;
+    },
+    rankedEvents: RankedInputEvent[] = []
+  ) => {
     const id = lineId || lineName;
     recordPlayResult({
       mode: gameMode,
@@ -97,21 +278,132 @@ function PlayPageInner({ city }: { city: string }) {
     if (finishedAll && lineId && isFullLineRun(line, stations)) {
       clearLine(city, lineId);
     }
+
+    if (rankedRun) {
+      setPendingRankedEvents(rankedEvents);
+    }
+  };
+
+  const submitRankedResult = async () => {
+    if (
+      !rankedRun ||
+      pendingRankedEvents === null ||
+      rankedSubmission.status === "submitting" ||
+      rankedSubmission.status === "accepted"
+    ) {
+      return;
+    }
+
+    setRankedSubmission({ status: "submitting" });
+    try {
+      rankedIdempotencyKeyRef.current ??= crypto.randomUUID();
+      const result = await finishRankedRun(
+        rankedRun.runId,
+        pendingRankedEvents,
+        rankedIdempotencyKeyRef.current
+      );
+      setRankedSubmission({ status: "accepted", result });
+      const leaderboardQuery = new URLSearchParams({
+        mode: rankedRun.mode,
+        method: rankedInputMethod ?? getSettings().inputMethod,
+        period: "week",
+      });
+      if (rankedRun.mode === "loop") {
+        leaderboardQuery.set("lineId", lineId);
+      }
+      router.push(`/leaderboard/${city}?${leaderboardQuery}`);
+    } catch (error) {
+      const message =
+        error instanceof LeaderboardApiError
+          ? error.message
+          : "成绩上传失败，本地成绩已经保留";
+      setRankedSubmission({ status: "error", message });
+    }
+  };
+
+  const handlePublishRanked = () => {
+    if (!rankedRun || pendingRankedEvents === null) return;
+
+    if (hasGeneratedGuestName(rankedRun.player)) {
+      setNicknameDraft("");
+      setNicknameError("");
+      setIsNicknameDialogOpen(true);
+      return;
+    }
+
+    void submitRankedResult();
+  };
+
+  const handleNicknameSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const nickname = nicknameDraft.trim();
+    if (nickname.length < 2 || nickname.length > 12) {
+      setNicknameError("昵称需为 2–12 个字符");
+      return;
+    }
+
+    setNicknameError("");
+    startSavingNickname(async () => {
+      try {
+        const updated = await updateLeaderboardNickname(nickname);
+        setRankedRun((current) =>
+          current ? { ...current, player: updated.player } : current
+        );
+        setIsNicknameDialogOpen(false);
+        await submitRankedResult();
+      } catch (error) {
+        setNicknameError(
+          error instanceof LeaderboardApiError
+            ? error.message
+            : "昵称保存失败，请稍后再试"
+        );
+      }
+    });
   };
 
   if (gameState === "playing" && stations.length > 0) {
     return (
       <div className="h-full">
         <TypingGame
+          key={rankedRun?.runId ?? `${gameMode}:${lineId}`}
           stations={stations}
           lineColor={lineColor}
           lineName={lineName}
           lineId={lineId}
           cityPinyin={city}
+          mapScene={gameMapScene}
           onComplete={handleComplete}
           onExit={() => router.push("/")}
           timeLimit={gameMode === "loop" ? 60 : undefined}
+          rankedRunId={rankedRun?.runId}
+          rankedMode={rankedRun?.mode}
+          rankedSubmission={rankedSubmission}
+          onPublishRanked={
+            rankedRun && pendingRankedEvents !== null
+              ? handlePublishRanked
+              : undefined
+          }
+          onRankedRetry={() => {
+            setGameState("setup");
+            setRankedRun(null);
+            setRankedInputMethod(null);
+            setPendingRankedEvents(null);
+            setRankedSubmission({ status: "idle" });
+            setIsNicknameDialogOpen(false);
+            rankedIdempotencyKeyRef.current = null;
+          }}
         />
+        {isNicknameDialogOpen && rankedRun ? (
+          <NicknameDialog
+            tag={rankedRun.player.tag}
+            nickname={nicknameDraft}
+            error={nicknameError}
+            isSaving={isSavingNickname}
+            onNicknameChange={setNicknameDraft}
+            onCancel={() => setIsNicknameDialogOpen(false)}
+            onSubmit={handleNicknameSubmit}
+          />
+        ) : null}
       </div>
     );
   }
@@ -123,6 +415,9 @@ function PlayPageInner({ city }: { city: string }) {
       mode={gameMode}
       onStart={startGame}
       onBack={() => router.push("/")}
+      startingLineId={startingLineId}
+      inputMethod={setupInput.method}
+      shuangpinScheme={setupInput.scheme}
     />
   );
 }
@@ -151,15 +446,26 @@ function ModeSetup({
   mode,
   onStart,
   onBack,
+  startingLineId,
+  inputMethod,
+  shuangpinScheme,
 }: {
   cityData: CityData;
   mode: GameMode;
-  onStart: (stations: Station[], color: string, name: string, lineId?: string) => void;
+  onStart: (
+    stations: Station[],
+    color: string,
+    name: string,
+    lineId?: string
+  ) => void | Promise<void>;
   onBack: () => void;
+  startingLineId: string | null;
+  inputMethod: InputMethod;
+  shuangpinScheme: ShuangpinScheme;
 }) {
   const modeTitles: Record<GameMode, string> = {
-    adventure: "冒险模式",
-    loop: "环线挑战",
+    adventure: "自由模式",
+    loop: "限时挑战",
     random: "随机模式",
     section: "区间指定",
     fullline: "一线贯通",
@@ -180,6 +486,8 @@ function ModeSetup({
         cityData={cityData}
         onStart={onStart}
         onBack={onBack}
+        inputMethod={inputMethod}
+        shuangpinScheme={shuangpinScheme}
       />
     );
   }
@@ -196,9 +504,11 @@ function ModeSetup({
             {cityData.lines.map((l) => (
               <button
                 key={l.id}
+                type="button"
+                disabled={startingLineId != null}
                 onClick={() => {
                   const stations = [...l.stations];
-                  onStart(stations, l.color, l.name, l.id);
+                  void onStart(stations, l.color, l.name, l.id);
                 }}
                 className="mode-line-btn"
               >
@@ -211,7 +521,9 @@ function ModeSetup({
                 <div className="flex-1">
                   <div className="font-bold text-[var(--fg)]">{l.name}</div>
                   <div className="text-xs text-[var(--muted)]">
-                    {l.stations.length} 站 · {l.stations[0]?.name} → {l.stations[l.stations.length - 1]?.name}
+                    {startingLineId === l.id
+                      ? "正在连接排位…"
+                      : `${l.stations.length} 站 · ${l.stations[0]?.name} → ${l.stations[l.stations.length - 1]?.name}`}
                   </div>
                 </div>
                 <svg viewBox="0 0 24 24" className="w-5 h-5 text-[var(--muted)]" fill="none" stroke="currentColor" strokeWidth={2}>
@@ -248,14 +560,52 @@ function ModeSetup({
   );
 }
 
+function AdventureRankHint({
+  stations,
+  inputMethod,
+  shuangpinScheme,
+}: {
+  stations: Station[];
+  inputMethod: InputMethod;
+  shuangpinScheme: ShuangpinScheme;
+}) {
+  const targetUnits = countAdventureTargetUnits(
+    stations,
+    inputMethod,
+    shuangpinScheme
+  );
+  const minimum = ADVENTURE_MIN_TARGET_UNITS[inputMethod];
+  const isRanked = adventureRouteIsRanked(targetUnits, inputMethod);
+
+  return (
+    <span
+      style={{
+        display: "block",
+        marginTop: 5,
+        fontSize: 11,
+        fontWeight: 700,
+        color: isRanked ? "var(--success, #27833c)" : "var(--text-muted)",
+      }}
+    >
+      {isRanked
+        ? `可发冒险榜 · ${targetUnits} 个目标输入`
+        : `仅练习 · 还差 ${minimum - targetUnits} 个目标输入`}
+    </span>
+  );
+}
+
 function AdventureSetup({
   cityData,
   onStart,
   onBack,
+  inputMethod,
+  shuangpinScheme,
 }: {
   cityData: CityData;
   onStart: (stations: Station[], color: string, name: string, lineId?: string) => void;
   onBack: () => void;
+  inputMethod: InputMethod;
+  shuangpinScheme: ShuangpinScheme;
 }) {
   type Tab = "search" | "line";
   type PickedStation = {
@@ -270,6 +620,13 @@ function AdventureSetup({
   const [query, setQuery] = useState("");
   const [picked, setPicked] = useState<PickedStation | null>(null);
   const [selectedLineId, setSelectedLineId] = useState<string | null>(null);
+
+  const busiestTransfer = cityData.transfers.length > 0
+    ? cityData.transfers.reduce((best, transfer) =>
+        transfer.lines.length > best.lines.length ? transfer : best
+      )
+    : null;
+  const searchExample = busiestTransfer?.station ?? cityData.lines[0]?.stations[0]?.name;
 
   const selectedLine = selectedLineId
     ? cityData.lines.find((l) => l.id === selectedLineId) ?? null
@@ -374,7 +731,7 @@ function AdventureSetup({
             className="font-display"
             style={{ fontWeight: 900, fontSize: 14, color: "var(--text)" }}
           >
-            冒险模式
+            自由模式
           </span>
           <span style={{ width: 88 }} />
         </div>
@@ -458,6 +815,11 @@ function AdventureSetup({
                         >
                           往 {line.stations[line.stations.length - 1].name}
                           {next ? `（经 ${next.name}）` : ""} →
+                          <AdventureRankHint
+                            stations={line.stations.slice(idx)}
+                            inputMethod={inputMethod}
+                            shuangpinScheme={shuangpinScheme}
+                          />
                         </button>
                       )}
                       {idx > 0 && (
@@ -486,6 +848,11 @@ function AdventureSetup({
                         >
                           ← 往 {line.stations[0].name}
                           {prev ? `（经 ${prev.name}）` : ""}
+                          <AdventureRankHint
+                            stations={line.stations.slice(0, idx + 1).reverse()}
+                            inputMethod={inputMethod}
+                            shuangpinScheme={shuangpinScheme}
+                          />
                         </button>
                       )}
                     </div>
@@ -558,6 +925,11 @@ function AdventureSetup({
                       <div style={{ fontSize: 11, color: "var(--text-muted)", marginTop: 4 }}>
                         {first.fullPinyin} → {last.fullPinyin}
                       </div>
+                      <AdventureRankHint
+                        stations={selectedLine.stations}
+                        inputMethod={inputMethod}
+                        shuangpinScheme={shuangpinScheme}
+                      />
                     </div>
                   </button>
 
@@ -586,6 +958,11 @@ function AdventureSetup({
                       <div style={{ fontSize: 11, color: "var(--text-muted)", marginTop: 4 }}>
                         {last.fullPinyin} → {first.fullPinyin}
                       </div>
+                      <AdventureRankHint
+                        stations={[...selectedLine.stations].reverse()}
+                        inputMethod={inputMethod}
+                        shuangpinScheme={shuangpinScheme}
+                      />
                     </div>
                   </button>
                 </div>
@@ -624,23 +1001,20 @@ function AdventureSetup({
                 lineHeight: 1.6,
               }}
             >
-              选线路从始发/终点站开打，或搜索任意站点
+              选线路从始发/终点站开打，或搜索{cityData.city}任意站点
             </p>
 
             {/* Tab */}
             <div
-              className="im-toggle"
-              style={{
-                alignSelf: "center",
-                marginBottom: 14,
-                width: "fit-content",
-              }}
+              className="adventure-source-tabs"
               role="tablist"
+              aria-label="选择出发方式"
             >
               <button
                 type="button"
                 role="tab"
-                className={`im-opt ${tab === "line" ? "on" : ""}`}
+                className={`adventure-source-tab ${tab === "line" ? "active" : ""}`}
+                aria-selected={tab === "line"}
                 onClick={() => {
                   setTab("line");
                   setQuery("");
@@ -651,7 +1025,8 @@ function AdventureSetup({
               <button
                 type="button"
                 role="tab"
-                className={`im-opt ${tab === "search" ? "on" : ""}`}
+                className={`adventure-source-tab ${tab === "search" ? "active" : ""}`}
+                aria-selected={tab === "search"}
                 onClick={() => setTab("search")}
               >
                 搜索站
@@ -722,7 +1097,7 @@ function AdventureSetup({
                   onKeyDown={(e) => {
                     if (e.key === "Escape") onBack();
                   }}
-                  placeholder="搜索站名 / 拼音，如 车公庙"
+                  placeholder={`搜索${cityData.city}站名 / 拼音${searchExample ? `，如 ${searchExample}` : ""}`}
                   style={{
                     width: "100%",
                     boxSizing: "border-box",
@@ -760,7 +1135,7 @@ function AdventureSetup({
                         margin: 0,
                       }}
                     >
-                      输入站名或拼音开始搜索
+                      输入{cityData.city}站名或拼音开始搜索
                       <br />
                       <span style={{ fontSize: 12, opacity: 0.85 }}>
                         也可切换到「选线路」从始发/终点站出发

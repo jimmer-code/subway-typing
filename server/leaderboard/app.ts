@@ -1,0 +1,1021 @@
+import { createHash, createHmac, randomBytes, randomUUID } from "node:crypto";
+import { Hono, type Context } from "hono";
+import { bodyLimit } from "hono/body-limit";
+import { getCookie, setCookie } from "hono/cookie";
+import { cors } from "hono/cors";
+import type { ContentfulStatusCode } from "hono/utils/http-status";
+import {
+  ADVENTURE_MIN_TARGET_UNITS,
+  adventureRouteIsRanked,
+  calculateAdventureScore,
+  countAdventureTargetUnits,
+} from "../../src/lib/adventure-ranking";
+import { getCityData, getLineData } from "../../src/lib/metro-data";
+import {
+  LEADERBOARD_RULESET_VERSION,
+  LEADERBOARD_RULESET_VERSIONS,
+  type LeaderboardApiErrorBody,
+  type LeaderboardPeriod,
+  type PublicPlayer,
+  type RankedFinishResult,
+  type RankedInputEvent,
+  type RankedMode,
+} from "../../src/lib/leaderboard-types";
+import type { InputMethod, ShuangpinScheme } from "../../src/lib/types";
+import type { LeaderboardDb } from "./db";
+import {
+  ReplayValidationError,
+  replayRankedRun,
+  resolveRankedStations,
+} from "./scoring";
+import { shanghaiWeekKey } from "./week";
+
+export { shanghaiWeekKey } from "./week";
+
+const API_BASE = "/api/leaderboard/v1";
+const GUEST_COOKIE = "st_guest";
+const LOOP_RUN_TTL_MS = 5 * 60_000;
+const ADVENTURE_RUN_TTL_MS = 45 * 60_000;
+const INPUT_METHODS = new Set<InputMethod>(["quanpin", "shuangpin", "hanzi"]);
+const SHUANGPIN_SCHEMES = new Set<ShuangpinScheme>([
+  "xiaohe",
+  "ziranma",
+  "sogou",
+  "microsoft",
+  "pinyinjiajia",
+  "abc",
+]);
+const CONTROL_OR_FORMAT_RE = /[\p{Cc}\p{Cf}]/u;
+
+interface AppVariables {
+  requestId: string;
+}
+
+type AppContext = Context<{ Variables: AppVariables }>;
+
+interface PlayerRow {
+  id: string;
+  token_hash: string;
+  public_tag: string;
+  nickname: string;
+  created_at: number;
+  last_seen_at: number;
+}
+
+interface RunRow {
+  id: string;
+  player_id: string;
+  board_key: string;
+  mode: RankedMode;
+  city: string;
+  line_id: string;
+  route_json: string | null;
+  input_method: InputMethod;
+  scheme: ShuangpinScheme;
+  ruleset_version: string;
+  issued_at: number;
+  expires_at: number;
+  consumed_at: number | null;
+  idempotency_key: string | null;
+  status: string;
+  result_json: string | null;
+}
+
+interface EntryRow {
+  board_key: string;
+  period: LeaderboardPeriod;
+  period_key: string;
+  player_id: string;
+  scheme: ShuangpinScheme;
+  score: number;
+  base_score: number;
+  wpm: number;
+  accuracy_x10: number;
+  stations_completed: number;
+  target_units: number;
+  elapsed_ms: number;
+  achieved_at: number;
+  status: string;
+}
+
+interface ListedEntryRow extends EntryRow {
+  public_tag: string;
+  nickname: string;
+}
+
+interface CursorPayload {
+  score: number;
+  wpm: number;
+  accuracyX10: number;
+  stationsCompleted: number;
+  targetUnits: number;
+  achievedAt: number;
+  playerId: string;
+  rank: number;
+}
+
+export interface CreateLeaderboardAppOptions {
+  db: LeaderboardDb;
+  now?: () => number;
+  ipHashSecret?: string;
+  disableRateLimits?: boolean;
+  allowedOrigins?: string[];
+}
+
+function sha256(value: string): string {
+  return createHash("sha256").update(value).digest("hex");
+}
+
+function publicPlayer(row: PlayerRow): PublicPlayer {
+  return { nickname: row.nickname, tag: row.public_tag };
+}
+
+function boardKey(
+  mode: RankedMode,
+  city: string,
+  lineId: string,
+  method: InputMethod,
+  rulesetVersion = LEADERBOARD_RULESET_VERSIONS[mode]
+): string {
+  return [
+    `r${rulesetVersion}`,
+    mode,
+    city,
+    mode === "loop" ? lineId : "all",
+    method,
+  ].join("|");
+}
+
+function periodKey(period: LeaderboardPeriod, now: number): string {
+  return period === "week" ? shanghaiWeekKey(now) : "all";
+}
+
+function encodeCursor(payload: CursorPayload): string {
+  return Buffer.from(JSON.stringify(payload)).toString("base64url");
+}
+
+function decodeCursor(raw: string | undefined): CursorPayload | null {
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(
+      Buffer.from(raw, "base64url").toString("utf8")
+    ) as Partial<CursorPayload>;
+    if (
+      !Number.isInteger(parsed.score) ||
+      !Number.isInteger(parsed.wpm) ||
+      !Number.isInteger(parsed.accuracyX10) ||
+      !Number.isInteger(parsed.stationsCompleted) ||
+      !Number.isInteger(parsed.targetUnits) ||
+      !Number.isInteger(parsed.achievedAt) ||
+      !Number.isInteger(parsed.rank) ||
+      typeof parsed.playerId !== "string"
+    ) {
+      return null;
+    }
+    return parsed as CursorPayload;
+  } catch {
+    return null;
+  }
+}
+
+function isBetter(
+  mode: RankedMode,
+  rulesetVersion: string,
+  candidate: EntryRow,
+  existing: EntryRow | undefined
+): boolean {
+  if (!existing) return true;
+  if (mode === "adventure" && rulesetVersion === "1") {
+    if (candidate.stations_completed !== existing.stations_completed) {
+      return candidate.stations_completed > existing.stations_completed;
+    }
+    if (candidate.wpm !== existing.wpm) return candidate.wpm > existing.wpm;
+    if (candidate.accuracy_x10 !== existing.accuracy_x10) {
+      return candidate.accuracy_x10 > existing.accuracy_x10;
+    }
+    return candidate.achieved_at < existing.achieved_at;
+  }
+  if (mode === "adventure") {
+    if (candidate.score !== existing.score) return candidate.score > existing.score;
+    if (candidate.accuracy_x10 !== existing.accuracy_x10) {
+      return candidate.accuracy_x10 > existing.accuracy_x10;
+    }
+    if (candidate.wpm !== existing.wpm) return candidate.wpm > existing.wpm;
+    if (candidate.target_units !== existing.target_units) {
+      return candidate.target_units > existing.target_units;
+    }
+    return candidate.achieved_at < existing.achieved_at;
+  }
+  if (candidate.score !== existing.score) return candidate.score > existing.score;
+  if (candidate.accuracy_x10 !== existing.accuracy_x10) {
+    return candidate.accuracy_x10 > existing.accuracy_x10;
+  }
+  if (candidate.stations_completed !== existing.stations_completed) {
+    return candidate.stations_completed > existing.stations_completed;
+  }
+  return candidate.achieved_at < existing.achieved_at;
+}
+
+function normalizeNickname(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const nickname = value.trim().normalize("NFKC");
+  if (CONTROL_OR_FORMAT_RE.test(nickname)) return null;
+  const length = [...new Intl.Segmenter("zh-CN", { granularity: "grapheme" }).segment(nickname)].length;
+  if (length < 2 || length > 12) return null;
+  return nickname;
+}
+
+export function createLeaderboardApp(options: CreateLeaderboardAppOptions) {
+  const { db } = options;
+  const now = options.now ?? Date.now;
+  const ipHashSecret = options.ipHashSecret ?? "subway-typing-local-dev";
+  const allowedOrigins = new Set(
+    options.allowedOrigins ?? [
+      "http://localhost:3000",
+      "http://localhost:3001",
+      "http://127.0.0.1:3000",
+      "http://127.0.0.1:3001",
+      "https://typing.lemonation.cloud",
+    ]
+  );
+  const rateBuckets = new Map<string, { startedAt: number; count: number }>();
+  const app = new Hono<{ Variables: AppVariables }>();
+
+  app.use("*", async (c, next) => {
+    c.set("requestId", randomUUID());
+    await next();
+    c.header("X-Request-Id", c.get("requestId"));
+    c.header("X-Content-Type-Options", "nosniff");
+  });
+
+  app.use(
+    `${API_BASE}/*`,
+    cors({
+      origin: (origin) => (allowedOrigins.has(origin) ? origin : ""),
+      allowMethods: ["GET", "POST", "PATCH", "OPTIONS"],
+      allowHeaders: ["Content-Type", "Idempotency-Key"],
+      credentials: true,
+      maxAge: 600,
+    })
+  );
+
+  app.use(
+    `${API_BASE}/*`,
+    bodyLimit({
+      maxSize: 128 * 1024,
+      onError: (c) =>
+        apiError(c, 413, "request_too_large", "请求内容超过大小限制"),
+    })
+  );
+
+  function apiError(
+    c: AppContext,
+    status: ContentfulStatusCode,
+    code: string,
+    message: string,
+    details?: unknown
+  ) {
+    const body: LeaderboardApiErrorBody = {
+      error: {
+        code,
+        message,
+        ...(details === undefined ? {} : { details }),
+        requestId: c.get("requestId"),
+      },
+    };
+    return c.json(body, status);
+  }
+
+  function checkRateLimit(
+    key: string,
+    limit: number,
+    windowMs: number
+  ): number | null {
+    if (options.disableRateLimits) return null;
+    const current = now();
+    const bucket = rateBuckets.get(key);
+    if (!bucket || current - bucket.startedAt >= windowMs) {
+      rateBuckets.set(key, { startedAt: current, count: 1 });
+      return null;
+    }
+    bucket.count += 1;
+    if (bucket.count <= limit) return null;
+    return Math.max(1, Math.ceil((windowMs - (current - bucket.startedAt)) / 1_000));
+  }
+
+  function hashedIp(c: AppContext): string {
+    const raw =
+      c.req.header("x-forwarded-for")?.split(",")[0]?.trim() ||
+      c.req.header("x-real-ip") ||
+      "local";
+    return createHmac("sha256", ipHashSecret)
+      .update(`${new Date(now()).toISOString().slice(0, 10)}:${raw}`)
+      .digest("hex")
+      .slice(0, 24);
+  }
+
+  function findPlayer(c: AppContext): PlayerRow | null {
+    const token = getCookie(c, GUEST_COOKIE);
+    if (!token) return null;
+    const row = db
+      .prepare("SELECT * FROM players WHERE token_hash = ?")
+      .get(sha256(token)) as PlayerRow | undefined;
+    if (!row) return null;
+    db.prepare("UPDATE players SET last_seen_at = ? WHERE id = ?").run(now(), row.id);
+    return row;
+  }
+
+  function getOrCreatePlayer(c: AppContext): PlayerRow {
+    const existing = findPlayer(c);
+    if (existing) return existing;
+
+    const token = randomBytes(32).toString("base64url");
+    const id = randomUUID();
+    const tag = randomBytes(4).toString("hex").slice(0, 6).toUpperCase();
+    const timestamp = now();
+    const row: PlayerRow = {
+      id,
+      token_hash: sha256(token),
+      public_tag: tag,
+      nickname: `乘客·${tag}`,
+      created_at: timestamp,
+      last_seen_at: timestamp,
+    };
+    db.prepare(
+      `INSERT INTO players
+        (id, token_hash, public_tag, nickname, created_at, last_seen_at)
+       VALUES
+        (@id, @token_hash, @public_tag, @nickname, @created_at, @last_seen_at)`
+    ).run(row);
+
+    const forwardedProto = c.req.header("x-forwarded-proto");
+    const secure =
+      forwardedProto === "https" ||
+      new URL(c.req.url).protocol === "https:" ||
+      process.env.NODE_ENV === "production";
+    setCookie(c, GUEST_COOKIE, token, {
+      httpOnly: true,
+      secure,
+      sameSite: "Lax",
+      path: "/",
+      maxAge: 365 * 24 * 60 * 60,
+    });
+    return row;
+  }
+
+  function parseBoard(
+    requestedMode: string,
+    city: string,
+    lineId: string,
+    method: string
+  ) {
+    if (requestedMode !== "loop" && requestedMode !== "adventure") return null;
+    const mode = requestedMode as RankedMode;
+    const cityData = getCityData(city);
+    if (!cityData || !INPUT_METHODS.has(method as InputMethod)) {
+      return null;
+    }
+    const line = mode === "loop" ? getLineData(city, lineId) : null;
+    if (mode === "loop" && !line) return null;
+    const rulesetVersion = LEADERBOARD_RULESET_VERSIONS[mode];
+    return {
+      mode,
+      rulesetVersion,
+      cityData,
+      line,
+      lineId: mode === "loop" ? lineId : "all",
+      method: method as InputMethod,
+      key: boardKey(mode, city, lineId, method as InputMethod, rulesetVersion),
+    };
+  }
+
+  function getRank(
+    mode: RankedMode,
+    rulesetVersion: string,
+    entry: EntryRow,
+    period: LeaderboardPeriod,
+    key: string
+  ): number {
+    const betterEntryPredicate =
+      mode === "adventure" && rulesetVersion === "1"
+        ? `stations_completed > @stationsCompleted OR
+             (stations_completed = @stationsCompleted AND wpm > @wpm) OR
+             (stations_completed = @stationsCompleted AND wpm = @wpm AND accuracy_x10 > @accuracyX10) OR
+             (stations_completed = @stationsCompleted AND wpm = @wpm AND accuracy_x10 = @accuracyX10 AND achieved_at < @achievedAt) OR
+             (stations_completed = @stationsCompleted AND wpm = @wpm AND accuracy_x10 = @accuracyX10 AND achieved_at = @achievedAt AND player_id < @playerId)`
+        : mode === "adventure"
+          ? `score > @score OR
+             (score = @score AND accuracy_x10 > @accuracyX10) OR
+             (score = @score AND accuracy_x10 = @accuracyX10 AND wpm > @wpm) OR
+             (score = @score AND accuracy_x10 = @accuracyX10 AND wpm = @wpm AND target_units > @targetUnits) OR
+             (score = @score AND accuracy_x10 = @accuracyX10 AND wpm = @wpm AND target_units = @targetUnits AND achieved_at < @achievedAt) OR
+             (score = @score AND accuracy_x10 = @accuracyX10 AND wpm = @wpm AND target_units = @targetUnits AND achieved_at = @achievedAt AND player_id < @playerId)`
+          : `score > @score OR
+             (score = @score AND accuracy_x10 > @accuracyX10) OR
+             (score = @score AND accuracy_x10 = @accuracyX10 AND stations_completed > @stationsCompleted) OR
+             (score = @score AND accuracy_x10 = @accuracyX10 AND stations_completed = @stationsCompleted AND achieved_at < @achievedAt) OR
+             (score = @score AND accuracy_x10 = @accuracyX10 AND stations_completed = @stationsCompleted AND achieved_at = @achievedAt AND player_id < @playerId)`;
+    const result = db
+      .prepare(
+        `SELECT COUNT(*) + 1 AS rank
+         FROM leaderboard_entries
+         WHERE board_key = @boardKey
+           AND period = @period
+           AND period_key = @periodKey
+           AND status = 'visible'
+           AND (
+             ${betterEntryPredicate}
+           )`
+      )
+      .get({
+        boardKey: entry.board_key,
+        period,
+        periodKey: key,
+        score: entry.score,
+        wpm: entry.wpm,
+        accuracyX10: entry.accuracy_x10,
+        stationsCompleted: entry.stations_completed,
+        targetUnits: entry.target_units,
+        achievedAt: entry.achieved_at,
+        playerId: entry.player_id,
+      }) as { rank: number };
+    return result.rank;
+  }
+
+  function upsertPersonalBest(
+    mode: RankedMode,
+    rulesetVersion: string,
+    entry: EntryRow
+  ): boolean {
+    const existing = db
+      .prepare(
+        `SELECT * FROM leaderboard_entries
+         WHERE board_key = ? AND period = ? AND period_key = ? AND player_id = ?`
+      )
+      .get(
+        entry.board_key,
+        entry.period,
+        entry.period_key,
+        entry.player_id
+      ) as EntryRow | undefined;
+    if (!isBetter(mode, rulesetVersion, entry, existing)) return false;
+
+    db.prepare(
+      `INSERT INTO leaderboard_entries (
+        board_key, period, period_key, player_id, scheme, score, base_score, wpm,
+        accuracy_x10, stations_completed, target_units, elapsed_ms, achieved_at, status
+      ) VALUES (
+        @board_key, @period, @period_key, @player_id, @scheme, @score, @base_score, @wpm,
+        @accuracy_x10, @stations_completed, @target_units, @elapsed_ms, @achieved_at, @status
+      )
+      ON CONFLICT(board_key, period, period_key, player_id) DO UPDATE SET
+        scheme = excluded.scheme,
+        score = excluded.score,
+        base_score = excluded.base_score,
+        wpm = excluded.wpm,
+        accuracy_x10 = excluded.accuracy_x10,
+        stations_completed = excluded.stations_completed,
+        target_units = excluded.target_units,
+        elapsed_ms = excluded.elapsed_ms,
+        achieved_at = excluded.achieved_at,
+        status = excluded.status`
+    ).run(entry);
+    return true;
+  }
+
+  app.get(`${API_BASE}/health`, (c) => {
+    c.header("Cache-Control", "no-store");
+    return c.json({
+      status: "ok",
+      rulesetVersion: LEADERBOARD_RULESET_VERSION,
+      rulesetVersions: LEADERBOARD_RULESET_VERSIONS,
+    });
+  });
+
+  app.post(`${API_BASE}/runs`, async (c) => {
+    let body: unknown;
+    try {
+      body = await c.req.json();
+    } catch {
+      return apiError(c, 400, "invalid_json", "请求不是有效的 JSON");
+    }
+    const value = body as Record<string, unknown>;
+    const city = typeof value.city === "string" ? value.city : "";
+    const lineId = typeof value.lineId === "string" ? value.lineId : "";
+    const method = typeof value.inputMethod === "string" ? value.inputMethod : "";
+    const requestedMode =
+      value.mode === undefined
+        ? "loop"
+        : typeof value.mode === "string"
+          ? value.mode
+          : "";
+    const board = parseBoard(requestedMode, city, lineId, method);
+    if (!board || !getLineData(city, lineId)) {
+      return apiError(c, 422, "invalid_board", "排位榜单参数不合法");
+    }
+
+    const requestedScheme =
+      typeof value.shuangpinScheme === "string"
+        ? value.shuangpinScheme
+        : "xiaohe";
+    if (
+      board.method === "shuangpin" &&
+      !SHUANGPIN_SCHEMES.has(requestedScheme as ShuangpinScheme)
+    ) {
+      return apiError(c, 422, "invalid_scheme", "双拼方案不合法");
+    }
+    const scheme = (
+      board.method === "shuangpin" ? requestedScheme : "xiaohe"
+    ) as ShuangpinScheme;
+
+    let routeJson: string | null = null;
+    let routeTargetUnits = 0;
+    if (board.mode === "adventure") {
+      const stationNames =
+        Array.isArray(value.stationNames) &&
+        value.stationNames.every((stationName) => typeof stationName === "string")
+          ? (value.stationNames as string[])
+          : [];
+      try {
+        const routeStations = resolveRankedStations({
+          mode: board.mode,
+          city,
+          lineId,
+          stationNames,
+        });
+        routeTargetUnits = countAdventureTargetUnits(
+          routeStations,
+          board.method,
+          scheme
+        );
+        if (!adventureRouteIsRanked(routeTargetUnits, board.method)) {
+          return apiError(
+            c,
+            422,
+            "adventure_route_too_short",
+            "这段旅程较短，可练习但不能发到冒险榜",
+            {
+              targetUnits: routeTargetUnits,
+              minimumTargetUnits: ADVENTURE_MIN_TARGET_UNITS[board.method],
+            }
+          );
+        }
+        routeJson = JSON.stringify(routeStations.map((station) => station.name));
+      } catch (error) {
+        if (error instanceof ReplayValidationError) {
+          return apiError(c, 422, error.code, error.message, error.details);
+        }
+        throw error;
+      }
+    }
+
+    const player = getOrCreatePlayer(c);
+    const retryAfter = checkRateLimit(
+      `start:${player.id}:${hashedIp(c)}`,
+      20,
+      60_000
+    );
+    if (retryAfter != null) {
+      c.header("Retry-After", String(retryAfter));
+      return apiError(c, 429, "rate_limited", "创建排位局过于频繁");
+    }
+
+    const timestamp = now();
+    const runId = randomUUID();
+    const runTtlMs =
+      board.mode === "loop" ? LOOP_RUN_TTL_MS : ADVENTURE_RUN_TTL_MS;
+    db.prepare(
+      `INSERT INTO ranked_runs (
+        id, player_id, board_key, mode, city, line_id, route_json, input_method, scheme,
+        ruleset_version, issued_at, expires_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    ).run(
+      runId,
+      player.id,
+      board.key,
+      board.mode,
+      city,
+      lineId,
+      routeJson,
+      board.method,
+      scheme,
+      board.rulesetVersion,
+      timestamp,
+      timestamp + runTtlMs
+    );
+
+    c.header("Cache-Control", "no-store");
+    return c.json(
+      {
+        runId,
+        mode: board.mode,
+        expiresAt: timestamp + runTtlMs,
+        rulesetVersion: board.rulesetVersion,
+        player: publicPlayer(player),
+      },
+      201
+    );
+  });
+
+  app.post(`${API_BASE}/runs/:runId/finish`, async (c) => {
+    const player = findPlayer(c);
+    if (!player) {
+      return apiError(c, 401, "guest_required", "匿名玩家凭据已失效");
+    }
+    const idempotencyKey = c.req.header("Idempotency-Key")?.trim() ?? "";
+    if (idempotencyKey.length < 8 || idempotencyKey.length > 128) {
+      return apiError(
+        c,
+        400,
+        "invalid_idempotency_key",
+        "需要有效的 Idempotency-Key"
+      );
+    }
+
+    const run = db
+      .prepare("SELECT * FROM ranked_runs WHERE id = ?")
+      .get(c.req.param("runId")) as RunRow | undefined;
+    if (!run) return apiError(c, 404, "run_not_found", "找不到本次排位局");
+    if (run.player_id !== player.id) {
+      return apiError(c, 403, "run_owner_mismatch", "这不是当前玩家的排位局");
+    }
+    if (run.consumed_at != null) {
+      if (run.idempotency_key === idempotencyKey && run.result_json) {
+        c.header("Cache-Control", "no-store");
+        return c.json(JSON.parse(run.result_json) as RankedFinishResult);
+      }
+      return apiError(c, 409, "run_already_finished", "本次排位局已经提交");
+    }
+    if (now() > run.expires_at) {
+      return apiError(c, 410, "run_expired", "本次排位记录已过期");
+    }
+
+    const retryAfter = checkRateLimit(
+      `finish:${player.id}:${hashedIp(c)}`,
+      90,
+      60 * 60_000
+    );
+    if (retryAfter != null) {
+      c.header("Retry-After", String(retryAfter));
+      return apiError(c, 429, "rate_limited", "提交排位成绩过于频繁");
+    }
+
+    let body: unknown;
+    try {
+      body = await c.req.json();
+    } catch {
+      return apiError(c, 400, "invalid_json", "请求不是有效的 JSON");
+    }
+    const events = (body as { events?: unknown }).events;
+    if (!Array.isArray(events)) {
+      return apiError(c, 422, "invalid_events", "缺少输入轨迹");
+    }
+
+    let replayed;
+    try {
+      const stationNames = run.route_json
+        ? (JSON.parse(run.route_json) as string[])
+        : undefined;
+      replayed = replayRankedRun({
+        mode: run.mode,
+        city: run.city,
+        lineId: run.line_id,
+        stationNames,
+        inputMethod: run.input_method,
+        scheme: run.scheme,
+        events: events as RankedInputEvent[],
+      });
+    } catch (error) {
+      if (error instanceof ReplayValidationError) {
+        return apiError(c, 422, error.code, error.message, error.details);
+      }
+      throw error;
+    }
+
+    const timestamp = now();
+    if (run.mode === "adventure" && !replayed.completedLine) {
+      return apiError(c, 409, "adventure_not_finished", "冒险旅程尚未完成");
+    }
+    const isAdventureV2 =
+      run.mode === "adventure" && run.ruleset_version === "2";
+    if (
+      isAdventureV2 &&
+      !adventureRouteIsRanked(replayed.targetUnits, run.input_method)
+    ) {
+      return apiError(
+        c,
+        422,
+        "adventure_route_too_short",
+        "这段旅程较短，可练习但不能发到冒险榜",
+        {
+          targetUnits: replayed.targetUnits,
+          minimumTargetUnits: ADVENTURE_MIN_TARGET_UNITS[run.input_method],
+        }
+      );
+    }
+    if (
+      run.mode === "loop" &&
+      !replayed.completedLine &&
+      timestamp - run.issued_at < 58_000
+    ) {
+      return apiError(c, 409, "run_not_finished", "60 秒排位尚未结束");
+    }
+    if (replayed.elapsedMs > timestamp - run.issued_at + 2_000) {
+      return apiError(c, 422, "invalid_elapsed_time", "对局用时无法验证");
+    }
+
+    const baseScore = replayed.score;
+    const rankedScore = isAdventureV2
+      ? calculateAdventureScore({
+          baseScore,
+          elapsedMs: replayed.elapsedMs,
+          targetUnits: replayed.targetUnits,
+          inputMethod: run.input_method,
+        }).score
+      : baseScore;
+    const targetUnits = run.mode === "adventure" ? replayed.targetUnits : 0;
+    const status = replayed.suspiciousReason ? "quarantined" : "ranked";
+    const weekKey = shanghaiWeekKey(timestamp);
+    let weekBest = false;
+    let allTimeBest = false;
+    let weekRank: number | null = null;
+    let allTimeRank: number | null = null;
+
+    const finishTransaction = db.transaction(() => {
+      if (status === "ranked") {
+        const common = {
+          board_key: run.board_key,
+          player_id: player.id,
+          scheme: run.scheme,
+          score: rankedScore,
+          base_score: baseScore,
+          wpm: replayed.wpm,
+          accuracy_x10: Math.round(replayed.accuracy * 10),
+          stations_completed: replayed.stationsCompleted,
+          target_units: targetUnits,
+          elapsed_ms: replayed.elapsedMs,
+          achieved_at: timestamp,
+          status: "visible",
+        };
+        const weekEntry: EntryRow = {
+          ...common,
+          period: "week",
+          period_key: weekKey,
+        };
+        const allEntry: EntryRow = {
+          ...common,
+          period: "all",
+          period_key: "all",
+        };
+        weekBest = upsertPersonalBest(
+          run.mode,
+          run.ruleset_version,
+          weekEntry
+        );
+        allTimeBest = upsertPersonalBest(
+          run.mode,
+          run.ruleset_version,
+          allEntry
+        );
+
+        const currentWeek = db
+          .prepare(
+            `SELECT * FROM leaderboard_entries
+             WHERE board_key = ? AND period = 'week' AND period_key = ? AND player_id = ?`
+          )
+          .get(run.board_key, weekKey, player.id) as EntryRow;
+        const currentAll = db
+          .prepare(
+            `SELECT * FROM leaderboard_entries
+             WHERE board_key = ? AND period = 'all' AND period_key = 'all' AND player_id = ?`
+          )
+          .get(run.board_key, player.id) as EntryRow;
+        weekRank = getRank(
+          run.mode,
+          run.ruleset_version,
+          currentWeek,
+          "week",
+          weekKey
+        );
+        allTimeRank = getRank(
+          run.mode,
+          run.ruleset_version,
+          currentAll,
+          "all",
+          "all"
+        );
+      }
+
+      const result: RankedFinishResult = {
+        status,
+        score: rankedScore,
+        baseScore,
+        wpm: replayed.wpm,
+        accuracy: replayed.accuracy,
+        stationsCompleted: replayed.stationsCompleted,
+        targetUnits,
+        elapsedMs: replayed.elapsedMs,
+        player: publicPlayer(player),
+        personalBest: { week: weekBest, allTime: allTimeBest },
+        ranks: { week: weekRank, allTime: allTimeRank },
+      };
+      db.prepare(
+        `UPDATE ranked_runs
+         SET consumed_at = ?, idempotency_key = ?, status = ?, result_json = ?
+         WHERE id = ?`
+      ).run(timestamp, idempotencyKey, status, JSON.stringify(result), run.id);
+      return result;
+    });
+
+    const result = finishTransaction();
+    c.header("Cache-Control", "no-store");
+    return c.json(result);
+  });
+
+  app.get(`${API_BASE}/entries`, (c) => {
+    const requestedMode = c.req.query("mode") ?? "loop";
+    const city = c.req.query("city") ?? "";
+    const lineId = c.req.query("lineId") ?? "";
+    const method = c.req.query("method") ?? "";
+    const board = parseBoard(requestedMode, city, lineId, method);
+    if (!board) {
+      return apiError(c, 422, "invalid_board", "排行榜参数不合法");
+    }
+
+    const requestedPeriod = c.req.query("period") ?? "week";
+    if (requestedPeriod !== "week" && requestedPeriod !== "all") {
+      return apiError(c, 422, "invalid_period", "排行榜周期不合法");
+    }
+    const period = requestedPeriod as LeaderboardPeriod;
+    const key = periodKey(period, now());
+    const requestedLimit = Number(c.req.query("limit") ?? 50);
+    if (!Number.isInteger(requestedLimit) || requestedLimit < 1) {
+      return apiError(c, 422, "invalid_limit", "排行榜数量不合法");
+    }
+    const limit = Math.min(requestedLimit, 100);
+    const rawCursor = c.req.query("cursor");
+    const cursor = decodeCursor(rawCursor);
+    if (rawCursor && !cursor) {
+      return apiError(c, 422, "invalid_cursor", "排行榜游标不合法");
+    }
+
+    const afterCursorPredicate =
+      board.mode === "adventure"
+        ? `e.score < @cursorScore OR
+             (e.score = @cursorScore AND e.accuracy_x10 < @cursorAccuracyX10) OR
+             (e.score = @cursorScore AND e.accuracy_x10 = @cursorAccuracyX10 AND e.wpm < @cursorWpm) OR
+             (e.score = @cursorScore AND e.accuracy_x10 = @cursorAccuracyX10 AND e.wpm = @cursorWpm AND e.target_units < @cursorTargetUnits) OR
+             (e.score = @cursorScore AND e.accuracy_x10 = @cursorAccuracyX10 AND e.wpm = @cursorWpm AND e.target_units = @cursorTargetUnits AND e.achieved_at > @cursorAchievedAt) OR
+             (e.score = @cursorScore AND e.accuracy_x10 = @cursorAccuracyX10 AND e.wpm = @cursorWpm AND e.target_units = @cursorTargetUnits AND e.achieved_at = @cursorAchievedAt AND e.player_id > @cursorPlayerId)`
+        : `e.score < @cursorScore OR
+             (e.score = @cursorScore AND e.accuracy_x10 < @cursorAccuracyX10) OR
+             (e.score = @cursorScore AND e.accuracy_x10 = @cursorAccuracyX10 AND e.stations_completed < @cursorStations) OR
+             (e.score = @cursorScore AND e.accuracy_x10 = @cursorAccuracyX10 AND e.stations_completed = @cursorStations AND e.achieved_at > @cursorAchievedAt) OR
+             (e.score = @cursorScore AND e.accuracy_x10 = @cursorAccuracyX10 AND e.stations_completed = @cursorStations AND e.achieved_at = @cursorAchievedAt AND e.player_id > @cursorPlayerId)`;
+    const rankOrder =
+      board.mode === "adventure"
+        ? `e.score DESC,
+           e.accuracy_x10 DESC,
+           e.wpm DESC,
+           e.target_units DESC,
+           e.achieved_at ASC,
+           e.player_id ASC`
+        : `e.score DESC,
+           e.accuracy_x10 DESC,
+           e.stations_completed DESC,
+           e.achieved_at ASC,
+           e.player_id ASC`;
+
+    const rows = db
+      .prepare(
+        `SELECT e.*, p.public_tag, p.nickname
+         FROM leaderboard_entries e
+         JOIN players p ON p.id = e.player_id
+         WHERE e.board_key = @boardKey
+           AND e.period = @period
+           AND e.period_key = @periodKey
+           AND e.status = 'visible'
+           AND (
+             @hasCursor = 0 OR
+             ${afterCursorPredicate}
+           )
+         ORDER BY
+           ${rankOrder}
+         LIMIT @queryLimit`
+      )
+      .all({
+        boardKey: board.key,
+        period,
+        periodKey: key,
+        hasCursor: cursor ? 1 : 0,
+        cursorScore: cursor?.score ?? 0,
+        cursorWpm: cursor?.wpm ?? 0,
+        cursorAccuracyX10: cursor?.accuracyX10 ?? 0,
+        cursorStations: cursor?.stationsCompleted ?? 0,
+        cursorTargetUnits: cursor?.targetUnits ?? 0,
+        cursorAchievedAt: cursor?.achievedAt ?? 0,
+        cursorPlayerId: cursor?.playerId ?? "",
+        queryLimit: limit + 1,
+      }) as ListedEntryRow[];
+
+    const hasMore = rows.length > limit;
+    const visibleRows = hasMore ? rows.slice(0, limit) : rows;
+    const rankOffset = cursor?.rank ?? 0;
+    const items = visibleRows.map((row, index) => ({
+      rank: rankOffset + index + 1,
+      nickname: row.nickname,
+      playerTag: row.public_tag,
+      scheme: row.scheme,
+      score: row.score,
+      baseScore: row.base_score,
+      wpm: row.wpm,
+      accuracy: row.accuracy_x10 / 10,
+      stationsCompleted: row.stations_completed,
+      targetUnits: row.target_units,
+      elapsedMs: row.elapsed_ms,
+      achievedAt: row.achieved_at,
+    }));
+    const last = visibleRows.at(-1);
+    const nextCursor =
+      hasMore && last
+        ? encodeCursor({
+          score: last.score,
+          wpm: last.wpm,
+            accuracyX10: last.accuracy_x10,
+            stationsCompleted: last.stations_completed,
+            targetUnits: last.target_units,
+            achievedAt: last.achieved_at,
+            playerId: last.player_id,
+            rank: rankOffset + visibleRows.length,
+          })
+        : null;
+    const total = db
+      .prepare(
+        `SELECT COUNT(*) AS count
+         FROM leaderboard_entries
+         WHERE board_key = ? AND period = ? AND period_key = ? AND status = 'visible'`
+      )
+      .get(board.key, period, key) as { count: number };
+
+    c.header("Cache-Control", "public, max-age=10, stale-while-revalidate=30");
+    return c.json({
+      board: {
+        mode: board.mode,
+        city,
+        cityName: board.cityData.city,
+        lineId: board.lineId,
+        lineName: board.line?.name ?? "全城冒险",
+        inputMethod: board.method,
+        period,
+        periodKey: key,
+        rulesetVersion: board.rulesetVersion,
+      },
+      items,
+      totalPlayers: total.count,
+      nextCursor,
+    });
+  });
+
+  app.get(`${API_BASE}/me`, (c) => {
+    const player = findPlayer(c);
+    if (!player) {
+      return apiError(c, 401, "guest_required", "完成一局排位后即可设置昵称");
+    }
+    c.header("Cache-Control", "private, no-store");
+    return c.json({ player: publicPlayer(player) });
+  });
+
+  app.patch(`${API_BASE}/me`, async (c) => {
+    const player = findPlayer(c);
+    if (!player) {
+      return apiError(c, 401, "guest_required", "匿名玩家凭据已失效");
+    }
+    let body: unknown;
+    try {
+      body = await c.req.json();
+    } catch {
+      return apiError(c, 400, "invalid_json", "请求不是有效的 JSON");
+    }
+    const nickname = normalizeNickname((body as { nickname?: unknown }).nickname);
+    if (!nickname) {
+      return apiError(c, 422, "invalid_nickname", "昵称需为 2–12 个字符");
+    }
+    db.prepare("UPDATE players SET nickname = ?, last_seen_at = ? WHERE id = ?").run(
+      nickname,
+      now(),
+      player.id
+    );
+    c.header("Cache-Control", "private, no-store");
+    return c.json({ player: { nickname, tag: player.public_tag } });
+  });
+
+  app.notFound((c) =>
+    apiError(c, 404, "endpoint_not_found", "找不到这个排行榜接口")
+  );
+  app.onError((error, c) => {
+    console.error(`[leaderboard] ${c.get("requestId")}`, error);
+    return apiError(c, 500, "internal_error", "排行榜服务暂时不可用");
+  });
+
+  return app;
+}

@@ -13,12 +13,23 @@ import {
   finishSession,
   getElapsedSeconds,
   getStationTarget,
-  getStationReading,
 } from "@/lib/typing-engine";
 import type { MatchState, TypingSession } from "@/lib/typing-engine";
 import { getSettings, getTheme, setTheme as setThemeStore } from "@/lib/storage";
 import { getCityData } from "@/lib/metro-data";
-import type { Station, InputMethod, ShuangpinScheme, Theme, MetroLine } from "@/lib/types";
+import type {
+  Station,
+  InputMethod,
+  ShuangpinScheme,
+  Theme,
+  MetroLine,
+  CityMapScene,
+} from "@/lib/types";
+import type {
+  RankedInputEvent,
+  RankedMode,
+  RankedSubmissionState,
+} from "@/lib/leaderboard-types";
 import MetroMap, { type MetroMapHandle } from "@/components/MetroMap";
 import { initAudio, playSfx, setVolume } from "@/lib/sfx";
 
@@ -28,14 +39,23 @@ interface TypingGameProps {
   lineName: string;
   lineId?: string;
   cityPinyin?: string;
-  onComplete?: (stats: {
-    wpm: number;
-    accuracy: number;
-    score: number;
-    stationsCompleted: number;
-  }) => void;
+  mapScene?: CityMapScene;
+  onComplete?: (
+    stats: {
+      wpm: number;
+      accuracy: number;
+      score: number;
+      stationsCompleted: number;
+    },
+    rankedEvents?: RankedInputEvent[]
+  ) => void;
   onExit?: () => void;
   timeLimit?: number;
+  rankedRunId?: string;
+  rankedMode?: RankedMode;
+  rankedSubmission?: RankedSubmissionState;
+  onPublishRanked?: () => void;
+  onRankedRetry?: () => void;
 }
 
 const ERROR_COLOR = "#ef3535";
@@ -56,9 +76,15 @@ export default function TypingGame({
   lineName,
   lineId,
   cityPinyin,
+  mapScene,
   onComplete,
   onExit,
   timeLimit,
+  rankedRunId,
+  rankedMode,
+  rankedSubmission,
+  onPublishRanked,
+  onRankedRetry,
 }: TypingGameProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const settings = getSettings();
@@ -91,11 +117,17 @@ export default function TypingGame({
   const [popKey, setPopKey] = useState(0);
   const [theme, setThemeState] = useState<Theme>("day");
   const [mounted, setMounted] = useState(false);
+  /** 手机/平板：需要软键盘（hover:none + coarse pointer）；SSR 恒 false 防水合不一致 */
+  const [needsSoftKeyboard, setNeedsSoftKeyboard] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const recentKeys = useRef<{ time: number; correct: boolean }[]>([]);
   const mapRef = useRef<MetroMapHandle | null>(null);
   const prevStationIndex = useRef(0);
+  const needsSoftKeyboardRef = useRef(false);
+  const rankedEventsRef = useRef<RankedInputEvent[]>([]);
+  const rankedStartedAtRef = useRef<number | null>(null);
+  const deadlineRef = useRef<number | null>(null);
 
   // Load all metro lines for the map background
   const allLines = useMemo<MetroLine[]>(() => {
@@ -141,10 +173,81 @@ export default function TypingGame({
   useEffect(() => {
     setMounted(true);
     setThemeState(getTheme());
-    inputRef.current?.focus();
     const t = setTimeout(() => setStationPhase("idle"), 300);
     return () => clearTimeout(t);
   }, []);
+
+  useEffect(() => {
+    const startedAt = performance.now();
+    rankedStartedAtRef.current = startedAt;
+    rankedEventsRef.current = [];
+    deadlineRef.current = timeLimit ? startedAt + timeLimit * 1_000 : null;
+    setTimeLeft(timeLimit ?? 0);
+  }, [rankedRunId, timeLimit]);
+
+  const recordRankedEvent = useCallback(
+    (type: RankedInputEvent["type"], value?: string) => {
+      if (!rankedRunId || rankedStartedAtRef.current == null) return;
+      rankedEventsRef.current.push({
+        atMs: Math.max(
+          0,
+          Math.round(performance.now() - rankedStartedAtRef.current)
+        ),
+        type,
+        ...(value === undefined ? {} : { value }),
+      });
+    },
+    [rankedRunId]
+  );
+
+  // 触屏设备：软键盘路径；桌面：keydown 路径
+  useEffect(() => {
+    const mq = window.matchMedia("(hover: none) and (pointer: coarse)");
+    const sync = () => {
+      const on = mq.matches;
+      needsSoftKeyboardRef.current = on;
+      setNeedsSoftKeyboard(on);
+      document.documentElement.dataset.touch = on ? "1" : "0";
+    };
+    sync();
+    mq.addEventListener("change", sync);
+    return () => {
+      mq.removeEventListener("change", sync);
+      delete document.documentElement.dataset.touch;
+    };
+  }, []);
+
+  /**
+   * 注意：不要用 visualViewport 去改带焦点 input 的 bottom。
+   * 安卓 Chrome 键盘一弹 → 布局位移 → 立刻 blur 收键盘（闪一下就关）。
+   * 改由 viewport interactive-widget=resizes-content 让页面随键盘收缩。
+   */
+
+  const focusInput = useCallback(() => {
+    const el = inputRef.current;
+    if (!el) return;
+    // 已聚焦时不要再 focus，避免安卓重复拉起/收起
+    if (document.activeElement === el) return;
+    try {
+      el.focus({ preventScroll: true });
+    } catch {
+      el.focus();
+    }
+  }, []);
+
+  useEffect(() => {
+    // 桌面可自动聚焦；移动端必须用户点输入条才弹键盘
+    if (!needsSoftKeyboard) {
+      focusInput();
+    }
+  }, [needsSoftKeyboard, focusInput]);
+
+  // 换站后只清空残留，不强制 re-focus（强制 focus 在安卓会闪关键盘）
+  useEffect(() => {
+    if (!needsSoftKeyboard) return;
+    if (showResult) return;
+    if (inputRef.current) inputRef.current.value = "";
+  }, [currentIndex, needsSoftKeyboard, showResult]);
 
   const toggleTheme = () => {
     const next = theme === "day" ? "night" : "day";
@@ -207,12 +310,15 @@ export default function TypingGame({
       setShowResult(true);
       setTypingProgress(0);
       const stats = calculateStats(done);
-      onComplete?.({
-        wpm: stats.wpm,
-        accuracy: stats.accuracy,
-        score: stats.score,
-        stationsCompleted: nextIndex,
-      });
+      onComplete?.(
+        {
+          wpm: stats.wpm,
+          accuracy: stats.accuracy,
+          score: stats.score,
+          stationsCompleted: nextIndex,
+        },
+        rankedEventsRef.current.slice()
+      );
       return;
     }
 
@@ -292,12 +398,15 @@ export default function TypingGame({
         setShowResult(true);
         setTypingProgress(0);
         const stats = calculateStats(done);
-        onComplete?.({
-          wpm: stats.wpm,
-          accuracy: stats.accuracy,
-          score: stats.score,
-          stationsCompleted: nextIndex,
-        });
+        onComplete?.(
+          {
+            wpm: stats.wpm,
+            accuracy: stats.accuracy,
+            score: stats.score,
+            stationsCompleted: nextIndex,
+          },
+          rankedEventsRef.current.slice()
+        );
         return;
       }
 
@@ -322,6 +431,13 @@ export default function TypingGame({
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
       if (showResultRef.current) return;
+      if (e.defaultPrevented) return;
+      if (
+        deadlineRef.current != null &&
+        performance.now() >= deadlineRef.current
+      ) {
+        return;
+      }
 
       if (e.key === "Escape") {
         onExit?.();
@@ -338,15 +454,32 @@ export default function TypingGame({
 
       // 汉字模式：字母交给系统 IME，不在此拦截
       if (inputMethodRef.current === "hanzi") {
+        return;
+      }
+
+      // 软键盘模式：字母走 onInput，避免 keydown + input 双计
+      if (needsSoftKeyboardRef.current) {
         if (e.key === "Backspace") {
-          // 有合成态时交给 IME
-          return;
+          // 输入框里短暂残留字符时交给系统删；空框时回退匹配进度
+          const el = inputRef.current;
+          if (el && el.value.length > 0) return;
+          e.preventDefault();
+          recordRankedEvent("backspace");
+          const backspaced = handleBackspace(matchStateRef.current);
+          matchStateRef.current = backspaced;
+          setMatchState(backspaced);
+          const tLen = [...backspaced.target].length;
+          if (tLen > 0) {
+            setTypingProgress([...backspaced.typed].length / tLen);
+          }
+          mapRef.current?.setMiss(false);
         }
         return;
       }
 
       if (e.key === "Backspace") {
         e.preventDefault();
+        recordRankedEvent("backspace");
         const before = matchStateRef.current;
         const backspaced = handleBackspace(before);
         matchStateRef.current = backspaced;
@@ -372,11 +505,12 @@ export default function TypingGame({
           : /[0-9]/.test(e.key)
             ? e.key
             : e.key.toLowerCase();
+      recordRankedEvent("key", keyChar);
       const newState = matchInput(currentMatchState, keyChar);
       const isCorrect = newState.typed.length > currentMatchState.typed.length;
       applyMatchResult(newState, isCorrect, !isCorrect);
     },
-    [onExit, toggleFullscreen, applyMatchResult]
+    [onExit, toggleFullscreen, applyMatchResult, recordRankedEvent]
   );
 
   useEffect(() => {
@@ -386,11 +520,60 @@ export default function TypingGame({
 
   /** 汉字模式：IME 上屏后的字符进入匹配 */
   const composingRef = useRef(false);
+
+  /** 全拼/双拼：软键盘 onInput（桌面仍走 keydown） */
+  const handleLatinInput = useCallback(
+    (e: React.FormEvent<HTMLInputElement>) => {
+      if (inputMethodRef.current === "hanzi") return;
+      if (showResultRef.current || matchStateRef.current.isComplete) return;
+      if (composingRef.current) return;
+      if (
+        deadlineRef.current != null &&
+        performance.now() >= deadlineRef.current
+      ) {
+        return;
+      }
+
+      const el = e.currentTarget;
+      const raw = el.value;
+      el.value = "";
+      if (!raw) return;
+      const inputType = (e.nativeEvent as InputEvent).inputType ?? "";
+      if (
+        rankedRunId &&
+        ["insertFromPaste", "insertFromDrop", "insertReplacementText"].includes(
+          inputType
+        )
+      ) {
+        return;
+      }
+
+      for (const ch of raw) {
+        if (matchStateRef.current.isComplete) break;
+        if (!/^[a-z0-9;；]$/i.test(ch)) continue;
+        const keyChar =
+          ch === "；" ? ";" : /[0-9]/.test(ch) ? ch : ch.toLowerCase();
+        recordRankedEvent("key", keyChar);
+        const current = matchStateRef.current;
+        const newState = matchInput(current, keyChar);
+        const isCorrect = newState.typed.length > current.typed.length;
+        applyMatchResult(newState, isCorrect, !isCorrect);
+      }
+    },
+    [applyMatchResult, rankedRunId, recordRankedEvent]
+  );
+
   const handleHanziInput = useCallback(
     (e: React.FormEvent<HTMLInputElement>) => {
       if (inputMethodRef.current !== "hanzi") return;
       if (showResultRef.current || matchStateRef.current.isComplete) return;
       if (composingRef.current) return;
+      if (
+        deadlineRef.current != null &&
+        performance.now() >= deadlineRef.current
+      ) {
+        return;
+      }
 
       const el = e.currentTarget;
       const raw = el.value;
@@ -407,6 +590,7 @@ export default function TypingGame({
         .filter((c) => /[\u4e00-\u9fff0-9]/.test(c))
         .join("");
       if (!chunk) return;
+      recordRankedEvent("commit", chunk);
 
       const { state: newState, correctCount, wrongCount } = matchHanziChunk(
         matchStateRef.current,
@@ -414,7 +598,6 @@ export default function TypingGame({
       );
 
       // 按字记键（多字上屏时逐字计入）
-      let lastState = matchStateRef.current;
       // 重新走一遍以便 apply 动效；上面已算好 newState
       if (correctCount + wrongCount === 0) return;
 
@@ -473,12 +656,15 @@ export default function TypingGame({
           setShowResult(true);
           setTypingProgress(0);
           const stats = calculateStats(done);
-          onComplete?.({
-            wpm: stats.wpm,
-            accuracy: stats.accuracy,
-            score: stats.score,
-            stationsCompleted: nextIndex,
-          });
+          onComplete?.(
+            {
+              wpm: stats.wpm,
+              accuracy: stats.accuracy,
+              score: stats.score,
+              stationsCompleted: nextIndex,
+            },
+            rankedEventsRef.current.slice()
+          );
           return;
         }
         setTypingProgress(0);
@@ -493,50 +679,77 @@ export default function TypingGame({
         setTimeout(() => setStationPhase("idle"), 200);
       }
     },
-    [stations, updateRecentWpm, onComplete, makeMatchState]
+    [
+      stations,
+      updateRecentWpm,
+      onComplete,
+      makeMatchState,
+      recordRankedEvent,
+    ]
   );
 
   useEffect(() => {
-    if (!timeLimit) return;
-    if (timeLeft <= 0) return;
+    if (!timeLimit || showResult) return;
+    const tick = () => {
+      const deadline = deadlineRef.current;
+      if (deadline == null) return;
+      const next = Math.max(
+        0,
+        Math.ceil((deadline - performance.now()) / 1_000)
+      );
+      setTimeLeft((current) => (current === next ? current : next));
+    };
+    tick();
+    const timer = window.setInterval(tick, 100);
+    return () => window.clearInterval(timer);
+  }, [rankedRunId, showResult, timeLimit]);
 
-    // Play countdown sound in last 5 seconds
-    if (timeLeft <= 5 && timeLeft > 0) {
+  useEffect(() => {
+    if (timeLimit && timeLeft <= 5 && timeLeft > 0) {
       playSfx("countdown", 0.4);
     }
-
-    const timer = setInterval(() => {
-      setTimeLeft((t) => {
-        if (t <= 1) {
-          clearInterval(timer);
-          return 0;
-        }
-        return t - 1;
-      });
-    }, 1000);
-
-    return () => clearInterval(timer);
-  }, [timeLimit, timeLeft]);
+  }, [timeLeft, timeLimit]);
 
   useEffect(() => {
     if (timeLimit && timeLeft === 0 && !showResult) {
-      const done = finishSession(session);
+      const done = finishSession(
+        session,
+        session.startTime + timeLimit * 1_000
+      );
       setSession(done);
       setShowResult(true);
       const stats = calculateStats(done);
-      onComplete?.({
-        wpm: stats.wpm,
-        accuracy: stats.accuracy,
-        score: stats.score,
-        stationsCompleted: done.stationsCompleted,
-      });
+      onComplete?.(
+        {
+          wpm: stats.wpm,
+          accuracy: stats.accuracy,
+          score: stats.score,
+          stationsCompleted: done.stationsCompleted,
+        },
+        rankedEventsRef.current.slice()
+      );
     }
   }, [timeLeft, timeLimit, showResult, session, onComplete]);
+
+  // 冒险模式用时：墙钟自走，不依赖按键才 re-render
+  const [elapsedDisplay, setElapsedDisplay] = useState(0);
+  useEffect(() => {
+    if (showResult) return;
+    const tick = () => {
+      setElapsedDisplay(getElapsedSeconds(sessionRef.current));
+      // 顺带刷新瞬时/累计 WPM 的展示依赖（墙钟变了分数也会变）
+      updateRecentWpm();
+    };
+    tick();
+    const id = window.setInterval(tick, 1000);
+    return () => window.clearInterval(id);
+  }, [showResult, updateRecentWpm, session.startTime]);
 
   const currentStation = stations[currentIndex];
   const nextStation = stations[currentIndex + 1];
   const stats = calculateStats(session);
-  const elapsed = getElapsedSeconds(session);
+  // 结算用 session 冻结时刻；对局中用墙钟 tick
+  const elapsed = showResult ? getElapsedSeconds(session) : elapsedDisplay;
   const isErrorFree = matchState.missCount === 0;
   const currentWpm = recentWpm || stats.wpm;
   const typedChars = [...matchState.typed];
@@ -544,6 +757,16 @@ export default function TypingGame({
   const showMiss = matchState.missFlash;
 
   const handleRetry = () => {
+    if (rankedRunId && onRankedRetry) {
+      onRankedRetry();
+      return;
+    }
+    const restartedAt = performance.now();
+    rankedStartedAtRef.current = restartedAt;
+    rankedEventsRef.current = [];
+    deadlineRef.current = timeLimit
+      ? restartedAt + timeLimit * 1_000
+      : null;
     setCurrentIndex(0);
     setMatchState(makeMatchState(stations[0]));
     setSession(createTypingSession());
@@ -555,7 +778,7 @@ export default function TypingGame({
     setTimeLeft(timeLimit ?? 0);
     setStationPhase("entering");
     recentKeys.current = [];
-    inputRef.current?.focus();
+    focusInput();
     setTimeout(() => setStationPhase("idle"), 300);
   };
 
@@ -581,6 +804,17 @@ export default function TypingGame({
         timeLimit={timeLimit}
         onExit={onExit}
         onRetry={handleRetry}
+        rankedSubmission={rankedSubmission}
+        onPublishRanked={onPublishRanked}
+        leaderboardHref={
+          cityPinyin && rankedMode
+            ? `/leaderboard/${cityPinyin}?mode=${rankedMode}${
+                rankedMode === "loop" && lineId
+                  ? `&lineId=${encodeURIComponent(lineId)}`
+                  : ""
+              }&method=${inputMethod}`
+            : undefined
+        }
       />
     );
   }
@@ -588,65 +822,84 @@ export default function TypingGame({
   return (
     <div
       ref={containerRef}
-      className="h-full w-full overflow-hidden relative"
+      className="game-root h-full w-full overflow-hidden relative"
       style={{ background: "var(--scene-bg)" }}
-      onClick={() => inputRef.current?.focus()}
+      onPointerDown={(e) => {
+        // 移动端：绝不在容器里程序化 focus，避免和系统焦点管理打架闪关键盘
+        if (needsSoftKeyboardRef.current) return;
+        const t = e.target as HTMLElement;
+        if (t.closest("button, a, select, input, label")) return;
+        focusInput();
+      }}
     >
       {/*
-        全拼/双拼：隐藏 input，靠 keydown 收字母
-        汉字模式：可见焦点 input，走系统 IME 上屏
+        桌面：透明 input + keydown 收字母
+        手机：见底部 mobile-type-bar（用户手势直接点 input 弹键盘）
       */}
-      <input
-        ref={inputRef}
-        type="text"
-        className={
-          isHanziMode
-            ? "hanzi-ime-input"
-            : "absolute opacity-0 pointer-events-none -z-10"
-        }
-        style={
-          isHanziMode
-            ? undefined
-            : { width: 1, height: 1, top: 0, left: 0 }
-        }
-        defaultValue=""
-        onChange={isHanziMode ? handleHanziInput : undefined}
-        onCompositionStart={() => {
-          composingRef.current = true;
-        }}
-        onCompositionEnd={(e) => {
-          composingRef.current = false;
-          // compositionend 后再读一次 value
-          handleHanziInput(e as unknown as React.FormEvent<HTMLInputElement>);
-        }}
-        onKeyDown={(e) => {
-          if (!isHanziMode) return;
-          if (e.key === "Backspace" && !composingRef.current && !e.currentTarget.value) {
-            e.preventDefault();
-            const backspaced = handleBackspace(matchStateRef.current);
-            matchStateRef.current = backspaced;
-            setMatchState(backspaced);
-            const tLen = [...backspaced.target].length;
-            if (tLen > 0) {
-              setTypingProgress([...backspaced.typed].length / tLen);
+      {!needsSoftKeyboard && (
+        <input
+          ref={inputRef}
+          type="text"
+          className={isHanziMode ? "hanzi-ime-input" : "desktop-type-input"}
+          defaultValue=""
+          onChange={isHanziMode ? handleHanziInput : handleLatinInput}
+          onCompositionStart={() => {
+            composingRef.current = true;
+          }}
+          onCompositionEnd={(e) => {
+            composingRef.current = false;
+            if (isHanziMode) {
+              handleHanziInput(
+                e as unknown as React.FormEvent<HTMLInputElement>
+              );
+            } else {
+              handleLatinInput(
+                e as unknown as React.FormEvent<HTMLInputElement>
+              );
             }
-          }
-        }}
-        autoComplete="off"
-        autoCorrect="off"
-        autoCapitalize="off"
-        spellCheck={false}
-        lang="zh-CN"
-        inputMode={isHanziMode ? "text" : "none"}
-        aria-label={isHanziMode ? "站名汉字输入" : "拼音输入"}
-      />
+          }}
+          onKeyDown={(e) => {
+            if (!isHanziMode) return;
+            if (
+              e.key === "Backspace" &&
+              !composingRef.current &&
+              !e.currentTarget.value
+            ) {
+              e.preventDefault();
+              recordRankedEvent("backspace");
+              const backspaced = handleBackspace(matchStateRef.current);
+              matchStateRef.current = backspaced;
+              setMatchState(backspaced);
+              const tLen = [...backspaced.target].length;
+              if (tLen > 0) {
+                setTypingProgress([...backspaced.typed].length / tLen);
+              }
+            }
+          }}
+          onPaste={(e) => {
+            if (rankedRunId) e.preventDefault();
+          }}
+          onDrop={(e) => {
+            if (rankedRunId) e.preventDefault();
+          }}
+          autoComplete="off"
+          autoCorrect="off"
+          autoCapitalize="off"
+          spellCheck={false}
+          enterKeyHint="done"
+          lang={isHanziMode ? "zh-CN" : "en"}
+          inputMode={isHanziMode ? "text" : "none"}
+          aria-label={isHanziMode ? "站名汉字输入" : "拼音输入"}
+        />
+      )}
 
       {/* Metro map background with train animation */}
       {allLines.length > 0 && (
-        <div style={{ position: "fixed", inset: 0, zIndex: 0, background: "var(--map-bg)" }}>
-          <div style={{ position: "absolute", inset: 0, zIndex: 1 }}>
+        <div className="game-map-scene">
+          <div className="game-map-canvas">
             <MetroMap
               lines={allLines}
+              mapScene={mapScene}
               currentLineId={lineId ?? null}
               currentStations={stations}
               lineColor={lineColor}
@@ -657,17 +910,25 @@ export default function TypingGame({
               }}
             />
           </div>
-          {/* 与原版 reveal-fade 同思路：中心清晰、边缘压暗，UI 可读 */}
+          <div className="reveal-fade game-map-vignette" />
           <div
-            className="reveal-fade"
-            style={{
-              position: "absolute",
-              inset: 0,
-              zIndex: 2,
-              pointerEvents: "none",
-              opacity: 0.55,
-            }}
-          />
+            className="game-map-compass"
+            role="img"
+            aria-label="地图正北朝上"
+          >
+            <span aria-hidden="true">↑</span>
+            <b>北</b>
+          </div>
+          {mapScene && (
+            <a
+              className="game-map-attribution"
+              href={mapScene.source.licenceUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
+              © OpenStreetMap contributors
+            </a>
+          )}
         </div>
       )}
 
@@ -711,7 +972,8 @@ export default function TypingGame({
 
       {/* 返回 */}
       <button type="button" onClick={onExit} className="game-back">
-        ← 返回首页（ESC）
+        <span className="game-back-full">← 返回首页（ESC）</span>
+        <span className="game-back-short">← 返回</span>
       </button>
 
       {/* 顶部票卡 — 对齐 densyatyping .ticket */}
@@ -724,14 +986,7 @@ export default function TypingGame({
             <div className="game-ticket-station">
               {currentStation?.name}
               {nextStation ? (
-                <span
-                  style={{
-                    color: "var(--text-muted)",
-                    fontWeight: 700,
-                    fontSize: "0.72em",
-                    marginLeft: 10,
-                  }}
-                >
+                <span className="game-ticket-next">
                   （下一站 {nextStation.name}）
                 </span>
               ) : null}
@@ -781,16 +1036,7 @@ export default function TypingGame({
           {/* 上一站 */}
           <div className="neighbor prev">
             {currentIndex > 0 ? (
-              <>
-                <span className="n-name">{stations[currentIndex - 1].name}</span>
-                <span className="n-romaji">
-                  {getStationReading(
-                    stations[currentIndex - 1],
-                    inputMethod,
-                    scheme
-                  )}
-                </span>
-              </>
+              <span className="n-name">{stations[currentIndex - 1].name}</span>
             ) : null}
           </div>
 
@@ -800,6 +1046,8 @@ export default function TypingGame({
             className={`current ${stationPhase === "entering" ? "animate-station-enter" : ""}`}
           >
             <div className="location">
+              正在前往
+              <span style={{ margin: "0 7px", opacity: 0.5 }}>·</span>
               {lineName}
               <span style={{ marginLeft: 8, opacity: 0.55, fontWeight: 700, fontSize: "0.85em" }}>
                 {inputMethod === "hanzi"
@@ -810,12 +1058,6 @@ export default function TypingGame({
               </span>
             </div>
             <div className="name">{currentStation?.name}</div>
-            {/* 双拼：显示双拼码；全拼/汉字：显示全拼注音 */}
-            <div className="yomi">
-              {currentStation
-                ? getStationReading(currentStation, inputMethod, scheme)
-                : ""}
-            </div>
           </div>
 
           {/* 下一站 */}
@@ -823,9 +1065,6 @@ export default function TypingGame({
             {nextStation ? (
               <>
                 <span className="n-name">{nextStation.name}</span>
-                <span className="n-romaji">
-                  {getStationReading(nextStation, inputMethod, scheme)}
-                </span>
                 <span className="arrow">→</span>
               </>
             ) : null}
@@ -896,6 +1135,85 @@ export default function TypingGame({
             </div>
           )}
         </div>
+
+        {/*
+          手机软键盘：仅此按钮可弹键盘（label 原生 focus，兼容性最好）
+          不做站牌/全屏抢 focus，避免安卓闪关
+        */}
+        {needsSoftKeyboard && (
+          <label className="mobile-kb-btn" htmlFor="game-type-input">
+            <input
+              id="game-type-input"
+              ref={inputRef}
+              type="text"
+              className="mobile-type-input"
+              defaultValue=""
+              /* 软键盘优先 onInput（安卓 IME 更稳）；勿同时绑 onChange 以免双计 */
+              onInput={isHanziMode ? handleHanziInput : handleLatinInput}
+              onCompositionStart={() => {
+                composingRef.current = true;
+              }}
+              onCompositionEnd={(e) => {
+                composingRef.current = false;
+                if (isHanziMode) {
+                  handleHanziInput(
+                    e as unknown as React.FormEvent<HTMLInputElement>
+                  );
+                } else {
+                  handleLatinInput(
+                    e as unknown as React.FormEvent<HTMLInputElement>
+                  );
+                }
+              }}
+              onKeyDown={(e) => {
+                if (
+                  e.key === "Backspace" &&
+                  !composingRef.current &&
+                  !e.currentTarget.value
+                ) {
+                  e.preventDefault();
+                  recordRankedEvent("backspace");
+                  const backspaced = handleBackspace(matchStateRef.current);
+                  matchStateRef.current = backspaced;
+                  setMatchState(backspaced);
+                  const tLen = [...backspaced.target].length;
+                  if (tLen > 0) {
+                    setTypingProgress([...backspaced.typed].length / tLen);
+                  }
+                  mapRef.current?.setMiss(false);
+                }
+              }}
+              onPaste={(e) => {
+                if (rankedRunId) e.preventDefault();
+              }}
+              onDrop={(e) => {
+                if (rankedRunId) e.preventDefault();
+              }}
+              autoComplete="off"
+              autoCorrect="off"
+              autoCapitalize="none"
+              autoSave="off"
+              spellCheck={false}
+              enterKeyHint="next"
+              lang={isHanziMode ? "zh-CN" : "en"}
+              inputMode="text"
+              aria-label={isHanziMode ? "站名汉字输入" : "拼音输入"}
+            />
+            <span className="mobile-kb-btn-inner" aria-hidden="true">
+              <span className="mobile-kb-btn-idle">
+                <span className="mobile-kb-icon" aria-hidden="true">
+                  ⌨
+                </span>
+                <span className="mobile-kb-text">轻点打开键盘</span>
+              </span>
+              <span className="mobile-kb-btn-focus">
+                {isHanziMode
+                  ? "输入站名汉字…"
+                  : "请用英文键盘输入拼音…"}
+              </span>
+            </span>
+          </label>
+        )}
       </div>
     </div>
   );
@@ -917,6 +1235,9 @@ function GameResult({
   timeLimit,
   onExit,
   onRetry,
+  rankedSubmission,
+  onPublishRanked,
+  leaderboardHref,
 }: {
   wpm: number;
   accuracy: number;
@@ -933,6 +1254,9 @@ function GameResult({
   timeLimit?: number;
   onExit?: () => void;
   onRetry: () => void;
+  rankedSubmission?: RankedSubmissionState;
+  onPublishRanked?: () => void;
+  leaderboardHref?: string;
 }) {
   // score = WPM × accuracy²（准确率用 0–1）
   const grades = [
@@ -999,6 +1323,12 @@ function GameResult({
     传说: "传说级手速",
     神话: "天花板附近",
   };
+  const publishedJourneyScore =
+    !timeLimit &&
+    rankedSubmission?.status === "accepted" &&
+    rankedSubmission.result.status === "ranked"
+      ? rankedSubmission.result.score
+      : null;
 
   return (
     <div className="result-overlay">
@@ -1042,9 +1372,15 @@ function GameResult({
         <p className="share-card-blurb">{tierBlurb[grade.tier] ?? ""}</p>
 
         <div className="share-card-score">
-          <span className="share-card-score-label">总分</span>
-          <span className="share-card-score-num">{score}</span>
-          {next ? (
+          <span className="share-card-score-label">
+            {publishedJourneyScore == null ? "总分" : "旅程分"}
+          </span>
+          <span className="share-card-score-num">
+            {publishedJourneyScore ?? score}
+          </span>
+          {publishedJourneyScore != null ? (
+            <span className="share-card-score-next">基础分 {score}</span>
+          ) : next ? (
             <span className="share-card-score-next">
               距「{next.name}」还差 {needNext}
             </span>
@@ -1068,13 +1404,75 @@ function GameResult({
           </div>
         </div>
 
+        {rankedSubmission && rankedSubmission.status !== "idle" ? (
+          <div className="ranked-result" role="status" aria-live="polite">
+            {rankedSubmission.status === "submitting" ? (
+              <>
+                <span className="ranked-result-kicker">排位成绩验证中</span>
+                <strong>正在重放本局输入轨迹…</strong>
+              </>
+            ) : rankedSubmission.status === "error" ? (
+              <>
+                <span className="ranked-result-kicker">本地成绩已保留</span>
+                <strong>{rankedSubmission.message}</strong>
+              </>
+            ) : rankedSubmission.result.status === "quarantined" ? (
+              <>
+                <span className="ranked-result-kicker">成绩待复核</span>
+                <strong>本局暂未进入公开排行榜</strong>
+              </>
+            ) : (
+              <>
+                <span className="ranked-result-kicker">
+                  {rankedSubmission.result.player.nickname} ·
+                  {rankedSubmission.result.player.tag}
+                </span>
+                <div className="ranked-result-ranks">
+                  <span>
+                    本周 <b>#{rankedSubmission.result.ranks.week}</b>
+                  </span>
+                  <span>
+                    总榜 <b>#{rankedSubmission.result.ranks.allTime}</b>
+                  </span>
+                </div>
+              </>
+            )}
+            {leaderboardHref ? (
+              <a className="ranked-result-link" href={leaderboardHref}>
+                查看排行榜与修改昵称 →
+              </a>
+            ) : null}
+          </div>
+        ) : null}
+
         <div className="share-card-foot">
-          总分 = WPM × 准确率² · 地铁打字
+          {publishedJourneyScore == null
+            ? "总分 = WPM × 准确率² · 地铁打字"
+            : "旅程分 = 基础分 × 持续系数 × 路线系数 · 地铁打字"}
         </div>
       </div>
 
       {/* 操作区不进截图视觉中心：放在卡外、弱化 */}
       <div className="share-card-actions">
+        {onPublishRanked ? (
+          <button
+            type="button"
+            className="result-btn result-btn-rank"
+            disabled={
+              rankedSubmission?.status === "submitting" ||
+              rankedSubmission?.status === "accepted"
+            }
+            onClick={onPublishRanked}
+          >
+            {rankedSubmission?.status === "submitting"
+              ? "正在发到排行榜…"
+              : rankedSubmission?.status === "accepted"
+                ? "已发到排行榜"
+                : rankedSubmission?.status === "error"
+                  ? "重试发到排行榜"
+                  : "发到排行榜"}
+          </button>
+        ) : null}
         <button type="button" className="result-btn result-btn-primary" onClick={onRetry}>
           再来一局
         </button>
@@ -1085,4 +1483,3 @@ function GameResult({
     </div>
   );
 }
-

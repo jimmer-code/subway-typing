@@ -1,5 +1,7 @@
 # GameUI Specification
 
+> Historical visual reverse-engineering spec. It is not the current implementation contract. Use the [maintainer guide](../../MAINTAINER_GUIDE.md) for current product behavior.
+
 ## Overview
 - Target file: `src/components/TypingGame.tsx` (rewrite)
 - Screenshot: `docs/design-references/game-playing.png` (day), `docs/design-references/game-night.png` (night)

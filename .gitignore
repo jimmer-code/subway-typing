@@ -19,6 +19,8 @@
 
 # production
 /build
+/.data/
+/dist-leaderboard/
 
 # misc
 .DS_Store
@@ -29,6 +31,8 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
+/.cache/
+**/__pycache__/
 
 # env files (can opt-in for committing if needed)
 .env*

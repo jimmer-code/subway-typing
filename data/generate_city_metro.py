@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Generate beijing / shanghai / guangzhou metro JSON from OpenStreetMap Overpass.
+Generate supported-city metro JSON from OpenStreetMap Overpass.
 
 Output: src/data/{city}-metro.json
   - stations with pinyin + projected x/y in [0,14400]×[0,9000]
@@ -28,12 +28,82 @@ CITY_BBOX = {
     "beijing": (39.4, 115.7, 41.1, 117.6),
     "shanghai": (30.7, 120.85, 31.55, 122.05),
     "guangzhou": (22.75, 112.9, 23.6, 113.8),
+    # 成都：含双流/天府机场/龙泉驿/郫都
+    "chengdu": (30.35, 103.7, 30.95, 104.45),
+    # 西安：含西咸新区、咸阳机场与临潼
+    "xian": (33.85, 108.35, 34.65, 109.35),
+    # 重庆：含中心城区、江津与铜梁
+    "chongqing": (28.9, 105.8, 30.3, 107.4),
+    # 南京：含高淳、句容与宁马线马鞍山段
+    "nanjing": (31.25, 118.2, 32.75, 119.35),
+    # 杭州：含临安、富阳、萧山机场与钱塘区
+    "hangzhou": (29.8, 119.5, 30.8, 120.9),
+    # 长沙：含湘江新区、黄花机场与 3 号线湘潭北站段
+    "changsha": (27.75, 112.55, 28.55, 113.5),
+    # 青岛：含西海岸、胶州机场、即墨蓝谷与董家口
+    "qingdao": (35.45, 119.35, 36.75, 121.05),
 }
 
 CITY_META = {
     "beijing": {"city": "北京", "cityPinyin": "beijing", "area_name": "北京市"},
     "shanghai": {"city": "上海", "cityPinyin": "shanghai", "area_name": "上海市"},
     "guangzhou": {"city": "广州", "cityPinyin": "guangzhou", "area_name": "广州市"},
+    "chengdu": {"city": "成都", "cityPinyin": "chengdu", "area_name": "成都市"},
+    "xian": {"city": "西安", "cityPinyin": "xian", "area_name": "西安市"},
+    "chongqing": {"city": "重庆", "cityPinyin": "chongqing", "area_name": "重庆市"},
+    "nanjing": {"city": "南京", "cityPinyin": "nanjing", "area_name": "南京市"},
+    "hangzhou": {"city": "杭州", "cityPinyin": "hangzhou", "area_name": "杭州市"},
+    "changsha": {"city": "长沙", "cityPinyin": "changsha", "area_name": "长沙市"},
+    "qingdao": {"city": "青岛", "cityPinyin": "qingdao", "area_name": "青岛市"},
+}
+
+# Only passenger-carrying lines are emitted. This prevents nearby systems,
+# through-services and OSM construction relations from becoming game lines.
+CITY_ALLOWED_LINE_IDS = {
+    "xian": {"1", "2", "3", "4", "5", "6", "8", "9", "10", "14", "15", "16"},
+    "chongqing": {
+        "1", "2", "3", "3-airport", "4", "5", "6", "6-east", "9", "10", "18",
+        "loop", "guobo", "jiangtiao", "bitong",
+    },
+    "nanjing": {
+        "1", "2", "3", "4", "5", "7", "10", "s1", "s2", "s3", "s6", "s7",
+        "s8", "s9",
+    },
+    "hangzhou": {"1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "16", "19"},
+    "changsha": {"1", "2", "3", "4", "5", "6"},
+    "qingdao": {"1", "2", "3", "4", "6", "8", "11", "13"},
+}
+
+# OSM occasionally extends a route relation before the extension carries
+# passengers. Trim those relations to the current operating endpoints.
+CITY_OPERATIONAL_ENDPOINTS = {
+    "nanjing": {
+        "3": ("林场", "秣周东路"),
+        "10": ("雨山路", "安德门"),
+    },
+}
+
+# OSM station relations sometimes omit official secondary names or carry a
+# one-character typo. Canonicalize only known cases so transfers merge by the
+# passenger-facing station name.
+CITY_STATION_NAME_ALIASES = {
+    "qingdao": {
+        "胜利桥": "胜利桥（纺织谷）",
+        "仙家寨": "仙家寨（汽车北站）",
+        "海泊桥": "海泊桥（海慈医疗）",
+        "观象山": "观象山（市立医院）",
+        "信号山": "信号山（青大附院）",
+        "健身中心": "健身中心（红岛会展）",
+        "赵家庙": "赵家庙（影视产业园）",
+        "毛家山": "毛家山（黄海学院）",
+        "钱塘江路": "钱塘江路（青职学院）",
+        "扒山": "扒山（滨海学院）",
+        "青岛九中": "青岛九中（幸福小镇）",
+        "河洛埠": "河洛埠（中德生态园）",
+        "山王河": "山王河（福莱社区）",
+        "盛海路": "盛海路（世博城）",
+        "菫家下庄": "董家下庄",
+    },
 }
 
 # Prefer known line colours when OSM missing
@@ -100,6 +170,25 @@ LINE_COLORS = {
     "apm": "#00B5E2",
 }
 
+# 成都单独表，避免覆盖北京同 id 的 1/2/…
+CHENGDU_COLORS = {
+    "1": "#1E4C9C",
+    "2": "#F06B1F",
+    "3": "#D91C5C",
+    "4": "#1CA04C",
+    "5": "#A05EB5",
+    "6": "#8B5A2B",
+    "7": "#6EC1E4",
+    "8": "#006B5F",
+    "9": "#C4A35A",
+    "10": "#0033A0",
+    "17": "#5B2C6F",
+    "18": "#F2C12E",
+    "19": "#E87722",
+    "27": "#2E8B57",
+    "30": "#4A90A4",
+}
+
 PALETTE = [
     "#E74C3C",
     "#3498DB",
@@ -126,17 +215,31 @@ PAD = 0.04
 def get_pinyin_pair(name: str) -> tuple[str, str]:
     # strip parenthetical suffixes for pinyin of display name base
     base = re.sub(r"[（(].*?[）)]", "", name).strip() or name
+    try:
+        from pinyin_overrides import apply_override
+
+        # apply after pypinyin below
+        use_override = True
+    except ImportError:
+        use_override = False
+        apply_override = None  # type: ignore
+
     py_list = pinyin(base, style=Style.NORMAL, errors="ignore")
     syllables = [p[0] for p in py_list if p and p[0]]
     if not syllables:
         return "station", "station"
     full = " ".join(syllables)
     condensed = "".join(syllables)
+    if use_override and apply_override:
+        full, condensed = apply_override(name, full, condensed)
+        full, condensed = apply_override(base, full, condensed)
     return condensed, full
 
 
 def overpass(query: str) -> dict:
     endpoints = [
+        "https://overpass.openstreetmap.fr/api/interpreter",
+        "https://overpass.private.coffee/api/interpreter",
         "https://overpass-api.de/api/interpreter",
         "https://overpass.kumi.systems/api/interpreter",
     ]
@@ -161,16 +264,17 @@ def overpass(query: str) -> dict:
 
 def fetch_routes(city_key: str) -> list[dict]:
     s, w, n, e = CITY_BBOX[city_key]
-    # subway + light_rail routes with stations in bbox
+    # Subway, light rail and monorail routes with stations in bbox.
     q = f"""
     [out:json][timeout:150];
     (
       relation["route"="subway"]({s},{w},{n},{e});
       relation["route"="light_rail"]({s},{w},{n},{e});
-    );
-    out body;
-    >;
-    out skel qt;
+      relation["route"="monorail"]({s},{w},{n},{e});
+    )->.routes;
+    .routes out body;
+    node(r.routes);
+    out body qt;
     """
     print(f"  querying Overpass for {city_key}...")
     return overpass(q)["elements"]
@@ -188,7 +292,7 @@ def parse_elements(elements: list[dict]):
             ways[el["id"]] = el
         elif t == "relation":
             tags = el.get("tags") or {}
-            if tags.get("route") in ("subway", "light_rail"):
+            if tags.get("route") in ("subway", "light_rail", "monorail"):
                 rels.append(el)
     return nodes, ways, rels
 
@@ -199,6 +303,8 @@ def station_name(tags: dict) -> str | None:
         if v and re.search(r"[\u4e00-\u9fff]", v):
             # drop platform suffixes
             v = re.sub(r"\s+", "", v)
+            v = v.replace("・", "·")
+            v = v.replace("(", "（").replace(")", "）")
             v = re.sub(r"(站台|站$)", lambda m: "" if m.group(0) == "站台" else m.group(0), v)
             if v.endswith("站") and len(v) > 2:
                 # keep 站 for 火车站 etc.; strip generic 站 for metro?
@@ -216,21 +322,90 @@ def normalize_line_name(tags: dict) -> tuple[str, str, str]:
     # clean
     name = re.sub(r"\s+", "", name)
     # prefer short Chinese line name
+    m = re.search(r"[Ss](\d+)号线", name)
+    if m:
+        line_id = f"s{m.group(1)}"
+        return line_id, f"S{m.group(1)}号线", f"Line S{m.group(1)}"
     m = re.search(r"(\d+)号线", name)
     if m:
         return m.group(1), f"{m.group(1)}号线", f"Line {m.group(1)}"
     m = re.search(r"Line\s*(\d+)", name_en, re.I)
     if m:
         return m.group(1), f"{m.group(1)}号线", f"Line {m.group(1)}"
+    if ref and re.match(r"^[Ss]\d+$", ref):
+        ref = ref.upper()
+        return ref.lower(), f"{ref}号线", f"Line {ref}"
     if ref and re.match(r"^\d+[A-Za-z]?$", ref):
         return ref.lower(), f"{ref}号线" if ref.isdigit() else ref, f"Line {ref}"
     # named lines
     short = name
-    for prefix in ("北京地铁", "上海地铁", "广州地铁", "地铁", "轨道交通"):
+    for prefix in (
+        "北京地铁", "上海地铁", "广州地铁", "成都地铁", "成都轨道交通",
+        "西安地铁", "重庆轨道交通", "南京地铁", "杭州地铁", "长沙地铁",
+        "青岛地铁",
+        "地铁", "轨道交通",
+    ):
         short = short.replace(prefix, "")
     short = short or name
     id_hint = re.sub(r"[^0-9a-zA-Z\u4e00-\u9fff]", "", short).lower() or "line"
     return id_hint[:24], short, name_en
+
+
+def canonical_line_identity(
+    city_key: str,
+    tags: dict,
+    id_hint: str,
+    display: str,
+    name_en: str,
+) -> tuple[str, str, str]:
+    """Give branches and named lines stable runtime IDs."""
+    name = tags.get("name:zh") or tags.get("name") or ""
+    if city_key == "qingdao":
+        if id_hint == "11":
+            return "11", "蓝谷快线", "Oceantec Valley Line"
+        if id_hint == "13":
+            return "13", "西海岸快线", "West Coast Line"
+    if city_key != "chongqing":
+        return id_hint, display, name_en
+    if "空港支线" in name:
+        return "3-airport", "3号线空港支线", "Line 3 Airport Branch"
+    if "国博支线" in name:
+        return "guobo", "国博线", "International Expo Line"
+    if "重庆东站" in name and (tags.get("ref") or "").strip() == "6":
+        return "6-east", "6号线重庆东站支线", "Line 6 Chongqing East Branch"
+    if "江跳线" in name:
+        return "jiangtiao", "江跳线", "Jiangtiao Line"
+    if "璧铜线" in name:
+        return "bitong", "璧铜线", "Bitong Line"
+    if "轨道交通环线" in name:
+        return "loop", "环线", "Loop Line"
+    return id_hint, display, name_en
+
+
+def trim_to_operating_endpoints(
+    city_key: str,
+    line_id: str,
+    sequence: list[tuple[str, float, float]],
+) -> list[tuple[str, float, float]]:
+    endpoints = CITY_OPERATIONAL_ENDPOINTS.get(city_key, {}).get(line_id)
+    if not endpoints:
+        return sequence
+    names = [station[0] for station in sequence]
+    try:
+        a = names.index(endpoints[0])
+        b = names.index(endpoints[1])
+    except ValueError:
+        return sequence
+    start, end = sorted((a, b))
+    return sequence[start : end + 1]
+
+
+def canonicalize_station_names(
+    city_key: str,
+    sequence: list[tuple[str, float, float]],
+) -> list[tuple[str, float, float]]:
+    aliases = CITY_STATION_NAME_ALIASES.get(city_key, {})
+    return [(aliases.get(name, name), lat, lon) for name, lat, lon in sequence]
 
 
 def extract_station_sequence(rel: dict, nodes: dict, ways: dict) -> list[tuple[str, float, float]]:
@@ -263,7 +438,13 @@ def extract_station_sequence(rel: dict, nodes: dict, ways: dict) -> list[tuple[s
         if not nm:
             continue
         # normalize: remove trailing 站 for consistency with SZ data style? SZ uses 机场东 without 站
-        if nm.endswith("站") and not nm.endswith(("火车站", "汽车站", "客运站", "南站", "北站", "东站", "西站")):
+        if (
+            nm.endswith("站")
+            and nm not in {"北京站", "西安站", "南京站", "青岛站"}
+            and not nm.endswith(
+                ("火车站", "汽车站", "客运站", "南站", "北站", "东站", "西站")
+            )
+        ):
             # 北京南站 keep; 西直门站 → 西直门
             if len(nm) > 2 and nm not in ("火车站",):
                 # only strip bare X站 where X is short station name
@@ -317,7 +498,9 @@ def project_coords(points: list[tuple[float, float]]) -> list[tuple[float, float
     return [(round(ox + (x - min_x) * scale, 1), round(oy + (y - min_y) * scale, 1)) for x, y in raw]
 
 
-def color_for_line(tags: dict, id_hint: str, idx: int) -> str:
+def color_for_line(
+    tags: dict, id_hint: str, idx: int, city_key: str | None = None
+) -> str:
     c = tags.get("colour") or tags.get("color") or ""
     if c:
         if not c.startswith("#"):
@@ -326,6 +509,8 @@ def color_for_line(tags: dict, id_hint: str, idx: int) -> str:
                 c = "#" + c
         if re.match(r"^#[0-9A-Fa-f]{3,8}$", c):
             return c.upper() if len(c) <= 7 else c[:7].upper()
+    if city_key == "chengdu" and id_hint in CHENGDU_COLORS:
+        return CHENGDU_COLORS[id_hint]
     # try known
     for k, v in LINE_COLORS.items():
         if k == id_hint or k.endswith(id_hint) or id_hint in k:
@@ -358,12 +543,18 @@ def build_city(city_key: str) -> dict:
     for rel in rels:
         tags = rel.get("tags") or {}
         # skip bus etc.
-        if tags.get("route") not in ("subway", "light_rail"):
+        if tags.get("route") not in ("subway", "light_rail", "monorail"):
             continue
         # skip construction
         if tags.get("construction") or tags.get("proposed"):
             continue
         id_hint, display, name_en = normalize_line_name(tags)
+        id_hint, display, name_en = canonical_line_identity(
+            city_key, tags, id_hint, display, name_en
+        )
+        allowed_ids = CITY_ALLOWED_LINE_IDS.get(city_key)
+        if allowed_ids is not None and id_hint not in allowed_ids:
+            continue
         # filter out non-main city if name clearly other city
         nm = tags.get("name") or ""
         if city_key == "beijing" and any(x in nm for x in ("天津", "雄安")):
@@ -375,6 +566,13 @@ def build_city(city_key: str) -> dict:
         if city_key == "guangzhou" and any(x in nm for x in ("佛山地铁", "深圳")):
             if "广佛" not in nm and "佛山" in nm and "广州" not in nm:
                 continue
+        if city_key == "chengdu" and any(
+            x in nm for x in ("重庆", "绵阳", "德阳", "眉山", "资阳", "乐山")
+        ):
+            if "成都" not in nm:
+                continue
+        if city_key == "nanjing" and any(x in nm for x in ("芜湖", "滁州", "有轨电车")):
+            continue
         groups[id_hint].append(rel)
         meta_by_id[id_hint] = {
             "name": display,
@@ -393,13 +591,15 @@ def build_city(city_key: str) -> dict:
         seqs = []
         for rel in rel_list:
             seq = extract_station_sequence(rel, nodes, ways)
+            seq = canonicalize_station_names(city_key, seq)
             if len(seq) >= 2:
                 seqs.append(seq)
         best = merge_directions(seqs)
+        best = trim_to_operating_endpoints(city_key, id_hint, best)
         if len(best) < 2:
             continue
         info = meta_by_id[id_hint]
-        color = color_for_line(info["tags"], id_hint, idx)
+        color = color_for_line(info["tags"], id_hint, idx, city_key)
         prepared.append((id_hint, info, color, best))
         for nm, lat, lon in best:
             # average if duplicate
@@ -472,7 +672,18 @@ def build_city(city_key: str) -> dict:
 def main():
     import sys
 
-    cities = sys.argv[1:] or ["beijing", "shanghai", "guangzhou"]
+    cities = sys.argv[1:] or [
+        "beijing",
+        "shanghai",
+        "guangzhou",
+        "chengdu",
+        "xian",
+        "chongqing",
+        "nanjing",
+        "hangzhou",
+        "changsha",
+        "qingdao",
+    ]
     for city in cities:
         print(f"=== {city} ===")
         data = build_city(city)

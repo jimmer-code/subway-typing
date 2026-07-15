@@ -1,121 +1,149 @@
 # subway-typing · 地铁打字
 
-国内版 densyatyping 风格地铁站名打字站。站名拼音/双拼/汉字练习，首页灰轨铺开，通关线路按官方色点亮。
+地铁站名打字游戏，参考 densyatyping 的地图跟随体验。玩家可以使用全拼、双拼或系统 IME 输入汉字，在真实地铁线路上逐站练习，并把完成的成绩主动发到匿名排行榜。
 
-- **线上**: https://typing.lemonation.cloud  
-- **源码**: `/Users/jimmymacmini/workspace/subway-typing`  
-- **对标逆向**: `/Users/jimmymacmini/workspace/sandbox/reverse/cases/densyatyping-frontend/REPORT.md`
+- 线上站点：[typing.lemonation.cloud](https://typing.lemonation.cloud/)
+- 当前状态：已上线，前端、排行榜 API 和 SQLite 持久化均在生产环境运行
+- 维护入口：[项目维护指南](docs/MAINTAINER_GUIDE.md)
+- API 契约：[排行榜 OpenAPI](docs/leaderboard-openapi.yaml)
+- 规则说明：[冒险榜 r2 旅程分与历史回填](tasks/adventure-leaderboard-v2/README.md)
 
-## 技术栈
+## 当前功能
 
-- Next.js 16（`output: "export"` 纯静态）+ React 19 + TypeScript + Tailwind 4  
-- 无后端；进度在浏览器 `localStorage`  
-- 部署：本地 build → rsync → 腾讯云 Caddy 静态托管
+| 范围 | 已实现 |
+| --- | --- |
+| 城市 | 深圳、北京、上海、广州、成都、西安、重庆、南京、杭州、长沙、青岛 |
+| 输入方式 | 全拼、汉字、六套双拼方案：小鹤、自然码、搜狗、微软、拼音加加、智能 ABC |
+| 游戏模式 | 自由模式（adventure）、60 秒限时挑战（loop） |
+| 地图反馈 | 按当前站段自适应缩放与跟随、列车动画、到站反馈、通关线路点亮、日夜主题；11 个城市的游玩地图均使用正北朝上的 OSM 真实轨道曲线、城市水系/主干路与地标标签；场景按城市独立、进入准备页时只预加载当前城市，失败时自动降级到内嵌曲线或直线地图 |
+| 本地记录 | 设置、当前城市、解锁站点、通关线路和历史成绩保存在浏览器 |
+| 排行榜 | 匿名、无需登录；环线 r1 与冒险 r2 分榜；本周榜与总榜分开 |
+
+随机模式、区间指定和一线贯通目前尚未开放。
+
+## 排行榜交互
+
+排行榜遵守以下产品约束，修改时不要破坏：
+
+1. 开局时只签发一次性排位局并记录输入轨迹，不会自动上传成绩。
+2. 结算页提供“发到排行榜”按钮，只有用户主动点击才提交。
+3. 首次发榜先要求输入 2–12 个字符的昵称；以后沿用匿名车票中的昵称。
+4. 服务端按相同站名和输入方案重放输入轨迹并重新计算成绩，不信任客户端分数。
+5. 发榜成功后立即跳到当前城市、模式、线路和输入方式对应的排行榜。
+6. 排行榜不可用时游戏仍可正常完成，本地成绩照常保存。
+
+匿名身份由一年有效的 HttpOnly Cookie 保存，不需要账号。清除站点 Cookie 会获得新的匿名身份；当前不支持跨设备同步。
+
+### 榜单划分与排序
+
+| 榜单 | 划分维度 | 排序 |
+| --- | --- | --- |
+| 环线 r1 | 城市、线路、输入方式 | 总分、准确率、完成站数、较早达成 |
+| 冒险 r2 | 城市、输入方式 | 旅程分、准确率、WPM、目标输入量、较早达成 |
+
+双拼方案共用一个输入方式榜，但榜单会显示玩家使用的具体方案。每位匿名玩家在每个榜单中只保留本周最佳和历史最佳。周榜按上海时区的 ISO 周切换。
+
+环线总分为 `round(wpmRaw × accuracy01²)`，其中 `wpmRaw = 正确键数 / 经过分钟数`、`accuracy01 = 正确键数 / 总键数`。冒险榜 r2 使用服务端旅程分：
+
+```text
+基础分 = round(wpmRaw × accuracy01²)
+持续系数 = min(1, elapsedMs / 30000)
+路线系数 = 0.75 + 0.25 × min(1, √(targetUnits / referenceUnits))
+旅程分 = round(基础分 × 持续系数 × 路线系数)
+```
+
+`targetUnits` 是服务端根据冻结路线计算的规范目标输入量，不接受客户端上传值：
+
+| 输入方式 | `targetUnits` 口径 | 最低参榜 | `referenceUnits` |
+| --- | --- | ---: | ---: |
+| 全拼 | 规范全拼目标串字符数 | 100 | 300 |
+| 双拼 | 按本局方案转换后的目标按键数 | 60 | 180 |
+| 汉字 | 目标汉字和数字字符数 | 30 | 80 |
+
+短路线仍可正常练习，但不能发到冒险榜。30 秒以内的成绩按实际持续时间折算，达到标准输入量后路线系数不再增加。完成站数保留用于展示，不再是冒险榜主排序指标。本项目的 WPM 是“每分钟正确按键数”，不除以 5；公式使用未取整的 `wpmRaw`，API 和界面显示的是四舍五入后的 WPM。
+
+## 系统结构
+
+```text
+浏览器
+├── Next.js 静态站：页面、游戏、本地进度
+├── 版本化单城地图 JSON：按需预加载、长期缓存、失败可降级
+└── /api/leaderboard/v1/*
+        ↓ 同域请求
+Caddy
+├── 静态文件
+└── 反向代理 → Node/Hono 排行榜服务 → SQLite
+```
+
+- Next.js 16 使用静态导出，生产环境没有 Next.js 服务端进程。
+- 单城地图是 Caddy 直接托管的预压缩静态资源，不会占用排行榜 sidecar；每城 gzip 构建预算上限为 60 KiB。
+- 游戏进度存放在 `localStorage`。
+- 动态排行榜由独立 Node sidecar 提供，生产端口为 `4320`。
+- 排行榜页面使用 SWR，每 15 秒刷新一次。
+- SQLite 使用 WAL，并在启动时自动创建或迁移表结构。
+
+关键模块和数据流详见[项目维护指南](docs/MAINTAINER_GUIDE.md)。
 
 ## 本地开发
 
+需要 Node.js 20 或更高版本。
+
 ```bash
-cd /Users/jimmymacmini/workspace/subway-typing
 npm install
-npm run dev          # http://localhost:3000 （被占用会用 3001）
-npx tsc --noEmit     # 类型检查
+npm run dev:all
 ```
 
-## 部署（生产）
+默认地址：
+
+- Web：`http://localhost:3000`
+- 排行榜 API：`http://localhost:4320/api/leaderboard/v1`
+- 本地 SQLite：`.data/leaderboard.sqlite`
+
+只启动前端可运行 `npm run dev`，但排行榜不可用。只启动 API 可运行 `npm run dev:leaderboard`。
+
+## 验证
 
 ```bash
-bash /Users/jimmymacmini/ops-hub/deploy/subway-typing/deploy.sh
+npm run test:leaderboard
+npx tsc --noEmit
+npm run lint
+npm run build
+npm run build:leaderboard
 ```
 
-脚本做：`npm run build` → `out/` rsync 到 `ubuntu@43.131.233.151:/var/www/typing.lemonation.cloud` → 确保 Caddy site → 探活。
+当前排行榜测试覆盖服务端重放、防伪造分数、幂等提交、匿名昵称、冒险 r2 计分与历史回填、短路线门槛、路线校验和上海周榜。
 
-| 项 | 值 |
-|----|-----|
-| 服务器 | ops-hub `tencent` · `43.131.233.151` |
-| 静态目录 | `/var/www/typing.lemonation.cloud` |
-| 域名 | `typing.lemonation.cloud` |
-| 运维资产 | `/Users/jimmymacmini/ops-hub/deploy/subway-typing/` |
+## 生产发布
 
-SSH 密码：`ops secrets get TENCENT_SSH_PASSWORD`（ops-hub）。
-
-## 目录结构
-
-```
-src/
-  app/page.tsx              # 首页：城市切换、输入方式、HomeCanvas
-  app/play/[city]/page.tsx  # 冒险 / 环线挑战 选线开局
-  app/lines/[city]/page.tsx # 线路站一览
-  components/
-    HomeCanvas.tsx          # 首页 Canvas：地界 + Dijkstra 灰轨 + 通关彩线
-    MetroMap.tsx            # 游玩 SVG 地图：列车中心、相机 λ=6 平滑
-    TypingGame.tsx          # 打字 UI / 键位 / IME 汉字
-  data/*-metro.json         # 城轨数据（站序、色、坐标、拼音）
-  data/shenzhen-boundary.json
-  lib/
-    typing-engine.ts        # 匹配、退格、WPM、目标串
-    shuangpin.ts            # 六套双拼表（对齐 BlueSky-07/Shuang）
-    storage.ts              # localStorage：设置、通关线路、成绩
-    metro-data.ts           # 城市数据入口
-    types.ts
-data/
-  pinyin_overrides.py       # 地名多音字权威全拼
-  city_lines_raw.py         # 北上广站表源
-  build_cities_from_osm_nodes.py  # OSM 坐标拼数据
-```
-
-## 功能要点
-
-| 能力 | 说明 |
-|------|------|
-| 城市 | 深圳 / 北京 / 上海 / 广州（`CITY_ORDER` + `src/data/*-metro.json`） |
-| 输入 | 全拼 · 双拼（小鹤/自然码/搜狗/微软/加加/ABC）· **汉字**（系统 IME） |
-| 模式 | 冒险（选线/搜站）· 环线挑战（60s 整线） |
-| 通关点亮 | 打完整条线 → `clearLine(city, lineId)` → 首页灰轨上叠官方色 |
-| 相机 | 对齐 densya：zoom=2.5，exp smooth λ=6，transform 用实时 cam |
-| WPM | densya 口径：`正确键数/分钟`（不是英文 ÷5）；见 `calculateStats` |
-
-### 打字引擎约定
-
-- **错键不写入** typed；只红闪 miss。  
-- **miss 时按删除**：只清红闪，不删已正确字符（避免连环误删）。  
-- 站名可含数字（如上海 `虹桥2号航站楼`）：全拼/双拼/汉字都支持 `0-9`。  
-- 多音字：`data/pinyin_overrides.py` → 同步进 JSON；例：`长岭陂=chang ling pi`，`什刹海=shi cha hai`。
-
-### localStorage keys
-
-- `subway-typing:settings` — 输入方式、双拼方案  
-- `subway-typing:city` — 当前城市  
-- `subway-typing:unlocked` — `unlockedStations` / `unlockedLines`（通关为 `city:lineId`，如 `shenzhen:1`）· 成绩  
-- `subway-typing:theme` — day/night  
-
-## 数据与拼音
+只使用 ops-hub 中的正式发布脚本：
 
 ```bash
-# 修地名读音后刷 JSON（在项目 data/ 下）
-python3 -c "
-from pathlib import Path
-import json, sys
-sys.path.insert(0,'data')
-from pinyin_overrides import OVERRIDES
-# 对 src/data/*-metro.json 按站名覆盖 fullPinyin/pinyin
-"
-# 北上广重生成（需 /tmp/*-nodes.json OSM 节点）见 data/build_cities_from_osm_nodes.py
+bash ~/ops-hub/deploy/subway-typing/deploy.sh
 ```
 
-深圳线路色在 JSON 的 `color` 字段（1 绿 `#00ab39`、4 红 `#dc241f` 等）。
+脚本会构建并发布静态前端和排行榜 API，安装运行依赖，更新 systemd/Caddy 配置，然后检查首页、排行榜页面和健康接口。不要只上传 `out/`，否则页面虽然可访问，发榜功能会失效。
 
-## 已知边界
+生产运维要点：
 
-- 汉字模式依赖系统 IME；焦点在隐藏 input。  
-- 环线/冒险须**打完整线站序**（正或逆）才点亮该线。  
-- 上海部分站坐标 OSM 不全时有沿线插值，几何可能略偏。  
-- 首页地界目前主要服务深圳（`shenzhen-boundary.json`）。  
-- 音效默认关。
+- systemd 服务：`subway-typing-leaderboard.service`
+- 健康接口：`https://typing.lemonation.cloud/api/leaderboard/v1/health`
+- SQLite 数据必须跨发布保留，不能随应用目录一起删除
+- 更完整的部署结构、环境变量和排障命令见[项目维护指南](docs/MAINTAINER_GUIDE.md)
 
-## 给下一个 Agent
+## 文档索引
 
-1. 先读本 README + `ops-hub/deploy/subway-typing/SOURCE.md`。  
-2. 改玩法优先摸 `TypingGame` / `typing-engine` / `shuangpin`；改地图摸 `HomeCanvas` / `MetroMap`。  
-3. 部署只跑上面的 `deploy.sh`，不要手改服务器乱目录。  
-4. 用户主 Chrome profile 禁止自动化；浏览器测本地用 `localhost`。  
-5. 提交前：`npx tsc --noEmit`；勿提交 `.cache/`、`__pycache__/`、`node_modules/`、`out/`。
+- [项目维护指南](docs/MAINTAINER_GUIDE.md)：功能、模块、数据流、排行榜约束、开发和生产运维
+- [排行榜 OpenAPI](docs/leaderboard-openapi.yaml)：API 请求、响应和错误契约
+- [架构决策](.gsd/DECISIONS.md)：匿名排行榜与冒险榜的关键决策
+- [冒险榜 r2 规则](tasks/adventure-leaderboard-v2/README.md)：旅程分、路线门槛、历史回填与验收标准
+- [历史研究索引](docs/research/README.md)：早期对标、地图和视觉研究，不代表当前实现
+- `docs/design-references/`：设计迭代截图，仅作视觉参考
+
+## 维护红线
+
+- 写 Next.js 代码前先读本项目安装版本自带的 Next.js 文档，不按旧版经验猜 API。
+- 不要把排行榜改成自动上传；发榜必须由用户在结算页主动触发。
+- 不要把冒险成绩混入环线榜。
+- 不要接受客户端计算的分数作为排名依据。
+- 改变计分、榜单划分或重放规则时，必须升级排行榜规则版本。
+- 不要提交构建产物、本地数据库、缓存或依赖目录。

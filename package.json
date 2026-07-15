@@ -4,23 +4,39 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "dev:leaderboard": "tsx watch server/leaderboard/index.ts",
+    "dev:all": "concurrently -k -n web,rank -c blue,green \"NEXT_PUBLIC_LEADERBOARD_API_URL=http://localhost:4320/api/leaderboard/v1 next dev\" \"tsx watch server/leaderboard/index.ts\"",
+    "dev:preview": "LEADERBOARD_DB=.data/leaderboard-r2-preview.sqlite npm run dev:all",
+    "preview:leaderboard:import": "LEADERBOARD_DB=.data/leaderboard-r2-preview.sqlite tsx scripts/import-leaderboard-preview.ts",
+    "prebuild": "python3 data/generate_city_map_scenes.py --all --validate-only",
     "build": "next build",
+    "build:leaderboard": "esbuild server/leaderboard/index.ts --bundle --platform=node --format=cjs --target=node20 --external:better-sqlite3 --outfile=dist-leaderboard/index.cjs",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:maps": "python3 data/test_generate_city_map_scenes.py && tsx --test src/lib/map-path.test.ts src/lib/map-scene-loader.test.ts",
+    "test:leaderboard": "tsx --test server/leaderboard/*.test.ts"
   },
   "dependencies": {
+    "@hono/node-server": "^2.0.9",
+    "better-sqlite3": "^12.11.1",
+    "hono": "^4.12.30",
     "next": "16.2.10",
     "react": "19.2.4",
-    "react-dom": "19.2.4"
+    "react-dom": "19.2.4",
+    "swr": "^2.4.2"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
+    "@types/better-sqlite3": "^7.6.13",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "concurrently": "^10.0.3",
+    "esbuild": "^0.28.1",
     "eslint": "^9",
     "eslint-config-next": "16.2.10",
     "tailwindcss": "^4",
+    "tsx": "^4.23.1",
     "typescript": "^5"
   }
 }

@@ -31,8 +31,8 @@ export default function LinesPage({
   });
 
   return (
-    <div className="h-full overflow-y-auto">
-      <div className="max-w-3xl mx-auto px-4 py-8">
+    <div className="lines-page">
+      <div className="lines-page-inner">
         <Link
           href="/"
           className="text-sm text-[var(--muted)] hover:text-[var(--fg)] transition-colors mb-4 inline-block"

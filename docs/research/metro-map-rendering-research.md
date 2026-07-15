@@ -1,5 +1,7 @@
 # Metro Map Rendering Research
 
+> Historical research: implementation plans and deployment assumptions in this document may be obsolete. Use the [maintainer guide](../MAINTAINER_GUIDE.md) as the current source of truth.
+
 ## Context
 
 - **Project**: `subway-typing` — a typing game where the metro map is the animated background

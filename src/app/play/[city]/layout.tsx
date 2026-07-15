@@ -4,6 +4,13 @@ export function generateStaticParams() {
     { city: "beijing" },
     { city: "shanghai" },
     { city: "guangzhou" },
+    { city: "chengdu" },
+    { city: "xian" },
+    { city: "chongqing" },
+    { city: "nanjing" },
+    { city: "hangzhou" },
+    { city: "changsha" },
+    { city: "qingdao" },
   ];
 }
 

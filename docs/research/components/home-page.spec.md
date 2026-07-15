@@ -1,5 +1,7 @@
 # HomePage Specification
 
+> Historical visual reverse-engineering spec. It contains reference-site features that were intentionally not adopted. Use the [maintainer guide](../../MAINTAINER_GUIDE.md) for current product behavior.
+
 ## Overview
 - Target file: `src/app/page.tsx` (rewrite)
 - Screenshot: `docs/design-references/home-1440.png` (day), `docs/design-references/home-night.png` (night)

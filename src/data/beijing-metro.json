@@ -2634,6 +2634,154 @@
       ]
     },
     {
+      "id": "17",
+      "name": "17号线",
+      "nameEn": "Line 17",
+      "color": "#00A9A5",
+      "stations": [
+        {
+          "name": "未来科学城北",
+          "pinyin": "weilaikexuechengbei",
+          "fullPinyin": "wei lai ke xue cheng bei",
+          "x": 7690.2,
+          "y": 2052.2
+        },
+        {
+          "name": "未来科学城",
+          "pinyin": "weilaikexuecheng",
+          "fullPinyin": "wei lai ke xue cheng",
+          "x": 7661.6,
+          "y": 2269.0
+        },
+        {
+          "name": "天通苑东",
+          "pinyin": "tiantongyuandong",
+          "fullPinyin": "tian tong yuan dong",
+          "x": 7416.9,
+          "y": 2934.0
+        },
+        {
+          "name": "清河营",
+          "pinyin": "qingheying",
+          "fullPinyin": "qing he ying",
+          "x": 7397.5,
+          "y": 3179.6
+        },
+        {
+          "name": "红军营",
+          "pinyin": "hongjunying",
+          "fullPinyin": "hong jun ying",
+          "x": 7392.3,
+          "y": 3413.4
+        },
+        {
+          "name": "望京西",
+          "pinyin": "wangjingxi",
+          "fullPinyin": "wang jing xi",
+          "x": 7455.3,
+          "y": 3964.0
+        },
+        {
+          "name": "太阳宫",
+          "pinyin": "taiyanggong",
+          "fullPinyin": "tai yang gong",
+          "x": 7449.6,
+          "y": 4286.5
+        },
+        {
+          "name": "西坝河",
+          "pinyin": "xibahe",
+          "fullPinyin": "xi ba he",
+          "x": 7384.6,
+          "y": 4382.4
+        },
+        {
+          "name": "左家庄",
+          "pinyin": "zuojiazhuang",
+          "fullPinyin": "zuo jia zhuang",
+          "x": 7403.2,
+          "y": 4606.8
+        },
+        {
+          "name": "工人体育场",
+          "pinyin": "gongrentiyuchang",
+          "fullPinyin": "gong ren ti yu chang",
+          "x": 7485.8,
+          "y": 4835.4
+        },
+        {
+          "name": "东大桥",
+          "pinyin": "dongdaqiao",
+          "fullPinyin": "dong da qiao",
+          "x": 7489.7,
+          "y": 4987.8
+        },
+        {
+          "name": "永安里",
+          "pinyin": "yonganli",
+          "fullPinyin": "yong an li",
+          "x": 7481.9,
+          "y": 5183.0
+        },
+        {
+          "name": "潘家园西",
+          "pinyin": "panjiayuanxi",
+          "fullPinyin": "pan jia yuan xi",
+          "x": 7491.1,
+          "y": 5661.6
+        },
+        {
+          "name": "十里河",
+          "pinyin": "shilihe",
+          "fullPinyin": "shi li he",
+          "x": 7583.0,
+          "y": 5797.9
+        },
+        {
+          "name": "周家庄",
+          "pinyin": "zhoujiazhuang",
+          "fullPinyin": "zhou jia zhuang",
+          "x": 7770.4,
+          "y": 5923.8
+        },
+        {
+          "name": "十八里店",
+          "pinyin": "shibalidian",
+          "fullPinyin": "shi ba li dian",
+          "x": 7977.1,
+          "y": 6096.9
+        },
+        {
+          "name": "北神树",
+          "pinyin": "beishenshu",
+          "fullPinyin": "bei shen shu",
+          "x": 8595.7,
+          "y": 6456.3
+        },
+        {
+          "name": "次渠北",
+          "pinyin": "ciqubei",
+          "fullPinyin": "ci qu bei",
+          "x": 8848.5,
+          "y": 6582.4
+        },
+        {
+          "name": "次渠",
+          "pinyin": "ciqu",
+          "fullPinyin": "ci qu",
+          "x": 9012.7,
+          "y": 6666.5
+        },
+        {
+          "name": "嘉会湖",
+          "pinyin": "jiahuihu",
+          "fullPinyin": "jia hui hu",
+          "x": 9221.8,
+          "y": 6818.5
+        }
+      ]
+    },
+    {
       "id": "changping",
       "name": "昌平线",
       "nameEn": "Changping Line",
@@ -3246,7 +3394,8 @@
       "station": "十里河",
       "lines": [
         "10",
-        "14"
+        "14",
+        "17"
       ]
     },
     {
@@ -3388,7 +3537,8 @@
       "station": "望京西",
       "lines": [
         "13",
-        "15"
+        "15",
+        "17"
       ]
     },
     {
@@ -3637,6 +3787,34 @@
       "lines": [
         "2",
         "8"
+      ]
+    },
+    {
+      "station": "东大桥",
+      "lines": [
+        "6",
+        "17"
+      ]
+    },
+    {
+      "station": "永安里",
+      "lines": [
+        "1",
+        "17"
+      ]
+    },
+    {
+      "station": "太阳宫",
+      "lines": [
+        "10",
+        "17"
+      ]
+    },
+    {
+      "station": "次渠",
+      "lines": [
+        "17",
+        "yizhuang"
       ]
     }
   ]

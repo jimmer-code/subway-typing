@@ -2,12 +2,13 @@
 
 import { useRef, useEffect, useCallback } from "react";
 import type { MetroLine } from "@/lib/types";
-import boundaryData from "@/data/shenzhen-boundary.json";
+import shenzhenBoundaryData from "@/data/shenzhen-boundary.json";
+import cityBoundariesData from "@/data/city-boundaries.json";
 
 interface HomeCanvasProps {
   lines: MetroLine[];
   theme?: "day" | "night";
-  /** 仅深圳绘制行政地界；其它城市只画线网 */
+  /** 当前城市，用于选择行政边界与铺轨枢纽 */
   cityId?: string;
   /** 已通关线路 id（打完整条线后点亮官方色） */
   clearedLineIds?: string[];
@@ -72,8 +73,18 @@ const COLORS = {
   },
 };
 
-const landPolygons = (boundaryData as unknown as { polygons: LandPoly[] })
-  .polygons;
+const shenzhenLandPolygons = (
+  shenzhenBoundaryData as unknown as { polygons: LandPoly[] }
+).polygons;
+const generatedCityBoundaries = cityBoundariesData as unknown as Record<
+  string,
+  { polygons: LandPoly[] }
+>;
+
+function getLandPolygons(cityId: string): LandPoly[] {
+  if (cityId === "shenzhen") return shenzhenLandPolygons;
+  return generatedCityBoundaries[cityId]?.polygons ?? [];
+}
 
 export default function HomeCanvas({
   lines,
@@ -89,12 +100,12 @@ export default function HomeCanvas({
   const stationMapRef = useRef<
     Map<string, { x: number; y: number; dist: number }>
   >(new Map());
+  const landPolygonsRef = useRef<LandPoly[]>(getLandPolygons(cityId));
   const boundsRef = useRef({ minX: 0, maxX: 1, minY: 0, maxY: 1 });
   const hubRef = useRef<{ name: string; x: number; y: number } | null>(null);
   const maxEdgeDistRef = useRef(0);
   const animDoneRef = useRef(false);
   const themeRef = useRef(theme);
-  const showLandRef = useRef(cityId === "shenzhen");
   const clearedRef = useRef<Set<string>>(new Set(clearedLineIds));
 
   useEffect(() => {
@@ -102,7 +113,7 @@ export default function HomeCanvas({
   }, [theme]);
 
   useEffect(() => {
-    showLandRef.current = cityId === "shenzhen";
+    landPolygonsRef.current = getLandPolygons(cityId);
   }, [cityId]);
 
   useEffect(() => {
@@ -132,6 +143,7 @@ export default function HomeCanvas({
     const { minX, maxX, minY, maxY } = boundsRef.current;
     const edges = edgesRef.current;
     const stationMap = stationMapRef.current;
+    const landPolygons = landPolygonsRef.current;
     const hub = hubRef.current;
     const night = isNightTheme(themeRef.current);
     const pal = night ? COLORS.night : COLORS.day;
@@ -149,7 +161,8 @@ export default function HomeCanvas({
     const s = scale * 0.98;
     const offsetX = (cw - w * s) / 2;
     const offsetY =
-      ch * padTop + (ch * (1 - padTop - padBottom) - h * s) / 2;
+      ch * padTop +
+      (ch * (1 - padTop - padBottom) - h * s) / 2;
 
     const project = (wx: number, wy: number) => ({
       x: offsetX + (wx - minX) * s,
@@ -160,10 +173,10 @@ export default function HomeCanvas({
     c.fillStyle = pal.bg;
     c.fillRect(0, 0, cw, ch);
 
-    // ── 1) 地界（目前仅深圳有行政轮廓数据）──
+    // ── 1) 城市边界 ──
     c.lineJoin = "round";
     c.lineCap = "round";
-    if (showLandRef.current && landPolygons.some((p) => p.exterior?.length)) {
+    if (landPolygons.some((p) => p.exterior?.length)) {
       c.beginPath();
       for (const poly of landPolygons) {
         if (!poly.exterior?.length) continue;
@@ -283,14 +296,16 @@ export default function HomeCanvas({
 
   // 建图 + 计算视图 bounds（地铁 ∪ 地界）
   useEffect(() => {
+    const landPolygons = getLandPolygons(cityId);
+    landPolygonsRef.current = landPolygons;
     const stationMap = new Map<
       string,
       { x: number; y: number; dist: number }
     >();
     for (const line of lines) {
       for (const s of line.stations) {
-        if (s.x != null && !stationMap.has(s.name)) {
-          stationMap.set(s.name, { x: s.x, y: s.y!, dist: Infinity });
+        if (s.x != null && s.y != null && !stationMap.has(s.name)) {
+          stationMap.set(s.name, { x: s.x, y: s.y, dist: Infinity });
         }
       }
     }
@@ -308,14 +323,14 @@ export default function HomeCanvas({
     let minY = Math.min(...ys);
     let maxY = Math.max(...ys);
 
-    if (cityId === "shenzhen") {
-      // 并入深圳地界：略留地铁权重，避免极端飞地挤线网
+    if (landPolygons.length > 0) {
+      // 并入当前城市边界：略留地铁权重，避免极端飞地挤线网
       const metroW = maxX - minX || 1;
       const metroH = maxY - minY || 1;
-      const softMaxX = maxX + metroW * 0.42;
-      const softMinX = minX - metroW * 0.28;
-      const softMaxY = maxY + metroH * 0.32;
-      const softMinY = minY - metroH * 0.28;
+      const softMaxX = maxX + metroW * (cityId === "shenzhen" ? 0.42 : 0.3);
+      const softMinX = minX - metroW * (cityId === "shenzhen" ? 0.28 : 0.3);
+      const softMaxY = maxY + metroH * (cityId === "shenzhen" ? 0.32 : 0.3);
+      const softMinY = minY - metroH * (cityId === "shenzhen" ? 0.28 : 0.3);
 
       for (const poly of landPolygons) {
         for (const [x, y] of poly.exterior) {
@@ -364,6 +379,33 @@ export default function HomeCanvas({
       "广州东站",
       "珠江新城",
       "客村",
+      // 成都
+      "天府广场",
+      "春熙路",
+      // 西安
+      "小寨",
+      "北大街",
+      "钟楼",
+      // 重庆
+      "两路口",
+      "红旗河沟",
+      "沙坪坝",
+      // 南京
+      "新街口",
+      "南京南站",
+      "大行宫",
+      // 杭州
+      "武林广场",
+      "火车东站",
+      "钱江路",
+      // 长沙
+      "五一广场",
+      "长沙火车站",
+      "溁湾镇",
+      // 青岛
+      "五四广场",
+      "青岛北站",
+      "李村",
     ];
     let hubName: string | null = null;
     for (const n of preferredHubs) {
@@ -402,17 +444,18 @@ export default function HomeCanvas({
       for (let i = 0; i < line.stations.length - 1; i++) {
         const s1 = line.stations[i];
         const s2 = line.stations[i + 1];
-        if (s1.x == null || s2.x == null) continue;
+        if (s1.x == null || s1.y == null || s2.x == null || s2.y == null)
+          continue;
         if (!stationMap.has(s1.name) || !stationMap.has(s2.name)) continue;
-        const len = Math.hypot(s2.x - s1.x, (s2.y ?? 0) - (s1.y ?? 0));
+        const len = Math.hypot(s2.x - s1.x, s2.y - s1.y);
         if (len <= 0) continue;
         undirected.push({
           a: s1.name,
           b: s2.name,
           ax: s1.x,
-          ay: s1.y!,
+          ay: s1.y,
           bx: s2.x,
-          by: s2.y!,
+          by: s2.y,
           len,
         });
         if (!adj.has(s1.name)) adj.set(s1.name, []);
@@ -482,14 +525,15 @@ export default function HomeCanvas({
       for (let i = 0; i < line.stations.length - 1; i++) {
         const s1 = line.stations[i];
         const s2 = line.stations[i + 1];
-        if (s1.x == null || s2.x == null) continue;
+        if (s1.x == null || s1.y == null || s2.x == null || s2.y == null)
+          continue;
         const d1 = distMap.get(s1.name) ?? Infinity;
         const d2 = distMap.get(s2.name) ?? Infinity;
         colored.push({
           ax: s1.x,
-          ay: s1.y!,
+          ay: s1.y,
           bx: s2.x,
-          by: s2.y!,
+          by: s2.y,
           color: line.color,
           lineId: line.id,
           unlockDist: Math.max(d1, d2),

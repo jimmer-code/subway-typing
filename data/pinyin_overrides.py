@@ -74,6 +74,55 @@ OVERRIDES: dict[str, str] = {
     "柯木塱": "ke mu lang",
     "石碁": "shi qi",
     "番禺广场": "pan yu guang chang",
+    # ── 成都 ──
+    "航都大街": "hang du da jie",  # 都=du
+    "川藏立交": "chuan zang li jiao",  # 川藏公路的“藏”读 zàng
+    "民乐": "min le",
+    "同乐": "tong le",
+    "涌泉": "yong quan",  # Yongquan
+    "骑龙": "qi long",
+    "犀浦": "xi pu",
+    "衣冠庙": "yi guan miao",
+    "簇桥": "cu qiao",
+    "簇锦": "cu jin",
+    "红牌楼": "hong pai lou",
+    "春熙路": "chun xi lu",
+    "骡马市": "luo ma shi",
+    "宽窄巷子": "kuan zhai xiang zi",
+    "中医大省医院": "zhong yi da sheng yi yuan",
+    "省体育馆": "sheng ti yu guan",
+    "省骨科医院": "sheng gu ke yi yuan",
+    "军区总医院": "jun qu zong yi yuan",
+    "陆肖": "lu xiao",
+    "肖家河": "xiao jia he",
+    "赖家店": "lai jia dian",
+    "郫筒": "pi tong",
+    "天府广场": "tian fu guang chang",
+    # ── 西安 ──
+    "大差市": "da chai shi",
+    "长陵": "chang ling",
+    "缪家寨": "miao jia zhai",
+    "景家堡": "jing jia bu",
+    "西堡": "xi bu",
+    # ── 重庆 ──
+    "曾家岩": "zeng jia yan",
+    "长福路": "chang fu lu",
+    "佛图关": "fo tu guan",
+    "小什字": "xiao shi zi",
+    # ── 南京 ──
+    "大校场": "da jiao chang",
+    "卡子门": "ka zi men",
+    "小行": "xiao hang",
+    "长芦": "chang lu",
+    "石湫": "shi qiu",
+    "河海大学·佛城西路": "he hai da xue fo cheng xi lu",
+    # ── 长沙 ──
+    "朝阳村": "chao yang cun",
+    "白鸽咀": "bai ge zui",
+    "长丰": "chang feng",
+    "长庆": "chang qing",
+    # ── 青岛 ──
+    "朝阳山": "chao yang shan",
 }
 
 

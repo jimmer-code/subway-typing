@@ -9,7 +9,22 @@ export function getSelectedCity(): string {
   if (typeof window === "undefined") return "shenzhen";
   try {
     const c = localStorage.getItem(CITY_KEY);
-    if (c && ["shenzhen", "beijing", "shanghai", "guangzhou"].includes(c)) {
+    if (
+      c &&
+      [
+        "shenzhen",
+        "beijing",
+        "shanghai",
+        "guangzhou",
+        "chengdu",
+        "xian",
+        "chongqing",
+        "nanjing",
+        "hangzhou",
+        "changsha",
+        "qingdao",
+      ].includes(c)
+    ) {
       return c;
     }
   } catch {

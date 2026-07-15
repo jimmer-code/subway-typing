@@ -1,7 +1,12 @@
 "use client";
 
 import { useRef, useEffect, useMemo } from "react";
-import type { Station, MetroLine } from "@/lib/types";
+import type { CSSProperties } from "react";
+import type { CityMapScene, Station, MetroLine } from "@/lib/types";
+import {
+  prepareMapPath,
+  sampleMapPath,
+} from "@/lib/map-path";
 
 export interface MetroMapHandle {
   triggerRipple: (x: number, y: number) => void;
@@ -10,6 +15,7 @@ export interface MetroMapHandle {
 
 interface MetroMapProps {
   lines: MetroLine[];
+  mapScene?: CityMapScene;
   currentLineId: string | null;
   currentStations: Station[];
   lineColor: string;
@@ -18,26 +24,46 @@ interface MetroMapProps {
   onReady?: (handle: MetroMapHandle) => void;
 }
 
+interface ScreenLabel {
+  id: string;
+  text: string;
+  kind: "input" | "landmark";
+  anchor: "player" | "world";
+  x: number;
+  y: number;
+}
+
+interface LabelNode {
+  node: SVGGElement;
+  x: number;
+  y: number;
+  width: number;
+  priority: number;
+  anchor: "player" | "world";
+}
+
 /**
  * 对齐 densyatyping 游玩地图相机：
  * - 列车固定屏幕锚点，移动 world transform
- * - 位置指数平滑 λ=6：cam += (target-cam)*(1-exp(-λ·dt))
- * - 速度指数平滑 λ=8（可驱动后续效果）
- * - sticky 参考点仅在位移>40 或 zoom 比>1.08 时刷新（原版用于裁剪）
- * - 默认 zoom=2.5；开局/切站 500ms cubic ease 对焦
- * - transform 每帧用「实时 cam」，不用 sticky（原版关键）
+ * - 位置指数平滑 λ=7：cam += (target-cam)*(1-exp(-λ·dt))
+ * - 按当前站段长度动态缩放，让不同城市保持接近的视觉跨度
+ * - SVG viewBox 跟随容器比例，竖屏不再出现地图只挤在中间一条的情况
+ * - 开局/大幅跳站使用短促对焦；减少动态模式下直接定位
  */
 const VIEWPORT_W = 1280;
 const VIEWPORT_H = 720;
 const ANCHOR_Y_RATIO = 0.5;
-/** densya: var hn = 2.5 */
-const BASE_ZOOM = 2.5;
-const CAM_LAMBDA = 6;
-const VEL_LAMBDA = 8;
-/** densya sticky 刷新阈值 */
-const STICKY_MOVE = 40;
-const ZOOM_RATIO_THRESH = 1.08;
-const INTRO_MS = 500;
+const TARGET_LEG_SPAN = 300;
+const MIN_ZOOM = 0.25;
+const MAX_ZOOM = 1.9;
+const CAM_LAMBDA = 7;
+const ZOOM_LAMBDA = 0.9;
+const ZOOM_DEAD_ZONE = 0.1;
+const ZOOM_MAX_IDLE_STEP = 0.2;
+const CAMERA_IDLE_MS = 1000;
+const CRUISE_LOOKAHEAD_LEGS = 3;
+const CRUISE_ANCHOR_Y_RATIO = 0.38;
+const INTRO_MS = 420;
 
 function lerp(a: number, b: number, t: number) {
   return a + (b - a) * t;
@@ -47,6 +73,39 @@ function expSmooth(current: number, target: number, dt: number, lambda: number) 
   if (dt <= 0) return current;
   const k = 1 - Math.exp(-lambda * dt);
   return current + (target - current) * k;
+}
+
+function clamp(value: number, min: number, max: number) {
+  return Math.max(min, Math.min(max, value));
+}
+
+function getCruiseZoom(stations: Station[], startIndex: number) {
+  const distances: number[] = [];
+  const endIndex = Math.min(
+    stations.length - 1,
+    startIndex + CRUISE_LOOKAHEAD_LEGS
+  );
+  for (let index = startIndex; index < endIndex; index += 1) {
+    const current = stations[index];
+    const next = stations[index + 1];
+    if (current?.x == null || next?.x == null) continue;
+    const distance = Math.hypot(
+      next.x - current.x,
+      (next.y ?? 0) - (current.y ?? 0)
+    );
+    if (distance >= 1) distances.push(distance);
+  }
+  if (distances.length === 0) return undefined;
+  distances.sort((a, b) => a - b);
+  const median = distances[Math.floor(distances.length / 2)];
+  return clamp(TARGET_LEG_SPAN / median, MIN_ZOOM, MAX_ZOOM);
+}
+
+function getCruiseAnchor(viewportHeight: number) {
+  return {
+    x: VIEWPORT_W / 2,
+    y: viewportHeight * CRUISE_ANCHOR_Y_RATIO,
+  };
 }
 
 function easeInOutCubic(t: number) {
@@ -60,30 +119,21 @@ function easeInOutCubic(t: number) {
 function focusCamera(
   cam: { cx: number; cy: number; zoom: number },
   point: { x: number; y: number },
-  vw: number,
-  vh: number,
   t: number,
-  targetZoom: number = BASE_ZOOM
+  targetZoom: number
 ): { cx: number; cy: number; zoom: number } {
   const tt = Math.max(0, Math.min(1, t));
   const zoom = cam.zoom * (targetZoom / cam.zoom) ** tt;
-  // 当前点在屏幕上的位置
-  const sx = vw / 2 - cam.zoom * cam.cx;
-  const sy = vh / 2 - cam.zoom * cam.cy;
-  const px = sx + cam.zoom * point.x;
-  const py = sy + cam.zoom * point.y;
-  // 向屏幕中心插值
-  const nx = px + (vw / 2 - px) * tt;
-  const ny = py + (vh / 2 - py) * tt;
   return {
     zoom,
-    cx: point.x - (nx - vw / 2) / zoom,
-    cy: point.y - (ny - vh / 2) / zoom,
+    cx: lerp(cam.cx, point.x, tt),
+    cy: lerp(cam.cy, point.y, tt),
   };
 }
 
 export default function MetroMap({
   lines,
+  mapScene,
   currentLineId,
   currentStations,
   lineColor,
@@ -91,106 +141,285 @@ export default function MetroMap({
   typingProgress,
   onReady,
 }: MetroMapProps) {
+  const svgRef = useRef<SVGSVGElement>(null);
   const worldRef = useRef<SVGGElement>(null);
   const playerRef = useRef<SVGGElement>(null);
   const playerBodyRef = useRef<SVGGElement>(null);
   const rippleLayerRef = useRef<SVGGElement>(null);
+  const labelNodesRef = useRef(new Map<string, LabelNode>());
 
   const stationsRef = useRef(currentStations);
   const indexRef = useRef(currentStationIndex);
   const progressRef = useRef(typingProgress);
-  const colorRef = useRef(lineColor);
+  const visualJourneyRef = useRef(currentStationIndex + typingProgress);
+  const lastTypingChangeRef = useRef(0);
+  const zoomRetargetedForIdleRef = useRef(false);
+  const viewportHeightRef = useRef(VIEWPORT_H);
+  const screenScaleRef = useRef(1);
+  const reducedMotionRef = useRef(false);
 
   useEffect(() => {
     stationsRef.current = currentStations;
   }, [currentStations]);
   useEffect(() => {
     progressRef.current = typingProgress;
+    lastTypingChangeRef.current = performance.now();
+    zoomRetargetedForIdleRef.current = false;
   }, [typingProgress]);
   useEffect(() => {
-    colorRef.current = lineColor;
-  }, [lineColor]);
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => {
+      reducedMotionRef.current = media.matches;
+    };
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
+
+    const updateViewBox = (width: number, height: number) => {
+      if (width <= 0 || height <= 0) return;
+      const viewportHeight = VIEWPORT_W * (height / width);
+      viewportHeightRef.current = viewportHeight;
+      screenScaleRef.current = VIEWPORT_W / width;
+      svg.setAttribute("viewBox", `0 0 ${VIEWPORT_W} ${viewportHeight}`);
+    };
+
+    const initialRect = svg.getBoundingClientRect();
+    updateViewBox(initialRect.width, initialRect.height);
+
+    const observer = new ResizeObserver(([entry]) => {
+      if (!entry) return;
+      updateViewBox(entry.contentRect.width, entry.contentRect.height);
+    });
+    observer.observe(svg);
+    return () => observer.disconnect();
+  }, []);
 
   // 实时相机（每帧 exp smooth → 直接写 transform）
   const camX = useRef(0);
   const camY = useRef(0);
-  const zoom = useRef(BASE_ZOOM);
-  // sticky 参考（原版用于视口裁剪，位移大时才跳）
-  const stickyX = useRef(0);
-  const stickyY = useRef(0);
-  const stickyZoom = useRef(BASE_ZOOM);
-  const velocity = useRef(0);
+  const zoom = useRef(MAX_ZOOM);
+  const zoomTarget = useRef(MAX_ZOOM);
+  const anchorX = useRef(VIEWPORT_W / 2);
+  const anchorY = useRef(VIEWPORT_H * ANCHOR_Y_RATIO);
   const lastFrame = useRef(0);
-  const lastCamX = useRef(0);
-  const lastCamY = useRef(0);
   const rafId = useRef(0);
   const initialized = useRef(false);
 
   // 对焦动画（开局 / 大幅跳站）
   const focusActive = useRef(false);
   const focusT0 = useRef(0);
-  const focusFrom = useRef({ cx: 0, cy: 0, zoom: BASE_ZOOM });
+  const focusFrom = useRef({ cx: 0, cy: 0, zoom: MAX_ZOOM });
   const focusPoint = useRef({ x: 0, y: 0 });
+  const focusZoom = useRef(MAX_ZOOM);
 
   // 站索引变化：若跳得远则启动对焦动画
   useEffect(() => {
     const prev = indexRef.current;
     indexRef.current = currentStationIndex;
+    lastTypingChangeRef.current = performance.now();
+    zoomRetargetedForIdleRef.current = false;
+    if (currentStationIndex !== prev + 1) {
+      visualJourneyRef.current = currentStationIndex;
+    }
     if (!initialized.current) return;
     const stations = stationsRef.current;
     const st = stations[currentStationIndex];
     if (st?.x == null) return;
-    const dist = Math.hypot(st.x - camX.current, (st.y ?? 0) - camY.current);
-    // 跳站距离大（换线路/换方向）时 cubic 对焦；邻站短距靠 exp smooth 即可
-    if (dist > STICKY_MOVE || Math.abs(currentStationIndex - prev) > 1) {
+    if (reducedMotionRef.current) {
+      camX.current = st.x;
+      camY.current = st.y ?? 0;
+      zoom.current = zoomTarget.current;
+      focusActive.current = false;
+      return;
+    }
+    // 连续到站保持巡航；只有跨站跳转/重开进度时才重新对焦。
+    if (Math.abs(currentStationIndex - prev) > 1) {
       focusFrom.current = {
         cx: camX.current,
         cy: camY.current,
         zoom: zoom.current,
       };
       focusPoint.current = { x: st.x, y: st.y ?? 0 };
+      focusZoom.current = zoomTarget.current;
       focusT0.current = performance.now();
       focusActive.current = true;
     }
   }, [currentStationIndex]);
 
-  const { allStations, allSegments, routeStationCoords } = useMemo(() => {
-    const stationMap = new Map<string, { x: number; y: number }>();
-    const segments: { d: string; color: string; lineId: string }[] = [];
+  const { allStations, allSegments, routeSegments, routeIndexByName } =
+    useMemo(() => {
+      const stationMap = new Map<string, { x: number; y: number }>();
+      const segments: { d: string; lineId: string }[] = [];
+      const pathsByLine = new Map<string, string[]>();
 
-    for (const line of lines) {
-      for (let i = 0; i < line.stations.length - 1; i++) {
-        const s1 = line.stations[i];
-        const s2 = line.stations[i + 1];
-        if (s1.x != null && s2.x != null) {
-          segments.push({
-            d: `M ${s1.x} ${s1.y} L ${s2.x} ${s2.y}`,
-            color: line.color,
-            lineId: line.id,
-          });
+      for (const line of lines) {
+        const scenePaths = mapScene?.lineSegments[line.id];
+        const linePaths =
+          scenePaths?.length === line.stations.length - 1
+            ? scenePaths
+            : line.segments?.length === line.stations.length - 1
+              ? line.segments
+              : undefined;
+        if (linePaths) pathsByLine.set(line.id, linePaths);
+
+        for (let index = 0; index < line.stations.length - 1; index++) {
+          const start = line.stations[index];
+          const end = line.stations[index + 1];
+          if (start.x != null && end.x != null) {
+            segments.push({
+              d:
+                linePaths?.[index] ??
+                `M ${start.x} ${start.y ?? 0} L ${end.x} ${end.y ?? 0}`,
+              lineId: line.id,
+            });
+          }
+        }
+        for (const station of line.stations) {
+          if (station.x != null && !stationMap.has(station.name)) {
+            stationMap.set(station.name, {
+              x: station.x,
+              y: station.y ?? 0,
+            });
+          }
         }
       }
-      for (const s of line.stations) {
-        if (s.x != null && !stationMap.has(s.name)) {
-          stationMap.set(s.name, { x: s.x!, y: s.y! });
+
+      const allStations = [...stationMap.entries()].map(([name, coords]) => ({
+        name,
+        ...coords,
+      }));
+      const routeStationCoords = currentStations
+        .filter((station) => station.x != null)
+        .map((station) => ({
+          x: station.x as number,
+          y: station.y ?? 0,
+          name: station.name,
+        }));
+
+      const currentLine = lines.find((line) => line.id === currentLineId);
+      const currentLinePaths = currentLine
+        ? pathsByLine.get(currentLine.id)
+        : undefined;
+      const fullLineIndex = new Map<string, number>();
+      currentLine?.stations.forEach((station, index) => {
+        if (!fullLineIndex.has(station.name)) {
+          fullLineIndex.set(station.name, index);
         }
-      }
+      });
+
+      const routeSegments = routeStationCoords
+        .slice(0, -1)
+        .map((station, index) => {
+          const next = routeStationCoords[index + 1];
+          const fromIndex = fullLineIndex.get(station.name);
+          const toIndex = fullLineIndex.get(next.name);
+          const isAdjacent =
+            fromIndex !== undefined &&
+            toIndex !== undefined &&
+            Math.abs(fromIndex - toIndex) === 1;
+          const linePath = isAdjacent
+            ? currentLinePaths?.[Math.min(fromIndex, toIndex)]
+            : undefined;
+          const d =
+            linePath ??
+            `M ${station.x} ${station.y} L ${next.x} ${next.y}`;
+          const prepared =
+            prepareMapPath(
+              d,
+              Boolean(
+                isAdjacent &&
+                  fromIndex !== undefined &&
+                  toIndex !== undefined &&
+                  fromIndex > toIndex
+              )
+            ) ?? prepareMapPath(`M ${station.x} ${station.y} L ${next.x} ${next.y}`);
+
+          return { d, index, prepared };
+        });
+      const routeIndexByName = new Map<string, number>();
+      routeStationCoords.forEach((station, index) => {
+        if (!routeIndexByName.has(station.name)) {
+          routeIndexByName.set(station.name, index);
+        }
+      });
+
+      return {
+        allStations,
+        allSegments: segments,
+        routeSegments,
+        routeIndexByName,
+      };
+    }, [lines, currentLineId, currentStations, mapScene]);
+
+  const routeSegmentsRef = useRef(routeSegments);
+  useEffect(() => {
+    routeSegmentsRef.current = routeSegments;
+  }, [routeSegments]);
+
+  const screenLabels = useMemo<ScreenLabel[]>(() => {
+    const labels: ScreenLabel[] = [];
+    const current = currentStations[currentStationIndex];
+    if (current) {
+      labels.push({
+        id: `input-${current.name}`,
+        text: `开往 · ${current.name}`,
+        kind: "input",
+        anchor: "player",
+        x: 0,
+        y: 0,
+      });
     }
 
-    const allStations = [...stationMap.entries()].map(([name, coords]) => ({
-      name,
-      ...coords,
-    }));
+    const next = currentStations[currentStationIndex + 1];
+    if (current?.x != null && mapScene) {
+      const nearby = [...mapScene.landmarks]
+        .map((landmark) => ({
+          landmark,
+          distance: Math.hypot(
+            landmark.x - current.x!,
+            landmark.y - (current.y ?? 0)
+          ),
+        }))
+        .filter(({ landmark, distance }) => {
+          if (distance >= 1200) return false;
+          if (
+            landmark.id === current.name ||
+            landmark.name === current.name ||
+            landmark.id === next?.name ||
+            landmark.name === next?.name
+          ) {
+            return false;
+          }
 
-    const routeStationCoords: { x: number; y: number; name: string }[] = [];
-    for (const s of currentStations) {
-      if (s.x != null) {
-        routeStationCoords.push({ x: s.x!, y: s.y!, name: s.name });
+          const nextDistance =
+            next?.x != null
+              ? Math.hypot(
+                  landmark.x - next.x,
+                  landmark.y - (next.y ?? 0)
+                )
+              : Number.POSITIVE_INFINITY;
+          return distance >= 90 && nextDistance >= 90;
+        })
+        .sort((a, b) => a.distance - b.distance)
+        .slice(0, 2);
+      for (const { landmark } of nearby) {
+        labels.push({
+          id: `landmark-${landmark.id}`,
+          text: landmark.name,
+          kind: "landmark",
+          anchor: "world",
+          x: landmark.x,
+          y: landmark.y,
+        });
       }
     }
-
-    return { allStations, allSegments: segments, routeStationCoords };
-  }, [lines, currentStations]);
+    return labels;
+  }, [currentStationIndex, currentStations, mapScene]);
 
   useEffect(() => {
     function frame(now: number) {
@@ -203,15 +432,76 @@ export default function MetroMap({
       const currIdx = indexRef.current;
       // densya: segmentProgress 线性，不用 smoothstep
       const progress = Math.max(0, Math.min(1, progressRef.current));
+      const journeyTarget = currIdx + progress;
+      visualJourneyRef.current = reducedMotionRef.current
+        ? journeyTarget
+        : expSmooth(
+            visualJourneyRef.current,
+            journeyTarget,
+            dtc,
+            CAM_LAMBDA
+          );
+      if (Math.abs(visualJourneyRef.current - journeyTarget) < 0.0001) {
+        visualJourneyRef.current = journeyTarget;
+      }
 
       const currStation = stations[currIdx];
       const nextStation = stations[currIdx + 1];
+      const routeSegments = routeSegmentsRef.current;
+      const activePath = routeSegments[currIdx]?.prepared;
+      const pathSample = activePath
+        ? sampleMapPath(activePath, progress)
+        : undefined;
+      const routeEnd = routeSegments.length;
+      const visualJourney = clamp(visualJourneyRef.current, 0, routeEnd);
+      const visualSegmentIndex = Math.min(
+        Math.floor(visualJourney),
+        Math.max(0, routeEnd - 1)
+      );
+      const visualProgress =
+        routeEnd === 0
+          ? 0
+          : visualJourney >= routeEnd
+            ? 1
+            : visualJourney - visualSegmentIndex;
+      const visualCurrentStation = stations[visualSegmentIndex] ?? currStation;
+      const visualNextStation =
+        stations[visualSegmentIndex + 1] ?? nextStation;
+      const visualPath = routeSegments[visualSegmentIndex]?.prepared;
+      const visualPathSample = visualPath
+        ? sampleMapPath(visualPath, visualProgress)
+        : undefined;
+      const candidateZoom = getCruiseZoom(stations, currIdx);
+      if (candidateZoom !== undefined && !initialized.current) {
+        zoomTarget.current = candidateZoom;
+      } else if (
+        candidateZoom !== undefined &&
+        now - lastTypingChangeRef.current >= CAMERA_IDLE_MS &&
+        !zoomRetargetedForIdleRef.current
+      ) {
+        const relativeChange =
+          Math.abs(candidateZoom - zoomTarget.current) / zoomTarget.current;
+        if (relativeChange >= ZOOM_DEAD_ZONE) {
+          zoomTarget.current = clamp(
+            candidateZoom,
+            zoomTarget.current * (1 - ZOOM_MAX_IDLE_STEP),
+            zoomTarget.current * (1 + ZOOM_MAX_IDLE_STEP)
+          );
+        }
+        zoomRetargetedForIdleRef.current = true;
+      }
+      const targetZoom = zoomTarget.current;
+      const viewportHeight = viewportHeightRef.current;
+      const targetAnchor = getCruiseAnchor(viewportHeight);
 
       let targetX: number;
       let targetY: number;
 
       if (currStation?.x != null) {
-        if (nextStation?.x != null && progress > 0) {
+        if (pathSample) {
+          targetX = pathSample.x;
+          targetY = pathSample.y;
+        } else if (nextStation?.x != null && progress > 0) {
           targetX = lerp(currStation.x, nextStation.x, progress);
           targetY = lerp(currStation.y ?? 0, nextStation.y ?? 0, progress);
         } else {
@@ -223,89 +513,105 @@ export default function MetroMap({
         targetY = camY.current;
       }
 
+      const visualTargetX =
+        visualPathSample?.x ??
+        (visualCurrentStation?.x != null && visualNextStation?.x != null
+          ? lerp(
+              visualCurrentStation.x,
+              visualNextStation.x,
+              visualProgress
+            )
+          : targetX);
+      const visualTargetY =
+        visualPathSample?.y ??
+        (visualCurrentStation?.x != null && visualNextStation?.x != null
+          ? lerp(
+              visualCurrentStation.y ?? 0,
+              visualNextStation.y ?? 0,
+              visualProgress
+            )
+          : targetY);
+
       // 首帧初始化 + 开局对焦
       if (!initialized.current && currStation?.x != null) {
         camX.current = currStation.x;
         camY.current = currStation.y ?? 0;
-        stickyX.current = camX.current;
-        stickyY.current = camY.current;
-        stickyZoom.current = BASE_ZOOM;
-        zoom.current = BASE_ZOOM;
-        lastCamX.current = camX.current;
-        lastCamY.current = camY.current;
+        zoom.current = reducedMotionRef.current ? targetZoom : targetZoom * 0.78;
+        anchorX.current = targetAnchor.x;
+        anchorY.current = targetAnchor.y;
         initialized.current = true;
-        // 从略远 zoom 飞入（对焦感）
+        // 从略远视角轻微聚焦，避免开局突然放大。
         focusFrom.current = {
           cx: currStation.x,
           cy: currStation.y ?? 0,
-          zoom: BASE_ZOOM * 0.55,
+          zoom: zoom.current,
         };
         focusPoint.current = { x: currStation.x, y: currStation.y ?? 0 };
+        focusZoom.current = targetZoom;
         focusT0.current = now;
-        focusActive.current = true;
+        focusActive.current = !reducedMotionRef.current;
       }
 
       if (initialized.current) {
-        if (focusActive.current) {
+        if (reducedMotionRef.current) {
+          camX.current = visualTargetX;
+          camY.current = visualTargetY;
+          zoom.current = targetZoom;
+          anchorX.current = targetAnchor.x;
+          anchorY.current = targetAnchor.y;
+          focusActive.current = false;
+        } else if (focusActive.current) {
           const t = Math.min(1, (now - focusT0.current) / INTRO_MS);
           const eased = easeInOutCubic(t);
           const next = focusCamera(
             focusFrom.current,
             focusPoint.current,
-            VIEWPORT_W,
-            VIEWPORT_H,
             eased,
-            BASE_ZOOM
+            focusZoom.current
           );
           // 对焦过程中仍向实时 target 微调，避免对焦结束时弹一下
-          camX.current = lerp(next.cx, targetX, eased * 0.15);
-          camY.current = lerp(next.cy, targetY, eased * 0.15);
+          camX.current = lerp(next.cx, visualTargetX, eased * 0.15);
+          camY.current = lerp(next.cy, visualTargetY, eased * 0.15);
           zoom.current = next.zoom;
           if (t >= 1) {
             focusActive.current = false;
-            camX.current = targetX;
-            camY.current = targetY;
-            zoom.current = BASE_ZOOM;
+            camX.current = visualTargetX;
+            camY.current = visualTargetY;
+            zoom.current = targetZoom;
           }
         } else {
-          // densya Yn λ=6
-          camX.current = expSmooth(camX.current, targetX, dtc, CAM_LAMBDA);
-          camY.current = expSmooth(camY.current, targetY, dtc, CAM_LAMBDA);
-          // 正常游玩 zoom 钉在 2.5（原版 hn）
-          zoom.current = expSmooth(zoom.current, BASE_ZOOM, dtc, CAM_LAMBDA);
+          // 视觉进度本身已经平滑；镜头锁定同一个轨道采样点，避免二次缓动
+          // 让列车相对镜头先前冲再回摆。
+          camX.current = visualTargetX;
+          camY.current = visualTargetY;
+          zoom.current = expSmooth(zoom.current, targetZoom, dtc, ZOOM_LAMBDA);
+        }
+
+        if (!reducedMotionRef.current) {
+          anchorX.current = expSmooth(
+            anchorX.current,
+            targetAnchor.x,
+            dtc,
+            CAM_LAMBDA
+          );
+          anchorY.current = expSmooth(
+            anchorY.current,
+            targetAnchor.y,
+            dtc,
+            CAM_LAMBDA
+          );
         }
       }
 
-      // 速度平滑 λ=8
-      const instVel =
-        Math.hypot(camX.current - lastCamX.current, camY.current - lastCamY.current) /
-        Math.max(dtc, 0.001);
-      velocity.current = expSmooth(velocity.current, instVel, dtc, VEL_LAMBDA);
-      lastCamX.current = camX.current;
-      lastCamY.current = camY.current;
-
-      // sticky 参考刷新（原版 >40 或 zoom 比超阈值）— 供裁剪用，不进 transform
-      const stickyMoved = Math.hypot(
-        camX.current - stickyX.current,
-        camY.current - stickyY.current
-      );
-      const zRatio =
-        stickyZoom.current === 0 ? Infinity : zoom.current / stickyZoom.current;
-      if (
-        stickyMoved > STICKY_MOVE ||
-        zRatio > ZOOM_RATIO_THRESH ||
-        zRatio < 1 / ZOOM_RATIO_THRESH
-      ) {
-        stickyX.current = camX.current;
-        stickyY.current = camY.current;
-        stickyZoom.current = zoom.current;
-      }
-
-      // ★ transform 用实时 cam + zoom（densya: Tn(liveCamera)）
       const z = zoom.current;
-      const anchorY = VIEWPORT_H * ANCHOR_Y_RATIO;
-      const wx = VIEWPORT_W / 2 - z * camX.current;
-      const wy = anchorY - z * camY.current;
+      const cameraAnchorX = anchorX.current;
+      const cameraAnchorY = anchorY.current;
+      const wx = cameraAnchorX - z * camX.current;
+      const wy = cameraAnchorY - z * camY.current;
+      // 输入进度按键跳变，列车显示进度逐帧追赶；显示点仍从轨道取样。
+      // 这样既不会因镜头滞后漂离线路，也不会每输入一个字符就瞬移。
+      const playerX = wx + z * visualTargetX;
+      const playerY = wy + z * visualTargetY;
 
       if (worldRef.current) {
         worldRef.current.setAttribute(
@@ -314,18 +620,76 @@ export default function MetroMap({
         );
       }
 
+      const placedLabels: {
+        left: number;
+        right: number;
+        top: number;
+        bottom: number;
+      }[] = [];
+      const labelScale = screenScaleRef.current;
+      const labelNodes = [...labelNodesRef.current.values()].sort(
+        (a, b) => b.priority - a.priority
+      );
+
+      for (const { node, x, y, width, anchor } of labelNodes) {
+        const followsPlayer = anchor === "player";
+        const screenX = followsPlayer ? playerX : wx + z * x;
+        const screenY = followsPlayer ? playerY : wy + z * y;
+        const box = followsPlayer
+          ? {
+              left: screenX - (width * labelScale) / 2,
+              right: screenX + (width * labelScale) / 2,
+              top: screenY + 6 * labelScale,
+              bottom: screenY + 39 * labelScale,
+            }
+          : {
+              left: screenX - (width * labelScale) / 2,
+              right: screenX + (width * labelScale) / 2,
+              top: screenY - 35 * labelScale,
+              bottom: screenY - labelScale,
+            };
+        const inView =
+          box.left > 42 &&
+          box.right < VIEWPORT_W - 42 &&
+          box.top > 82 &&
+          box.bottom < viewportHeight - 145;
+        const collisionPadding = 7 * labelScale;
+        const collides = placedLabels.some(
+          (placed) =>
+            box.left - collisionPadding < placed.right &&
+            box.right + collisionPadding > placed.left &&
+            box.top - collisionPadding < placed.bottom &&
+            box.bottom + collisionPadding > placed.top
+        );
+        const isVisible = inView && !collides;
+
+        node.style.display = isVisible ? "block" : "none";
+        if (isVisible) {
+          placedLabels.push(box);
+          node.setAttribute(
+            "transform",
+            `translate(${screenX.toFixed(1)} ${screenY.toFixed(1)}) scale(${labelScale})`
+          );
+        }
+      }
+
       if (playerRef.current) {
         playerRef.current.setAttribute(
           "transform",
-          `translate(${VIEWPORT_W / 2} ${anchorY})`
+          `translate(${playerX} ${playerY}) scale(${screenScaleRef.current})`
         );
       }
 
-      // 车头朝向：当前→下一站
-      if (currStation?.x != null && nextStation?.x != null) {
-        const dx = nextStation.x - currStation.x;
-        const dy = (nextStation.y ?? 0) - (currStation.y ?? 0);
-        const angle = (Math.atan2(dy, dx) * 180) / Math.PI;
+      // 车头沿实际轨道切线转向；旧城市继续用站间直线。
+      if (visualCurrentStation?.x != null && visualNextStation?.x != null) {
+        const angle =
+          visualPathSample?.angle ??
+          (Math.atan2(
+            (visualNextStation.y ?? 0) - (visualCurrentStation.y ?? 0),
+            visualNextStation.x - visualCurrentStation.x
+          ) *
+            180) /
+            Math.PI;
         if (playerBodyRef.current) {
           playerBodyRef.current.setAttribute("transform", `rotate(${angle})`);
         }
@@ -341,26 +705,21 @@ export default function MetroMap({
   useEffect(() => {
     const handle: MetroMapHandle = {
       triggerRipple: (x: number, y: number) => {
-        if (!rippleLayerRef.current) return;
+        if (!rippleLayerRef.current || reducedMotionRef.current) return;
         const ns = "http://www.w3.org/2000/svg";
 
         const ripple = document.createElementNS(ns, "circle");
         ripple.setAttribute("cx", String(x));
         ripple.setAttribute("cy", String(y));
-        ripple.setAttribute("r", "6");
+        ripple.setAttribute("r", "7");
         ripple.setAttribute("fill", "none");
-        ripple.setAttribute("stroke", colorRef.current);
-        ripple.setAttribute("stroke-width", "2");
-        ripple.setAttribute("opacity", "0.85");
-        ripple.style.animation = "ripple-spread 0.6s ease-out forwards";
+        ripple.setAttribute("stroke", "var(--active-route-visible)");
+        ripple.setAttribute("stroke-width", "2.2");
+        ripple.setAttribute("vector-effect", "non-scaling-stroke");
+        ripple.setAttribute("class", "map-arrival-ripple");
         rippleLayerRef.current.appendChild(ripple);
 
-        const ripple2 = ripple.cloneNode() as SVGCircleElement;
-        ripple2.style.animationDelay = "0.12s";
-        rippleLayerRef.current.appendChild(ripple2);
-
-        setTimeout(() => ripple.remove(), 800);
-        setTimeout(() => ripple2.remove(), 900);
+        setTimeout(() => ripple.remove(), 550);
       },
       setMiss: (miss: boolean) => {
         if (playerRef.current) {
@@ -374,31 +733,64 @@ export default function MetroMap({
 
   return (
     <svg
+      ref={svgRef}
       viewBox={`0 0 ${VIEWPORT_W} ${VIEWPORT_H}`}
-      style={{
-        width: "100%",
-        height: "100%",
-        display: "block",
-        background: "var(--map-bg)",
-      }}
+      preserveAspectRatio="xMidYMid meet"
+      data-testid="metro-game-map"
+      className="game-metro-map"
+      style={
+        {
+          width: "100%",
+          height: "100%",
+          display: "block",
+          background: "var(--map-bg)",
+          "--active-route-color": lineColor,
+        } as CSSProperties
+      }
       aria-hidden="true"
     >
       {/* world：禁止 CSS transition，transform 仅 rAF 驱动 */}
       <g ref={worldRef} style={{ willChange: "transform" }}>
-        <g>
+        {mapScene && (
+          <g className="map-city-context">
+            <g className="map-context-water">
+              {mapScene.water.map((path, index) => (
+                <path
+                  key={`water-${index}`}
+                  d={path}
+                  fill="none"
+                  vectorEffect="non-scaling-stroke"
+                  shapeRendering="optimizeSpeed"
+                />
+              ))}
+            </g>
+            <g className="map-context-roads">
+              {mapScene.roads.map((path, index) => (
+                <path
+                  key={`road-${index}`}
+                  d={path}
+                  fill="none"
+                  vectorEffect="non-scaling-stroke"
+                  shapeRendering="optimizeSpeed"
+                />
+              ))}
+            </g>
+          </g>
+        )}
+
+        <g className="map-network">
           {allSegments.map((seg, i) => {
-            const isHighlight =
+            const isCurrentLine =
               currentLineId !== null && seg.lineId === currentLineId;
             return (
               <path
                 key={`seg-${i}`}
                 d={seg.d}
                 fill="none"
-                stroke={isHighlight ? seg.color : "var(--map-border)"}
-                strokeWidth={isHighlight ? "3.2" : "1.6"}
-                opacity={isHighlight ? "0.95" : "0.55"}
-                strokeDasharray={isHighlight ? undefined : "6 5"}
-                strokeLinecap={isHighlight ? "round" : "butt"}
+                stroke="var(--map-border)"
+                strokeWidth={isCurrentLine ? "1.7" : "1.1"}
+                opacity={isCurrentLine ? "0.55" : "0.32"}
+                strokeLinecap="round"
                 strokeLinejoin="round"
                 vectorEffect="non-scaling-stroke"
                 shapeRendering="optimizeSpeed"
@@ -407,26 +799,63 @@ export default function MetroMap({
           })}
         </g>
 
+        <g className="map-active-route">
+          {routeSegments.map((segment) => {
+            const isCompleted = segment.index < currentStationIndex;
+            const isCurrent = segment.index === currentStationIndex;
+            const opacity = isCompleted ? 0.42 : isCurrent ? 1 : 0.72;
+            return (
+              <g
+                key={`route-${segment.index}`}
+                opacity={opacity}
+                data-route-index={segment.index}
+                data-route-current={isCurrent ? "true" : undefined}
+              >
+                <path
+                  d={segment.d}
+                  fill="none"
+                  stroke="var(--map-bg)"
+                  strokeWidth="7"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  vectorEffect="non-scaling-stroke"
+                />
+                <path
+                  d={segment.d}
+                  fill="none"
+                  stroke="var(--active-route-visible)"
+                  strokeWidth={isCurrent ? "4" : "3.4"}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  vectorEffect="non-scaling-stroke"
+                />
+              </g>
+            );
+          })}
+        </g>
+
         <g>
           {allStations.map((s, i) => {
-            const isRoute = routeStationCoords.some((rs) => rs.name === s.name);
-            const isCurrent =
-              currentStations[currentStationIndex]?.name === s.name;
+            const routeIndex = routeIndexByName.get(s.name);
+            const isRoute = routeIndex !== undefined;
+            const isCompleted = isRoute && routeIndex < currentStationIndex;
+            const isNext = isRoute && routeIndex === currentStationIndex + 1;
             return (
               <circle
                 key={`sta-${i}`}
                 cx={s.x}
                 cy={s.y}
-                r={isCurrent ? "2.6" : isRoute ? "2" : "1.1"}
+                r={isNext ? "2.8" : isRoute ? "2.2" : "1"}
                 fill={
-                  isCurrent
-                    ? lineColor
+                  isCompleted
+                    ? "var(--active-route-visible)"
                     : isRoute
-                      ? "#fff"
+                      ? "var(--surface)"
                       : "var(--station-dot)"
                 }
-                stroke={isRoute ? lineColor : "none"}
-                strokeWidth={isRoute ? "0.6" : "0"}
+                stroke={isRoute ? "var(--active-route-visible)" : "none"}
+                strokeWidth={isNext ? "1.2" : isRoute ? "0.8" : "0"}
+                opacity={isCompleted ? "0.58" : isRoute ? "1" : "0.6"}
                 vectorEffect="non-scaling-stroke"
                 shapeRendering="optimizeSpeed"
               />
@@ -435,60 +864,107 @@ export default function MetroMap({
         </g>
 
         <g ref={rippleLayerRef} />
+      </g>
 
-        {currentStations[currentStationIndex]?.x != null && (
-          <circle
-            cx={currentStations[currentStationIndex].x}
-            cy={currentStations[currentStationIndex].y}
-            r="4"
-            fill="none"
-            stroke={lineColor}
-            strokeWidth="1.5"
-            opacity="0.5"
-            style={{ animation: "pulse-ring 2s ease-in-out infinite" }}
-            vectorEffect="non-scaling-stroke"
-          />
-        )}
+      <g className="map-screen-labels">
+        {screenLabels.map((label) => {
+          const width = Math.min(172, 24 + Array.from(label.text).length * 11);
+          const followsPlayer = label.anchor === "player";
+          return (
+            <g
+              key={label.id}
+              ref={(node) => {
+                if (node) {
+                  labelNodesRef.current.set(label.id, {
+                    node,
+                    x: label.x,
+                    y: label.y,
+                    width,
+                    priority: label.kind === "input" ? 100 : 10,
+                    anchor: label.anchor,
+                  });
+                } else {
+                  labelNodesRef.current.delete(label.id);
+                }
+              }}
+              className={`map-screen-label ${label.kind}`}
+              data-map-label={label.kind}
+            >
+              <rect
+                className="map-screen-label-bg"
+                x={-width / 2}
+                y={followsPlayer ? "13" : "-32"}
+                width={width}
+                height="24"
+                rx="7"
+              />
+              <text
+                className="map-screen-label-text"
+                x="0"
+                y={followsPlayer ? "29" : "-16"}
+                textAnchor="middle"
+              >
+                {label.text}
+              </text>
+              <path
+                className="map-screen-label-tick"
+                d={
+                  followsPlayer
+                    ? "M -3 13 L 0 8 L 3 13"
+                    : "M -3 -8 L 0 -3 L 3 -8"
+                }
+              />
+            </g>
+          );
+        })}
       </g>
 
       <g ref={playerRef} className="player">
-        <circle className="player-halo" r="12" fill="#ef4444" opacity="0.16" />
+        <circle className="player-halo" r="17" fill="#ef4444" opacity="0" />
         <g ref={playerBodyRef} className="player-body">
           <rect
             className="train-car"
-            x="-11"
-            y="-6"
-            width="22"
-            height="12"
-            rx="4"
+            x="-15"
+            y="-8"
+            width="30"
+            height="16"
+            rx="5"
             fill="var(--train-car)"
-            stroke="#ffffff"
-            strokeWidth="1.8"
+            stroke="var(--map-bg)"
+            strokeWidth="2.4"
             style={{ transition: "fill 80ms ease-out" }}
           />
           <rect
-            className="train-window"
-            x="-6.5"
-            y="-3.2"
-            width="4.5"
-            height="6.4"
+            x="-12"
+            y="5"
+            width="24"
+            height="2"
             rx="1"
+            fill="var(--active-route-visible)"
+          />
+          <rect
+            className="train-window"
+            x="-8.5"
+            y="-4.3"
+            width="6"
+            height="7"
+            rx="1.4"
             fill="var(--train-window)"
           />
           <rect
             className="train-window"
-            x="0.5"
-            y="-3.2"
-            width="4.5"
-            height="6.4"
-            rx="1"
+            x="0"
+            y="-4.3"
+            width="6"
+            height="7"
+            rx="1.4"
             fill="var(--train-window)"
           />
           <circle
             className="train-headlight"
-            cx="8.4"
+            cx="11.7"
             cy="0"
-            r="1.7"
+            r="2"
             fill="#ffe14d"
           />
         </g>

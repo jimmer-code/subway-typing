@@ -1,0 +1,326 @@
+openapi: 3.1.0
+info:
+  title: Subway Typing Leaderboard API
+  version: 1.2.0
+  description: Anonymous, same-origin leaderboard API. Loop boards use ruleset 1; adventure boards use the qualified journey-score ruleset 2.
+servers:
+  - url: /api/leaderboard/v1
+paths:
+  /health:
+    get:
+      operationId: getLeaderboardHealth
+      description: Returns compatibility and per-mode ruleset versions.
+      responses:
+        "200":
+          description: Service health
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, rulesetVersion, rulesetVersions]
+                properties:
+                  status: { const: ok }
+                  rulesetVersion: { type: string, description: Compatibility field for loop/r1 callers. }
+                  rulesetVersions:
+                    type: object
+                    required: [loop, adventure]
+                    properties:
+                      loop: { const: "1" }
+                      adventure: { const: "2" }
+  /runs:
+    post:
+      operationId: createRankedRun
+      description: Creates a one-time ranked run and sets an anonymous guest cookie when needed. Adventure routes must meet the ruleset-2 target-unit threshold.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateRunRequest"
+      responses:
+        "201":
+          description: Ranked run created
+          headers:
+            Set-Cookie:
+              schema: { type: string }
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RankedRun"
+        "422":
+          description: Invalid board or route. Short adventure routes use code adventure_route_too_short and remain playable as unranked practice.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              examples:
+                adventureRouteTooShort:
+                  value:
+                    error:
+                      code: adventure_route_too_short
+                      message: 这段旅程较短，可练习但不能发到冒险榜
+                      details:
+                        targetUnits: 49
+                        minimumTargetUnits: 100
+                      requestId: 5e52a8ad-0501-4a18-b53d-ad513db75c3f
+        "429": { $ref: "#/components/responses/RateLimited" }
+  /runs/{runId}/finish:
+    post:
+      operationId: finishRankedRun
+      description: Replays the submitted input trace and calculates the score server-side.
+      parameters:
+        - in: path
+          name: runId
+          required: true
+          schema: { type: string, format: uuid }
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema: { type: string, minLength: 8, maxLength: 128 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [events]
+              properties:
+                events:
+                  type: array
+                  maxItems: 5000
+                  items: { $ref: "#/components/schemas/RankedInputEvent" }
+      responses:
+        "200":
+          description: Replayed score and current personal-best ranks
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RankedFinishResult" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/GuestRequired" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "410": { $ref: "#/components/responses/Gone" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+  /entries:
+    get:
+      operationId: listLeaderboardEntries
+      parameters:
+        - in: query
+          name: mode
+          schema: { $ref: "#/components/schemas/RankedMode", default: loop }
+        - { in: query, name: city, required: true, schema: { type: string } }
+        - in: query
+          name: lineId
+          required: false
+          description: Required for loop boards and ignored for adventure boards.
+          schema: { type: string }
+        - in: query
+          name: method
+          required: true
+          schema: { enum: [quanpin, shuangpin, hanzi] }
+        - in: query
+          name: period
+          schema: { enum: [week, all], default: week }
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
+        - in: query
+          name: cursor
+          schema: { type: string, description: Opaque cursor returned by the previous page. }
+      responses:
+        "200":
+          description: One ranked board page
+          headers:
+            Cache-Control:
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LeaderboardResponse" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+  /me:
+    get:
+      operationId: getAnonymousPlayer
+      responses:
+        "200":
+          description: Current anonymous player
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MeResponse" }
+        "401": { $ref: "#/components/responses/GuestRequired" }
+    patch:
+      operationId: updateAnonymousNickname
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nickname]
+              properties:
+                nickname: { type: string, description: 2-12 grapheme clusters }
+      responses:
+        "200":
+          description: Updated player
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MeResponse" }
+        "401": { $ref: "#/components/responses/GuestRequired" }
+        "422": { $ref: "#/components/responses/ValidationError" }
+components:
+  schemas:
+    InputMethod:
+      type: string
+      enum: [quanpin, shuangpin, hanzi]
+    RankedMode:
+      type: string
+      enum: [loop, adventure]
+    PublicPlayer:
+      type: object
+      required: [nickname, tag]
+      properties:
+        nickname: { type: string }
+        tag: { type: string }
+    CreateRunRequest:
+      type: object
+      required: [city, lineId, mode, inputMethod]
+      properties:
+        city: { type: string }
+        lineId: { type: string }
+        mode: { $ref: "#/components/schemas/RankedMode" }
+        inputMethod: { $ref: "#/components/schemas/InputMethod" }
+        stationNames:
+          type: array
+          minItems: 2
+          description: Required for adventure; must be consecutive stations on lineId in either direction and meet the current input method's target-unit threshold.
+          items: { type: string }
+        shuangpinScheme:
+          enum: [xiaohe, ziranma, sogou, microsoft, pinyinjiajia, abc]
+    RankedRun:
+      type: object
+      required: [runId, mode, expiresAt, rulesetVersion, player]
+      properties:
+        runId: { type: string, format: uuid }
+        mode: { $ref: "#/components/schemas/RankedMode" }
+        expiresAt: { type: integer }
+        rulesetVersion: { type: string, description: "1 for loop; 2 for adventure." }
+        player: { $ref: "#/components/schemas/PublicPlayer" }
+    RankedInputEvent:
+      type: object
+      required: [atMs, type]
+      properties:
+        atMs:
+          type: integer
+          minimum: 0
+          maximum: 2400000
+          description: Loop events after 60000 ms are ignored; adventure runs allow up to 40 minutes.
+        type: { enum: [key, commit, backspace] }
+        value: { type: string }
+    RankedFinishResult:
+      type: object
+      required: [status, score, baseScore, wpm, accuracy, stationsCompleted, targetUnits, elapsedMs, player, personalBest, ranks]
+      properties:
+        status: { enum: [ranked, quarantined] }
+        score: { type: integer, minimum: 0, description: Journey score for adventure/r2; base score for loop/r1. }
+        baseScore: { type: integer, minimum: 0, description: Rounded wpmRaw × accuracy01² score before adventure factors; wpmRaw is unrounded and accuracy01 is 0–1. }
+        wpm: { type: integer }
+        accuracy: { type: number, minimum: 0, maximum: 100, description: Percentage returned to clients; scoring converts it to 0–1. }
+        stationsCompleted: { type: integer }
+        targetUnits: { type: integer, minimum: 0, description: Server-derived canonical target input length; zero for loop/r1. }
+        elapsedMs: { type: integer }
+        player: { $ref: "#/components/schemas/PublicPlayer" }
+        personalBest:
+          type: object
+          required: [week, allTime]
+          properties:
+            week: { type: boolean }
+            allTime: { type: boolean }
+        ranks:
+          type: object
+          required: [week, allTime]
+          properties:
+            week: { type: [integer, "null"] }
+            allTime: { type: [integer, "null"] }
+    LeaderboardEntry:
+      type: object
+      required: [rank, nickname, playerTag, score, baseScore, wpm, accuracy, stationsCompleted, targetUnits, elapsedMs, achievedAt]
+      properties:
+        rank: { type: integer }
+        nickname: { type: string }
+        playerTag: { type: string }
+        scheme: { type: [string, "null"] }
+        score: { type: integer, minimum: 0, description: Journey score for adventure/r2; base score for loop/r1. }
+        baseScore: { type: integer, minimum: 0, description: Rounded wpmRaw × accuracy01² score before adventure factors. }
+        wpm: { type: integer }
+        accuracy: { type: number, minimum: 0, maximum: 100 }
+        stationsCompleted: { type: integer }
+        targetUnits: { type: integer, minimum: 0 }
+        elapsedMs: { type: integer }
+        achievedAt: { type: integer }
+    LeaderboardResponse:
+      type: object
+      required: [board, items, totalPlayers, nextCursor]
+      properties:
+        board: { $ref: "#/components/schemas/LeaderboardBoard" }
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/LeaderboardEntry" }
+        totalPlayers: { type: integer }
+        nextCursor: { type: [string, "null"] }
+    LeaderboardBoard:
+      type: object
+      required: [mode, city, cityName, lineId, lineName, inputMethod, period, periodKey, rulesetVersion]
+      properties:
+        mode: { $ref: "#/components/schemas/RankedMode" }
+        city: { type: string }
+        cityName: { type: string }
+        lineId: { type: string, description: "all for adventure boards" }
+        lineName: { type: string, description: "全城冒险 for adventure boards" }
+        inputMethod: { $ref: "#/components/schemas/InputMethod" }
+        period: { enum: [week, all] }
+        periodKey: { type: string }
+        rulesetVersion: { type: string, description: "1 for loop boards; 2 for adventure boards." }
+    MeResponse:
+      type: object
+      required: [player]
+      properties:
+        player: { $ref: "#/components/schemas/PublicPlayer" }
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message, requestId]
+          properties:
+            code: { type: string }
+            message: { type: string }
+            details: {}
+            requestId: { type: string }
+  responses:
+    BadRequest:
+      description: Malformed request
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    GuestRequired:
+      description: Missing or invalid anonymous guest cookie
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    Forbidden:
+      description: Run belongs to another guest
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    NotFound:
+      description: Resource not found
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    Conflict:
+      description: Run state conflict
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    Gone:
+      description: Run expired
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    ValidationError:
+      description: Domain validation failed
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    RateLimited:
+      description: Too many requests
+      headers:
+        Retry-After: { schema: { type: integer } }
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }

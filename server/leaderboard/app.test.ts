@@ -1,0 +1,371 @@
+import assert from "node:assert/strict";
+import { afterEach, describe, it } from "node:test";
+import {
+  ADVENTURE_MIN_TARGET_UNITS,
+  countAdventureTargetUnits,
+} from "../../src/lib/adventure-ranking";
+import { getLineData } from "../../src/lib/metro-data";
+import { getStationTarget } from "../../src/lib/typing-engine";
+import type {
+  LeaderboardResponse,
+  RankedFinishResult,
+  RankedInputEvent,
+  RankedRun,
+} from "../../src/lib/leaderboard-types";
+import { createLeaderboardApp, shanghaiWeekKey } from "./app";
+import { openLeaderboardDb, type LeaderboardDb } from "./db";
+
+const databases: LeaderboardDb[] = [];
+
+afterEach(() => {
+  for (const db of databases.splice(0)) db.close();
+});
+
+function setup() {
+  const db = openLeaderboardDb(":memory:");
+  databases.push(db);
+  let timestamp = Date.UTC(2026, 6, 15, 4, 0, 0);
+  const app = createLeaderboardApp({
+    db,
+    now: () => timestamp,
+    disableRateLimits: true,
+  });
+  return {
+    app,
+    advance(ms: number) {
+      timestamp += ms;
+    },
+  };
+}
+
+async function createRun(app: ReturnType<typeof createLeaderboardApp>) {
+  const response = await app.request("/api/leaderboard/v1/runs", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      city: "shenzhen",
+      lineId: "1",
+      mode: "loop",
+      inputMethod: "quanpin",
+    }),
+  });
+  assert.equal(response.status, 201);
+  const cookie = response.headers.get("set-cookie")?.split(";")[0];
+  assert.ok(cookie);
+  return {
+    cookie,
+    run: (await response.json()) as RankedRun,
+  };
+}
+
+async function createAdventureRun(
+  app: ReturnType<typeof createLeaderboardApp>,
+  stationNames: string[]
+) {
+  const response = await app.request("/api/leaderboard/v1/runs", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      city: "shenzhen",
+      lineId: "1",
+      mode: "adventure",
+      inputMethod: "quanpin",
+      stationNames,
+    }),
+  });
+  assert.equal(response.status, 201);
+  const cookie = response.headers.get("set-cookie")?.split(";")[0];
+  assert.ok(cookie);
+  const run = (await response.json()) as RankedRun;
+  assert.equal(run.mode, "adventure");
+  return { cookie, run };
+}
+
+function firstStationEvents(): RankedInputEvent[] {
+  const line = getLineData("shenzhen", "1");
+  assert.ok(line);
+  const target = getStationTarget(line.stations[0], "quanpin", "xiaohe");
+  return [...target].map((value, index) => ({
+    atMs: 1_000 + index * 100,
+    type: "key" as const,
+    value,
+  }));
+}
+
+function adventureEvents(
+  stationNames: string[],
+  intervalMs: number
+): RankedInputEvent[] {
+  const line = getLineData("shenzhen", "1");
+  assert.ok(line);
+  let atMs = 500;
+  const events: RankedInputEvent[] = [];
+  for (const stationName of stationNames) {
+    const station = line.stations.find((item) => item.name === stationName);
+    assert.ok(station);
+    const target = getStationTarget(station, "quanpin", "xiaohe");
+    for (const value of target) {
+      events.push({ atMs, type: "key", value });
+      atMs += intervalMs;
+    }
+  }
+  return events;
+}
+
+function qualifyingAdventureRoute(extraStations = 0): string[] {
+  const line = getLineData("shenzhen", "1");
+  assert.ok(line);
+  for (let count = 2; count <= line.stations.length; count++) {
+    const stations = line.stations.slice(0, count);
+    const units = countAdventureTargetUnits(stations, "quanpin", "xiaohe");
+    if (
+      units >= ADVENTURE_MIN_TARGET_UNITS.quanpin &&
+      count + extraStations <= line.stations.length
+    ) {
+      return line.stations
+        .slice(0, count + extraStations)
+        .map((station) => station.name);
+    }
+  }
+  throw new Error("深圳 1 号线没有满足测试门槛的路线");
+}
+
+describe("leaderboard API", () => {
+  it("replays events server-side, ranks the result, and ignores forged score fields", async () => {
+    const { app, advance } = setup();
+    const { cookie, run } = await createRun(app);
+    const events = firstStationEvents();
+    advance(60_100);
+
+    const finish = await app.request(
+      `/api/leaderboard/v1/runs/${run.runId}/finish`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Cookie: cookie,
+          "Idempotency-Key": "test-finish-0001",
+        },
+        body: JSON.stringify({ events, score: 999_999, wpm: 999_999 }),
+      }
+    );
+    assert.equal(finish.status, 200);
+    const result = (await finish.json()) as RankedFinishResult;
+    assert.equal(result.status, "ranked");
+    assert.equal(result.score, events.length);
+    assert.equal(result.baseScore, events.length);
+    assert.equal(result.targetUnits, 0);
+    assert.equal(result.wpm, events.length);
+    assert.deepEqual(result.ranks, { week: 1, allTime: 1 });
+
+    const board = await app.request(
+      "/api/leaderboard/v1/entries?city=shenzhen&lineId=1&method=quanpin&period=week&limit=50"
+    );
+    assert.equal(board.status, 200);
+    const leaderboard = (await board.json()) as LeaderboardResponse;
+    assert.equal(leaderboard.totalPlayers, 1);
+    assert.equal(leaderboard.items[0].score, events.length);
+    assert.equal(leaderboard.items[0].rank, 1);
+  });
+
+  it("returns the cached response for the same idempotency key and rejects a different retry", async () => {
+    const { app, advance } = setup();
+    const { cookie, run } = await createRun(app);
+    advance(60_100);
+    const request = (idempotencyKey: string) =>
+      app.request(`/api/leaderboard/v1/runs/${run.runId}/finish`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Cookie: cookie,
+          "Idempotency-Key": idempotencyKey,
+        },
+        body: JSON.stringify({ events: firstStationEvents() }),
+      });
+
+    const first = await request("same-key-0001");
+    const firstBody = await first.text();
+    const repeated = await request("same-key-0001");
+    assert.equal(repeated.status, 200);
+    assert.equal(await repeated.text(), firstBody);
+
+    const conflicting = await request("different-key-0002");
+    assert.equal(conflicting.status, 409);
+    assert.equal(
+      ((await conflicting.json()) as { error: { code: string } }).error.code,
+      "run_already_finished"
+    );
+  });
+
+  it("updates an anonymous nickname without changing the public player tag", async () => {
+    const { app } = setup();
+    const { cookie, run } = await createRun(app);
+    const update = await app.request("/api/leaderboard/v1/me", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", Cookie: cookie },
+      body: JSON.stringify({ nickname: "深圳通勤王" }),
+    });
+    assert.equal(update.status, 200);
+    const body = (await update.json()) as {
+      player: { nickname: string; tag: string };
+    };
+    assert.equal(body.player.nickname, "深圳通勤王");
+    assert.equal(body.player.tag, run.player.tag);
+  });
+
+  it("keeps adventure rankings separate and orders v2 by journey score", async () => {
+    const { app, advance } = setup();
+    const shorterRoute = qualifyingAdventureRoute();
+    const longerRoute = qualifyingAdventureRoute(8);
+
+    const longer = await createAdventureRun(app, longerRoute);
+    const longerEvents = adventureEvents(longerRoute, 500);
+    advance(longerEvents.at(-1)!.atMs + 100);
+    const longerFinish = await app.request(
+      `/api/leaderboard/v1/runs/${longer.run.runId}/finish`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Cookie: longer.cookie,
+          "Idempotency-Key": "adventure-longer-0001",
+        },
+        body: JSON.stringify({ events: longerEvents }),
+      }
+    );
+    assert.equal(longerFinish.status, 200);
+
+    const shorter = await createAdventureRun(app, shorterRoute);
+    const shorterEvents = adventureEvents(shorterRoute, 70);
+    advance(shorterEvents.at(-1)!.atMs + 100);
+    const shorterFinish = await app.request(
+      `/api/leaderboard/v1/runs/${shorter.run.runId}/finish`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Cookie: shorter.cookie,
+          "Idempotency-Key": "adventure-shorter-0002",
+        },
+        body: JSON.stringify({ events: shorterEvents }),
+      }
+    );
+    assert.equal(shorterFinish.status, 200);
+
+    const boardResponse = await app.request(
+      "/api/leaderboard/v1/entries?mode=adventure&city=shenzhen&method=quanpin&period=week&limit=50"
+    );
+    assert.equal(boardResponse.status, 200);
+    const board = (await boardResponse.json()) as LeaderboardResponse;
+    assert.equal(board.board.mode, "adventure");
+    assert.equal(board.board.rulesetVersion, "2");
+    assert.equal(board.board.lineId, "all");
+    assert.equal(board.items[0].stationsCompleted, shorterRoute.length);
+    assert.equal(board.items[1].stationsCompleted, longerRoute.length);
+    assert.ok(board.items[0].score > board.items[1].score);
+    assert.ok(board.items[0].baseScore > board.items[1].baseScore);
+    assert.ok(board.items[0].targetUnits >= ADVENTURE_MIN_TARGET_UNITS.quanpin);
+
+    const firstPageResponse = await app.request(
+      "/api/leaderboard/v1/entries?mode=adventure&city=shenzhen&method=quanpin&period=week&limit=1"
+    );
+    const firstPage = (await firstPageResponse.json()) as LeaderboardResponse;
+    assert.ok(firstPage.nextCursor);
+    const secondPageResponse = await app.request(
+      `/api/leaderboard/v1/entries?mode=adventure&city=shenzhen&method=quanpin&period=week&limit=1&cursor=${encodeURIComponent(firstPage.nextCursor)}`
+    );
+    const secondPage = (await secondPageResponse.json()) as LeaderboardResponse;
+    assert.equal(secondPage.items[0].rank, 2);
+    assert.equal(secondPage.items[0].stationsCompleted, longerRoute.length);
+  });
+
+  it("keeps short adventure routes as unranked practice", async () => {
+    const { app } = setup();
+    const line = getLineData("shenzhen", "1");
+    assert.ok(line);
+    const response = await app.request("/api/leaderboard/v1/runs", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        city: "shenzhen",
+        lineId: "1",
+        mode: "adventure",
+        inputMethod: "quanpin",
+        stationNames: line.stations.slice(0, 2).map((station) => station.name),
+      }),
+    });
+    assert.equal(response.status, 422);
+    const body = (await response.json()) as {
+      error: { code: string; details: { minimumTargetUnits: number } };
+    };
+    assert.equal(body.error.code, "adventure_route_too_short");
+    assert.equal(
+      body.error.details.minimumTargetUnits,
+      ADVENTURE_MIN_TARGET_UNITS.quanpin
+    );
+  });
+
+  it("rejects incomplete or non-contiguous adventure journeys", async () => {
+    const { app, advance } = setup();
+    const line = getLineData("shenzhen", "1");
+    assert.ok(line);
+    const invalidCreate = await app.request("/api/leaderboard/v1/runs", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        city: "shenzhen",
+        lineId: "1",
+        mode: "adventure",
+        inputMethod: "quanpin",
+        stationNames: [line.stations[0].name, line.stations[2].name],
+      }),
+    });
+    assert.equal(invalidCreate.status, 422);
+
+    const route = qualifyingAdventureRoute();
+    const { cookie, run } = await createAdventureRun(app, route);
+    const partialEvents = adventureEvents([route[0]], 100);
+    advance(partialEvents.at(-1)!.atMs + 100);
+    const incomplete = await app.request(
+      `/api/leaderboard/v1/runs/${run.runId}/finish`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Cookie: cookie,
+          "Idempotency-Key": "adventure-partial-0003",
+        },
+        body: JSON.stringify({ events: partialEvents }),
+      }
+    );
+    assert.equal(incomplete.status, 409);
+    assert.equal(
+      ((await incomplete.json()) as { error: { code: string } }).error.code,
+      "adventure_not_finished"
+    );
+  });
+
+  it("expires unused runs and uses the Shanghai ISO week", async () => {
+    const { app, advance } = setup();
+    const { cookie, run } = await createRun(app);
+    advance(5 * 60_000 + 1);
+    const finish = await app.request(
+      `/api/leaderboard/v1/runs/${run.runId}/finish`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Cookie: cookie,
+          "Idempotency-Key": "expired-key-0001",
+        },
+        body: JSON.stringify({ events: [] }),
+      }
+    );
+    assert.equal(finish.status, 410);
+    assert.equal(
+      ((await finish.json()) as { error: { code: string } }).error.code,
+      "run_expired"
+    );
+    assert.equal(shanghaiWeekKey(Date.UTC(2026, 6, 15, 16)), "2026-W29");
+  });
+});

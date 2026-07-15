@@ -15,6 +15,27 @@ export interface MetroLine {
   segments?: string[];
 }
 
+export interface MapLandmark {
+  id: string;
+  name: string;
+  kind: string;
+  x: number;
+  y: number;
+}
+
+export interface CityMapScene {
+  cityPinyin: string;
+  source: {
+    provider: string;
+    licenceUrl: string;
+    fetchedAt: string;
+  };
+  water: string[];
+  roads: string[];
+  landmarks: MapLandmark[];
+  lineSegments: Record<string, string[]>;
+}
+
 export interface TransferInfo {
   station: string;
   lines: string[];
