@@ -83,7 +83,7 @@ Next.js 使用 `output: "export"`。新增需要服务端运行时的功能时�
 
 城市线路数据来自 `src/data` 中的城市 JSON。每条线路包含稳定的线路 ID、展示名、官方色和有序站点；每个站点包含中文名、连写拼音、分音节全拼及地图坐标。换乘信息由同名站点所属线路生成。
 
-每座城市另有 `{city}-map-scene.json`：它把 OpenStreetMap 轨道 way、水系、主要道路和少量城市地标预处理为与该城站点数据相同的正北朝上坐标。生成器会把它们发布为 `public/map-scenes/{city}.{contentHash}.json` 及确定性 gzip 副本，并生成小型 manifest。准备页 mount 后只预加载当前城市；开局不等待地图，而是快照已经完成的场景。网络失败或文件异常时，`MetroMap` 自动回退到城市 JSON 内嵌曲线，再回退到相邻站点直线，不阻断游戏。这些请求始终命中本站 Caddy 静态文件，不会在运行时请求 OSM 或占用排行榜 sidecar。
+每座城市在数据目录中另有 `{city}-map-scene.json` canonical 场景：它把 OpenStreetMap 轨道 way、水系、主要道路和少量城市地标预处理为与该城站点数据相同的正北朝上坐标。生成器把它们发布为 `public/map-scenes/{city}.{sha256前12位}.json` 及 `.json.gz` 确定性压缩副本，并把 URL、完整 SHA-256 和尺寸写入数据目录中的 `map-scene-manifest.json`。准备页 mount 后只预加载当前城市；开局不等待地图，而是快照已经完成的场景。慢请求若在开局时仍未完成，本局保持降级而不会中途热切换；网络失败或文件异常会在当前页面模块生命周期内缓存为失败，刷新页面后才重新请求。`MetroMap` 自动回退到城市 JSON 内嵌曲线，再回退到相邻站点直线，不阻断游戏。这些请求始终命中本站 Caddy 静态文件，不会在运行时请求 OSM 或占用排行榜 sidecar。
 
 生成器会先用线路站名重合度排除邻城同号线路和站台边线，再在并行上下行轨道的邻近候选中选择合理最短路径；每段 OSM 曲线只用旋转与等比缩放校准端点，不对路径中段做剪切变形，因此也能兼容上海少量沿线插值坐标。列车和“开往”标签使用屏幕像素尺寸，不随手机 SVG 视口缩小；标签固定跟随列车并展示当前输入站名，用户只看地图也能继续输入。输入进度按字符离散变化，视觉进度则在每帧平滑逼近；列车始终使用视觉进度在轨道上的采样点，兼顾贴轨与连续运动。正常顺序到站使用连续巡航镜头：列车锚点固定，缩放参考前方三段线路，连续输入期间锁定，停顿一秒后才允许以 10% 死区和低速缓动重新取景，单次调整不超过 20%；只有跨站跳转或重开较远进度才触发明显对焦。顶部以“下一站”说明后续目标；地图输入标签的优先级高于地标，同位置别名不渲染，剩余标签在每帧屏幕坐标中检测碰撞并自动隐藏低优先级项。
 
@@ -100,6 +100,32 @@ Next.js 使用 `output: "export"`。新增需要服务端运行时的功能时�
 - `correct_map_station_outliers.py --city shanghai --threshold 120` 只在明确审查过旧插值坐标后使用：它复用已过滤的 relation 和本地 OSM 缓存，迭代校正超过阈值的站点，并在写入前支持 `--dry-run`；
 - 深圳的站序与拼音主数据仍采用项目内既有数据源，但运行时 OSM 场景与其他十城共用上述生成器；
 - `pinyin_overrides.py` 是多音字和特殊地名读音的权威覆盖表。
+
+### 地图场景维护流程
+
+地图场景是“离线生成、构建期校验、运行时静态读取”的资产，不是发布时临时从 OSM 拉取的数据。正常发布只验证仓库中已经提交的 11 城 canonical 场景、版本化 JSON、确定性 gzip 和 manifest；因此 Overpass 不可用不会拖慢或阻断线上发布。
+
+更新单城场景时按以下顺序操作：
+
+1. 使用 `--city <city>` 重新生成目标城市；默认优先复用本地 OSM 缓存，只有缓存缺失时才联网。
+2. 只有明确需要刷新 OSM 源数据时才加 `--refresh`。可重复传入 `--city` 生成一个小批次；不要为了单城改动无差别刷新 11 城。
+3. 生成器会在目标城市通过质量和 60 KiB gzip 门禁后，重新打包全部已有 canonical 场景，更新内容哈希文件、预压缩副本和 manifest。不要手改哈希文件或只提交其中一部分。
+4. 审查 diff 中的线路匹配、回退段、投影异常、地标和文件尺寸；`gzipBytes` 必须不超过 `61440`。
+5. 运行 `npm run test:maps`、全城 `--validate-only` 和生产构建，再在准备页确认只请求当前城市，开始游戏时确认真实曲线可用。
+6. 最后在浏览器 DevTools 中临时阻断当前场景 URL 后刷新页面并开局。不要改动或删除仓库资产；404、请求失败或尚未加载完成都不得阻断开局，当前局应继续使用内嵌曲线或相邻站点直线。解除阻断并刷新页面后，应重新加载真实场景。
+
+例如，使用已有缓存重新生成上海场景并做离线全城校验：
+
+```bash
+python3 data/generate_city_map_scenes.py --city shanghai
+npm run test:maps
+python3 data/generate_city_map_scenes.py --all --validate-only
+npm run build
+```
+
+`--validate-only` 不访问网络和 OSM 缓存，也不需要完整数据生成链的可选依赖，适合 CI 与部署机。它会核对最终 compact payload、manifest 身份、SHA-256、原始/压缩尺寸、确定性 gzip 和过期本地产物；任一城市超预算或文件不同步都会让构建失败。
+
+新增城市时，除了城市线路和场景配置，还要同步更新城市注册顺序、静态路由、生成器支持列表、部署脚本预期城市数和本文档。不能只把一个 JSON 放进数据目录。
 
 西安、重庆、南京、杭州、长沙和青岛的数据口径截至 2026-07-15：西安包含已投入运营的西安东站和 15 号线；重庆把 3 号线空港支线、6 号线重庆东站支线和国博线拆为独立可玩路径，15 号线仍处于不载客试运行阶段所以未加入；南京包含已开通的 S2 宁马线，不包含仍在建设的 6 号线，并把 OSM 提前画入的 3 号线、10 号线延伸段裁到实际运营端点；杭州包含 1–10 号线（不含 11 号线）、16 号线和 19 号线，以及已开通的 3/4/5 号线延伸段，不包含在建线路和暂缓开通的独城生态公园站；长沙包含 1–6 号线，其中 3 号线按贯通运营站序延伸至湘潭北站，不包含在建 7 号线、磁浮快线和大王山云巴；青岛包含当前运营的 1、2、3、4、6、8 号线、蓝谷快线（11 号线）和西海岸快线（13 号线），共 172 个唯一站点和 16 个换乘站，不包含仍在建设或公示阶段的 5、9、15 号线、6 号线二期、8 号线南段和 8 号线支线。后续线路开通时应同步更新 `CITY_ALLOWED_LINE_IDS` 或 `CITY_OPERATIONAL_ENDPOINTS`，重新生成并核对 JSON。
 
@@ -277,6 +303,7 @@ npm run dev:all
 ### 修改后的最低验证
 
 ```bash
+npm run test:maps
 npm run test:leaderboard
 python3 data/generate_city_map_scenes.py --all --validate-only
 npx tsc --noEmit
@@ -316,14 +343,16 @@ typing.lemonation.cloud
 bash ~/ops-hub/deploy/subway-typing/deploy.sh
 ```
 
+发布入口使用 `${TMPDIR:-/tmp}/subway-typing-deploy.lock` 本地互斥锁，同一工作机、同一 `TMPDIR` 下的第二个发布会直接退出；它不是远端分布式锁，不能阻止另一台工作机同时发布。看到“another deployment is already running”时先确认是否仍有发布进程；只有确定上一次是异常退出且没有同步任务后，才能清理遗留锁。不要绕过锁并行运行脚本。
+
 该脚本会：
 
-1. 执行 Next.js 静态构建；
+1. 校验全部城市的场景、manifest、内容哈希、gzip 文件和 60 KiB 预算，再执行 Next.js 静态构建；
 2. 用 esbuild 生成 Node 20 的排行榜生产包；
 3. 通过 SQLite backup API 对含 WAL 的生产库生成时间戳一致性备份；
-4. 先增量同步版本化地图与 Next 静态资源，再切换其他静态文件和 API 运行包；
+4. 先增量同步版本化地图与 Next 静态资源，再同步其他静态文件和 API 运行包；
 5. 安装 `better-sqlite3` 原生运行依赖；
-6. 安装并重启 systemd 服务，随后执行 `integrity_check` 和 r1/r2 保留核对；
+6. 安装并重启 systemd 服务，随后执行 `integrity_check`、检查冒险 r2 迁移标记并打印冒险 r1/r2 条目总数供人工核对；
 7. 安装 Caddy 托管片段并验证配置；
 8. 检查首页、排行榜页、健康接口、地图 gzip/immutable 响应和服务状态。
 
@@ -339,7 +368,58 @@ bash ~/ops-hub/deploy/subway-typing/deploy.sh
 | Caddy 托管片段 | `/etc/caddy/subway-typing.caddy` |
 | 私密环境变量 | `/etc/subway-typing-leaderboard.env` |
 
-发布脚本不会删除 SQLite 数据，每次重启前都会在 `/var/lib/subway-typing/backups` 生成一份 WAL 一致性备份。不要把数据库放进应用运行目录，也不要在发布时使用 `rsync --delete` 覆盖持久化目录。
+发布脚本不会删除 SQLite 数据。每次通过正式脚本发布且已有生产库时，脚本会在重启前于 `/var/lib/subway-typing/backups` 生成一份 WAL 一致性备份；首次无数据库时会明确跳过。不要把数据库放进应用运行目录，也不要在发布时使用 `rsync --delete` 覆盖持久化目录。备份当前不会自动清理；维护时应监控目录占用，只有在保留近期可恢复点并确认旧备份完整后才能人工归档或删除。
+
+地图和 Next.js 内容哈希资源先上传、后发布引用它们的页面。Caddy 对有效哈希返回一年 `immutable`，并优先发送预生成 gzip；未知地图哈希返回 404，不会被 SPA fallback 误返回首页 HTML。地图请求由 Caddy 静态直出，不经过排行榜 sidecar。地图只清理当前 manifest 未引用且服务器 mtime 超过 370 天的文件；Next.js 静态文件按 mtime 超过 370 天清理，当前构建再次上传的文件会刷新 mtime。这个策略按文件年龄工作，不保证从“失去引用”之日起再保留完整 370 天。
+
+若发布在生成备份后失败，先修复原因并重新运行同一发布脚本；单纯的构建、上传或 Caddy 失败不需要回滚数据库。不要在服务写入期间直接复制 SQLite 主文件作为备份。规则迁移回滚还必须同时协调应用版本和迁移逻辑，不能只恢复数据库。
+
+### 数据库恢复
+
+仅在确认生产数据库损坏并已选定正确备份时执行。以下流程先验证备份，再停服，把主库、WAL 和 SHM 一起移出 live 路径，最后从干净备份恢复；不要只覆盖主库而遗留旧 WAL/SHM。
+
+```bash
+ssh tencent
+sudo -s
+set -euo pipefail
+
+DATA=/var/lib/subway-typing
+BACKUP="$DATA/backups/leaderboard-predeploy-YYYYMMDDTHHMMSSZ.sqlite"
+test -f "$BACKUP"
+python3 - "$BACKUP" <<'PY'
+import sqlite3, sys
+db = sqlite3.connect(f"file:{sys.argv[1]}?mode=ro&immutable=1", uri=True)
+result = db.execute("PRAGMA integrity_check").fetchone()[0]
+db.close()
+if result != "ok":
+    raise SystemExit(f"backup integrity_check failed: {result}")
+print("backup integrity: ok")
+PY
+
+systemctl stop subway-typing-leaderboard.service
+QUARANTINE="$DATA/recovery-$(date -u +%Y%m%dT%H%M%SZ)"
+install -d -m 0700 "$QUARANTINE"
+for name in leaderboard.sqlite leaderboard.sqlite-wal leaderboard.sqlite-shm; do
+  test ! -e "$DATA/$name" || mv "$DATA/$name" "$QUARANTINE/"
+done
+install -o ubuntu -g ubuntu -m 0600 "$BACKUP" "$DATA/leaderboard.sqlite"
+
+python3 - "$DATA/leaderboard.sqlite" <<'PY'
+import sqlite3, sys
+db = sqlite3.connect(f"file:{sys.argv[1]}?mode=ro&immutable=1", uri=True)
+result = db.execute("PRAGMA integrity_check").fetchone()[0]
+db.close()
+if result != "ok":
+    raise SystemExit(f"restored integrity_check failed: {result}")
+print("restored integrity: ok")
+PY
+
+systemctl start subway-typing-leaderboard.service
+systemctl is-active subway-typing-leaderboard.service
+curl -fsS http://127.0.0.1:4320/api/leaderboard/v1/health
+```
+
+任何一步失败都应保持现场，停止继续写入，并从 `QUARANTINE` 恢复原三件套或寻求人工审查。服务恢复后仍要执行下方 r1/r2 和迁移标记检查。
 
 首次发布新的排行榜规则版本前必须先生成 SQLite 一致性备份。冒险 r2 的一次性迁移遵守以下约束：
 
@@ -350,7 +430,7 @@ bash ~/ops-hub/deploy/subway-typing/deploy.sh
 - r1 条目不删除、不覆盖，重复启动不会再次执行全量回填；
 - 部署前已签发的 r1 冒险局仍按冻结的 r1 规则完成；部署后新签发的冒险局自动使用 r2。
 
-发布后应核对 SQLite 完整性、r1 条目仍存在、r2 周榜与总榜非空、迁移统计符合预期，并确认健康接口按模式返回规则版本。
+发布脚本不会自动比较备份与现库，也不会断言 r2 周榜/总榜非空。发布新规则后要人工核对：现库与发布前备份均通过 `integrity_check`；现库 r1 数量不低于备份基线；r2 的 week/all 条目符合预期；`adventure-r2-backfill-v1` 统计合理；健康接口按模式返回 loop `1`、adventure `2`；部署后新签发的冒险局写入 r2。
 
 ### 线上检查
 
@@ -361,6 +441,40 @@ ssh tencent 'sudo journalctl -u subway-typing-leaderboard.service -n 100 --no-pa
 ```
 
 预期健康响应包含 `{"status":"ok","rulesetVersion":"1","rulesetVersions":{"loop":"1","adventure":"2"}}`。
+
+以下只读检查默认读取包含实时 WAL 的现库。检查发布前备份时，把路径换成备份文件并把最后一个参数从 `live` 改成 `backup`；备份模式使用 `immutable=1`，不会在备份旁创建 WAL/SHM。旧 r1 备份没有迁移表是正常情况，脚本会明确显示，而不是报错中断。
+
+```bash
+ssh tencent 'python3 - /var/lib/subway-typing/leaderboard.sqlite live' <<'PY'
+import sqlite3, sys
+if sys.argv[2] not in {"live", "backup"}:
+    raise SystemExit("mode must be live or backup")
+suffix = "&immutable=1" if sys.argv[2] == "backup" else ""
+db = sqlite3.connect(f"file:{sys.argv[1]}?mode=ro{suffix}", uri=True)
+print("integrity:", db.execute("PRAGMA integrity_check").fetchone()[0])
+for row in db.execute("""
+    SELECT substr(board_key, 1, 2) AS ruleset,
+           CASE WHEN board_key LIKE '%|adventure|%' THEN 'adventure' ELSE 'loop' END AS mode,
+           period, COUNT(*)
+    FROM leaderboard_entries
+    GROUP BY ruleset, mode, period
+    ORDER BY ruleset, mode, period
+"""):
+    print(row)
+has_migrations = db.execute(
+    "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?",
+    ("leaderboard_migrations",),
+).fetchone()
+if has_migrations:
+    print("migration:", db.execute(
+        "SELECT details_json FROM leaderboard_migrations WHERE id = ?",
+        ("adventure-r2-backfill-v1",),
+    ).fetchone())
+else:
+    print("migration: table absent (expected for a pre-r2 backup)")
+db.close()
+PY
+```
 
 如果首页正常但发榜失败，优先检查：
 
@@ -384,8 +498,8 @@ ssh tencent 'sudo journalctl -u subway-typing-leaderboard.service -n 100 --no-pa
 - 清除 Cookie 会丢失排行榜身份；清除 localStorage 会丢失本地解锁和历史成绩。
 - 汉字模式依赖设备的系统 IME。
 - 上海少量未被 OSM relation 命中的新站仍保留既有坐标；18 号线缺失的两个区间使用逐段直线安全降级。
-- 11 城均启用构建期生成的 OSM 真实轨道曲线和城市语境图层；运行时不请求 OSM 或第三方地图服务，场景异常时仍保留逐段安全降级。
-- 场景按城市独立请求，内容哈希文件由 Caddy 以一年 immutable 缓存和预压缩 gzip 直接返回；发布保留旧哈希至少 370 天，避免已打开页面在切换期间请求 404。
+- 11 城均启用离线生成、构建期校验的 OSM 真实轨道曲线和城市语境图层；运行时不请求 OSM 或第三方地图服务，场景异常时仍保留逐段安全降级。
+- 场景按城市独立请求，内容哈希文件由 Caddy 以一年 immutable 缓存和预压缩 gzip 直接返回；当前 manifest 引用的地图不会清理，未引用文件按服务器 mtime 超过 370 天后清理。
 - 首页所有城市都带行政区背景；跨市运营线路可能自然延伸到当前城市边界之外。
 - 音效默认关闭。
 

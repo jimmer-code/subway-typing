@@ -86,7 +86,7 @@ Caddy
 
 ## 本地开发
 
-需要 Node.js 20 或更高版本。
+需要 Node.js 20 或更高版本，以及 Python 3.10 或更高版本。常规构建中的地图校验只使用 Python 标准库，不需要联网或安装 `pypinyin`；重新生成城市站名数据时才需要完整的数据工具依赖。
 
 ```bash
 npm install
@@ -104,14 +104,16 @@ npm run dev:all
 ## 验证
 
 ```bash
+npm run test:maps
 npm run test:leaderboard
+python3 data/generate_city_map_scenes.py --all --validate-only
 npx tsc --noEmit
 npm run lint
 npm run build
 npm run build:leaderboard
 ```
 
-当前排行榜测试覆盖服务端重放、防伪造分数、幂等提交、匿名昵称、冒险 r2 计分与历史回填、短路线门槛、路线校验和上海周榜。
+地图测试覆盖路径采样、方向反转、单城请求、请求去重和失败缓存；全城校验会检查 canonical 场景、manifest、内容哈希、预压缩文件和 60 KiB 预算完全一致。排行榜测试覆盖服务端重放、防伪造分数、幂等提交、匿名昵称、冒险 r2 计分与历史回填、短路线门槛、路线校验和上海周榜。`npm run build` 会在 Next.js 构建前再次执行全城场景校验，不会在发布时联网重抓 OSM。
 
 ## 生产发布
 
@@ -121,13 +123,15 @@ npm run build:leaderboard
 bash ~/ops-hub/deploy/subway-typing/deploy.sh
 ```
 
-脚本会构建并发布静态前端和排行榜 API，安装运行依赖，更新 systemd/Caddy 配置，然后检查首页、排行榜页面和健康接口。不要只上传 `out/`，否则页面虽然可访问，发榜功能会失效。
+脚本使用本地互斥锁避免同一工作机并发发布，构建并发布静态前端和排行榜 API；已有生产库时会在重启前生成 SQLite 一致性备份，然后更新 systemd/Caddy 配置并检查首页、排行榜页面、健康接口、地图 gzip/缓存响应和数据库完整性。不要只上传 `out/`，否则页面虽然可访问，发榜功能会失效。
 
 生产运维要点：
 
 - systemd 服务：`subway-typing-leaderboard.service`
 - 健康接口：`https://typing.lemonation.cloud/api/leaderboard/v1/health`
 - SQLite 数据必须跨发布保留，不能随应用目录一起删除
+- 地图和 Next.js 内容哈希文件由 Caddy 直接返回；未引用的旧文件按服务器 mtime 超过 370 天后清理，当前 manifest 引用的地图文件不会删除
+- 通过正式脚本发布且生产库已存在时，重启前备份存放在持久化目录的 `backups` 子目录；不要用普通文件复制替代 WAL 一致性备份
 - 更完整的部署结构、环境变量和排障命令见[项目维护指南](docs/MAINTAINER_GUIDE.md)
 
 ## 文档索引
@@ -146,4 +150,5 @@ bash ~/ops-hub/deploy/subway-typing/deploy.sh
 - 不要把冒险成绩混入环线榜。
 - 不要接受客户端计算的分数作为排名依据。
 - 改变计分、榜单划分或重放规则时，必须升级排行榜规则版本。
-- 不要提交构建产物、本地数据库、缓存或依赖目录。
+- 不要手工修改内容哈希地图文件或 manifest；修改 canonical 场景后必须重新打包并执行全城校验。
+- 不要提交 `out/`、`dist-leaderboard/`、本地数据库、缓存或依赖目录；生成器管理的 `public/map-scenes` 版本化文件及场景 manifest 是运行时必需资产，必须与 canonical 场景一起提交。
