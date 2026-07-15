@@ -11,6 +11,7 @@ export function generateStaticParams() {
     { city: "hangzhou" },
     { city: "changsha" },
     { city: "qingdao" },
+    { city: "wuhan" },
   ];
 }
 

@@ -30,6 +30,7 @@ CITY_ADCODES = {
     "hangzhou": "330100",
     "changsha": "430100",
     "qingdao": "370200",
+    "wuhan": "420100",
 }
 
 OUTLINE_TO_METRO_RATIO = 1.34

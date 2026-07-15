@@ -9,6 +9,7 @@ import nanjingData from "@/data/nanjing-metro.json";
 import hangzhouData from "@/data/hangzhou-metro.json";
 import changshaData from "@/data/changsha-metro.json";
 import qingdaoData from "@/data/qingdao-metro.json";
+import wuhanData from "@/data/wuhan-metro.json";
 import type {
   CityData,
   MetroLine,
@@ -28,6 +29,7 @@ const cityMap: Record<string, CityData> = {
   hangzhou: hangzhouData as CityData,
   changsha: changshaData as CityData,
   qingdao: qingdaoData as CityData,
+  wuhan: wuhanData as CityData,
 };
 
 /** 首页城市切换顺序（与 densyatyping 左上角一致） */
@@ -43,6 +45,7 @@ export const CITY_ORDER = [
   { id: "hangzhou", name: "杭州" },
   { id: "changsha", name: "长沙" },
   { id: "qingdao", name: "青岛" },
+  { id: "wuhan", name: "武汉" },
 ] as const;
 
 export function getCityData(cityPinyin: string): CityData | undefined {

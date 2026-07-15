@@ -216,20 +216,20 @@ export default function Home() {
 
           <div className="home-mode-choices" aria-label="选择游戏模式">
             <Link
-              href={`/play/${selectedCity}?mode=loop`}
-              className="home-mode-btn timed"
-              title="60 秒内尽可能多打站名"
-            >
-              <span className="home-mode-name">限时挑战</span>
-              <span className="home-mode-desc">60 秒 · 尽可能多打站名</span>
-            </Link>
-            <Link
               href={`/play/${selectedCity}?mode=adventure`}
               className="home-mode-btn free"
               title="不限时，自选起点和方向完成路线"
             >
               <span className="home-mode-name">自由模式</span>
               <span className="home-mode-desc">不限时 · 自选路线完整通关</span>
+            </Link>
+            <Link
+              href={`/play/${selectedCity}?mode=loop`}
+              className="home-mode-btn timed"
+              title="60 秒内尽可能多打站名"
+            >
+              <span className="home-mode-name">限时挑战</span>
+              <span className="home-mode-desc">60 秒 · 尽可能多打站名</span>
             </Link>
           </div>
 
@@ -242,7 +242,7 @@ export default function Home() {
               线路一览
             </Link>
             <Link
-              href={`/leaderboard/${selectedCity}?method=${settings.inputMethod}&period=week`}
+              href={`/leaderboard/${selectedCity}?mode=adventure&method=${settings.inputMethod}&period=week`}
               className="sub-mode-btn rank"
               title="查看排行榜"
             >

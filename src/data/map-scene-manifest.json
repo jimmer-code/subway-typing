@@ -67,6 +67,12 @@
       "sha256": "2a9ae56285b77ed413afad6defcc684c738e2cd0f63d5095fa01f312eeb66131",
       "bytes": 46008,
       "gzipBytes": 15773
+    },
+    "wuhan": {
+      "url": "/map-scenes/wuhan.8b11aa9229aa.json",
+      "sha256": "8b11aa9229aaae4ba6d307be7b27c3848514876b3beebeb18881f7255bafc6b4",
+      "bytes": 89383,
+      "gzipBytes": 31249
     }
   }
 }

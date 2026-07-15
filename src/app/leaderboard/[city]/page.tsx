@@ -32,7 +32,7 @@ function LeaderboardPageInner({ city }: { city: string }) {
   const searchParams = useSearchParams();
   const cityData = getCityData(city);
   const requestedLineId = searchParams.get("lineId") ?? "";
-  const requestedMode = searchParams.get("mode") ?? "loop";
+  const requestedMode = searchParams.get("mode") ?? "adventure";
   const requestedMethod = searchParams.get("method") ?? "quanpin";
   const requestedPeriod = searchParams.get("period") ?? "week";
   const lineId =
@@ -124,7 +124,7 @@ function LeaderboardPageInner({ city }: { city: string }) {
               ← 返回地铁图
             </Link>
             <p className="leaderboard-eyebrow">SUBWAY TYPING · RANKED</p>
-            <h1>{mode === "loop" ? "环线挑战排行榜" : "冒险旅程排行榜"}</h1>
+            <h1>{mode === "loop" ? "限时挑战排行榜" : "自由模式排行榜"}</h1>
             <p className="leaderboard-intro">
               {mode === "loop"
                 ? "每条线路、每种输入方式独立排名。每位匿名乘客只保留最好成绩。"
@@ -183,19 +183,19 @@ function LeaderboardPageInner({ city }: { city: string }) {
           <div className="leaderboard-segment leaderboard-mode-segment" role="group" aria-label="游戏模式">
             <button
               type="button"
-              className={mode === "loop" ? "active" : ""}
-              aria-pressed={mode === "loop"}
-              onClick={() => updateBoardQuery({ mode: "loop" })}
-            >
-              环线榜
-            </button>
-            <button
-              type="button"
               className={mode === "adventure" ? "active" : ""}
               aria-pressed={mode === "adventure"}
               onClick={() => updateBoardQuery({ mode: "adventure" })}
             >
-              冒险榜
+              自由模式
+            </button>
+            <button
+              type="button"
+              className={mode === "loop" ? "active" : ""}
+              aria-pressed={mode === "loop"}
+              onClick={() => updateBoardQuery({ mode: "loop" })}
+            >
+              限时挑战
             </button>
           </div>
 
@@ -309,7 +309,7 @@ function LeaderboardPageInner({ city }: { city: string }) {
           ) : (
             <div className="leaderboard-empty">
               <strong>这班车还没人上榜</strong>
-              <span>去完成一局{mode === "loop" ? "环线挑战" : "冒险旅程"}，成为第一位乘客。</span>
+              <span>去完成一局{mode === "loop" ? "限时挑战" : "自由模式"}，成为第一位乘客。</span>
               <Link href={`/play/${city}?mode=${mode}`}>开始挑战 →</Link>
             </div>
           )}
@@ -317,8 +317,8 @@ function LeaderboardPageInner({ city }: { city: string }) {
 
         <p className="leaderboard-footnote">
           {mode === "loop"
-            ? "环线榜按总分排序：WPM × 准确率²"
-            : "冒险榜按旅程分排序：基础分 × 30 秒持续系数 × 路线系数"}
+            ? "限时榜按总分排序：WPM × 准确率²"
+            : "自由榜按旅程分排序：基础分 × 30 秒持续系数 × 路线系数"}
           {" · 成绩由服务端重放输入轨迹后计算"}
         </p>
       </div>

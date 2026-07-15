@@ -40,6 +40,8 @@ CITY_BBOX = {
     "changsha": (27.75, 112.55, 28.55, 113.5),
     # 青岛：含西海岸、胶州机场、即墨蓝谷与董家口
     "qingdao": (35.45, 119.35, 36.75, 121.05),
+    # 武汉：含中心城区、光谷、天河机场与阳逻
+    "wuhan": (29.95, 113.7, 31.4, 115.1),
 }
 
 CITY_META = {
@@ -53,6 +55,7 @@ CITY_META = {
     "hangzhou": {"city": "杭州", "cityPinyin": "hangzhou", "area_name": "杭州市"},
     "changsha": {"city": "长沙", "cityPinyin": "changsha", "area_name": "长沙市"},
     "qingdao": {"city": "青岛", "cityPinyin": "qingdao", "area_name": "青岛市"},
+    "wuhan": {"city": "武汉", "cityPinyin": "wuhan", "area_name": "武汉市"},
 }
 
 # Only passenger-carrying lines are emitted. This prevents nearby systems,
@@ -70,6 +73,7 @@ CITY_ALLOWED_LINE_IDS = {
     "hangzhou": {"1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "16", "19"},
     "changsha": {"1", "2", "3", "4", "5", "6"},
     "qingdao": {"1", "2", "3", "4", "6", "8", "11", "13"},
+    "wuhan": {"1", "2", "3", "4", "5", "6", "7", "8", "11", "16", "19", "21"},
 }
 
 # OSM occasionally extends a route relation before the extension carries
@@ -344,7 +348,7 @@ def normalize_line_name(tags: dict) -> tuple[str, str, str]:
     for prefix in (
         "北京地铁", "上海地铁", "广州地铁", "成都地铁", "成都轨道交通",
         "西安地铁", "重庆轨道交通", "南京地铁", "杭州地铁", "长沙地铁",
-        "青岛地铁",
+        "青岛地铁", "武汉地铁", "武汉轨道交通",
         "地铁", "轨道交通",
     ):
         short = short.replace(prefix, "")
@@ -685,6 +689,7 @@ def main():
         "hangzhou",
         "changsha",
         "qingdao",
+        "wuhan",
     ]
     for city in cities:
         print(f"=== {city} ===")

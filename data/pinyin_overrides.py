@@ -131,6 +131,12 @@ OVERRIDES: dict[str, str] = {
     "长庆": "chang qing",
     # ── 青岛 ──
     "朝阳山": "chao yang shan",
+    # ── 武汉 ──
+    "长港路": "chang gang lu",  # 长读 cháng
+    "长岭山": "chang ling shan",  # 长读 cháng
+    "沌阳大道": "zhuan yang da dao",  # 沌读 zhuàn（武汉地名）
+    "沌口": "zhuan kou",
+    "黄陂广场": "huang pi guang chang",  # 黄陂 Huángpí，陂读 pí
 }
 
 

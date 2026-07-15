@@ -190,6 +190,20 @@ CITY_SCENE_CONFIG = {
             ("胶东机场", "胶东机场", "airport"),
         ),
     },
+    "wuhan": {
+        "water": "长江|汉江|府河|滠水|倒水|举水|巡司河|沙湖港",
+        "roads": "三环线|四环线|绕城高速|机场高速|岱黄高速|雄楚大道|珞瑜路",
+        "landmarks": (
+            ("江汉路", "江汉路", "center"),
+            ("洪山广场", "洪山广场", "district"),
+            ("光谷广场", "光谷", "district"),
+            ("黄鹤楼", "黄鹤楼", "district"),
+            ("武昌火车站", "武昌站", "rail"),
+            ("汉口火车站", "汉口站", "rail"),
+            ("武汉火车站", "武汉站", "rail"),
+            ("天河机场", "天河机场", "airport"),
+        ),
+    },
 }
 
 SUPPORTED_CITIES = tuple(CITY_SCENE_CONFIG)
