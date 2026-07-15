@@ -18,8 +18,6 @@ import urllib.request
 from collections import defaultdict
 from pathlib import Path
 
-from pypinyin import Style, pinyin
-
 ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = ROOT / "src" / "data"
 
@@ -213,6 +211,10 @@ PAD = 0.04
 
 
 def get_pinyin_pair(name: str) -> tuple[str, str]:
+    # Validation-only tools import this module for shared line helpers. Defer
+    # the optional generation dependency until pinyin is actually requested.
+    from pypinyin import Style, pinyin
+
     # strip parenthetical suffixes for pinyin of display name base
     base = re.sub(r"[（(].*?[）)]", "", name).strip() or name
     try:
