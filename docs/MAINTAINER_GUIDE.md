@@ -320,11 +320,12 @@ bash ~/ops-hub/deploy/subway-typing/deploy.sh
 
 1. 执行 Next.js 静态构建；
 2. 用 esbuild 生成 Node 20 的排行榜生产包；
-3. 先增量同步版本化地图资源，再切换其他静态文件和 API 运行包；
-4. 安装 `better-sqlite3` 原生运行依赖；
-5. 安装并重启 systemd 服务；
-6. 安装 Caddy 托管片段并验证配置；
-7. 检查首页、排行榜页、健康接口、地图 gzip/immutable 响应和服务状态。
+3. 通过 SQLite backup API 对含 WAL 的生产库生成时间戳一致性备份；
+4. 先增量同步版本化地图与 Next 静态资源，再切换其他静态文件和 API 运行包；
+5. 安装 `better-sqlite3` 原生运行依赖；
+6. 安装并重启 systemd 服务，随后执行 `integrity_check` 和 r1/r2 保留核对；
+7. 安装 Caddy 托管片段并验证配置；
+8. 检查首页、排行榜页、健康接口、地图 gzip/immutable 响应和服务状态。
 
 关键生产资源：
 
@@ -338,7 +339,7 @@ bash ~/ops-hub/deploy/subway-typing/deploy.sh
 | Caddy 托管片段 | `/etc/caddy/subway-typing.caddy` |
 | 私密环境变量 | `/etc/subway-typing-leaderboard.env` |
 
-发布脚本不会删除 SQLite 数据。不要把数据库放进应用运行目录，也不要在发布时使用 `rsync --delete` 覆盖持久化目录。
+发布脚本不会删除 SQLite 数据，每次重启前都会在 `/var/lib/subway-typing/backups` 生成一份 WAL 一致性备份。不要把数据库放进应用运行目录，也不要在发布时使用 `rsync --delete` 覆盖持久化目录。
 
 首次发布新的排行榜规则版本前必须先生成 SQLite 一致性备份。冒险 r2 的一次性迁移遵守以下约束：
 
