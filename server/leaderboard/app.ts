@@ -14,6 +14,7 @@ import { getCityData, getLineData } from "../../src/lib/metro-data";
 import {
   LEADERBOARD_RULESET_VERSION,
   LEADERBOARD_RULESET_VERSIONS,
+  type Arena,
   type LeaderboardApiErrorBody,
   type LeaderboardPeriod,
   type PublicPlayer,
@@ -67,6 +68,7 @@ interface RunRow {
   player_id: string;
   board_key: string;
   mode: RankedMode;
+  arena: Arena;
   city: string;
   line_id: string;
   route_json: string | null;
@@ -77,6 +79,8 @@ interface RunRow {
   expires_at: number;
   consumed_at: number | null;
   idempotency_key: string | null;
+  bot_name: string | null;
+  pow_challenge: string | null;
   status: string;
   result_json: string | null;
 }
@@ -87,6 +91,7 @@ interface EntryRow {
   period_key: string;
   player_id: string;
   scheme: ShuangpinScheme;
+  bot_name: string | null;
   score: number;
   base_score: number;
   wpm: number;
@@ -131,6 +136,7 @@ function publicPlayer(row: PlayerRow): PublicPlayer {
 }
 
 function boardKey(
+  arena: Arena,
   mode: RankedMode,
   city: string,
   lineId: string,
@@ -139,6 +145,7 @@ function boardKey(
 ): string {
   return [
     `r${rulesetVersion}`,
+    arena,
     mode,
     city,
     mode === "loop" ? lineId : "all",
@@ -364,11 +371,14 @@ export function createLeaderboardApp(options: CreateLeaderboardAppOptions) {
   }
 
   function parseBoard(
+    requestedArena: string,
     requestedMode: string,
     city: string,
     lineId: string,
     method: string
   ) {
+    if (requestedArena !== "human" && requestedArena !== "ai") return null;
+    const arena = requestedArena as Arena;
     if (requestedMode !== "loop" && requestedMode !== "adventure") return null;
     const mode = requestedMode as RankedMode;
     const cityData = getCityData(city);
@@ -379,13 +389,14 @@ export function createLeaderboardApp(options: CreateLeaderboardAppOptions) {
     if (mode === "loop" && !line) return null;
     const rulesetVersion = LEADERBOARD_RULESET_VERSIONS[mode];
     return {
+      arena,
       mode,
       rulesetVersion,
       cityData,
       line,
       lineId: mode === "loop" ? lineId : "all",
       method: method as InputMethod,
-      key: boardKey(mode, city, lineId, method as InputMethod, rulesetVersion),
+      key: boardKey(arena, mode, city, lineId, method as InputMethod, rulesetVersion),
     };
   }
 
@@ -503,13 +514,17 @@ export function createLeaderboardApp(options: CreateLeaderboardAppOptions) {
     const city = typeof value.city === "string" ? value.city : "";
     const lineId = typeof value.lineId === "string" ? value.lineId : "";
     const method = typeof value.inputMethod === "string" ? value.inputMethod : "";
+    const requestedArena =
+      typeof value.arena === "string" ? value.arena : "human";
     const requestedMode =
       value.mode === undefined
         ? "loop"
         : typeof value.mode === "string"
           ? value.mode
           : "";
-    const board = parseBoard(requestedMode, city, lineId, method);
+    const botNameRaw = typeof value.botName === "string" ? value.botName.trim() : "";
+    const botName = botNameRaw.slice(0, 40) || null;
+    const board = parseBoard(requestedArena, requestedMode, city, lineId, method);
     if (!board || !getLineData(city, lineId)) {
       return apiError(c, 422, "invalid_board", "排位榜单参数不合法");
     }
@@ -570,9 +585,10 @@ export function createLeaderboardApp(options: CreateLeaderboardAppOptions) {
     }
 
     const player = getOrCreatePlayer(c);
+    const isAi = board.arena === "ai";
     const retryAfter = checkRateLimit(
       `start:${player.id}:${hashedIp(c)}`,
-      20,
+      isAi ? 60 : 20,
       60_000
     );
     if (retryAfter != null) {
@@ -584,16 +600,23 @@ export function createLeaderboardApp(options: CreateLeaderboardAppOptions) {
     const runId = randomUUID();
     const runTtlMs =
       board.mode === "loop" ? LOOP_RUN_TTL_MS : ADVENTURE_RUN_TTL_MS;
+    // AI arena: issue a proof-of-work challenge to raise the bar for bots
+    const powChallenge =
+      board.arena === "ai"
+        ? randomBytes(16).toString("hex")
+        : null;
+
     db.prepare(
       `INSERT INTO ranked_runs (
-        id, player_id, board_key, mode, city, line_id, route_json, input_method, scheme,
-        ruleset_version, issued_at, expires_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        id, player_id, board_key, mode, arena, city, line_id, route_json, input_method, scheme,
+        ruleset_version, issued_at, expires_at, bot_name, pow_challenge
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     ).run(
       runId,
       player.id,
       board.key,
       board.mode,
+      board.arena,
       city,
       lineId,
       routeJson,
@@ -601,7 +624,9 @@ export function createLeaderboardApp(options: CreateLeaderboardAppOptions) {
       scheme,
       board.rulesetVersion,
       timestamp,
-      timestamp + runTtlMs
+      timestamp + runTtlMs,
+      botName,
+      powChallenge
     );
 
     c.header("Cache-Control", "no-store");
@@ -609,9 +634,11 @@ export function createLeaderboardApp(options: CreateLeaderboardAppOptions) {
       {
         runId,
         mode: board.mode,
+        arena: board.arena,
         expiresAt: timestamp + runTtlMs,
         rulesetVersion: board.rulesetVersion,
         player: publicPlayer(player),
+        powChallenge,
       },
       201
     );
@@ -652,7 +679,7 @@ export function createLeaderboardApp(options: CreateLeaderboardAppOptions) {
 
     const retryAfter = checkRateLimit(
       `finish:${player.id}:${hashedIp(c)}`,
-      90,
+      run.arena === "ai" ? 300 : 90,
       60 * 60_000
     );
     if (retryAfter != null) {
@@ -671,6 +698,19 @@ export function createLeaderboardApp(options: CreateLeaderboardAppOptions) {
       return apiError(c, 422, "invalid_events", "缺少输入轨迹");
     }
 
+    // Allow switching arena at finish time (player decides at result screen)
+    const finishBody = body as { arena?: unknown; botName?: unknown; powSolution?: unknown };
+    let effectiveArena: Arena = run.arena;
+    if (typeof finishBody.arena === "string" && (finishBody.arena === "human" || finishBody.arena === "ai")) {
+      effectiveArena = finishBody.arena;
+    }
+    const finishBotNameRaw = typeof finishBody.botName === "string" ? finishBody.botName.trim() : "";
+    const finishBotName = finishBotNameRaw.slice(0, 40) || run.bot_name;
+    // Recompute board_key if arena changed
+    let effectiveBoardKey = effectiveArena !== run.arena
+      ? boardKey(effectiveArena, run.mode, run.city, run.line_id, run.input_method, run.ruleset_version)
+      : run.board_key;
+
     let replayed;
     try {
       const stationNames = run.route_json
@@ -678,6 +718,7 @@ export function createLeaderboardApp(options: CreateLeaderboardAppOptions) {
         : undefined;
       replayed = replayRankedRun({
         mode: run.mode,
+        arena: effectiveArena,
         city: run.city,
         lineId: run.line_id,
         stationNames,
@@ -695,6 +736,17 @@ export function createLeaderboardApp(options: CreateLeaderboardAppOptions) {
     const timestamp = now();
     if (run.mode === "adventure" && !replayed.completedLine) {
       return apiError(c, 409, "adventure_not_finished", "冒险旅程尚未完成");
+    }
+    // AI arena: verify proof-of-work (SHA-256 prefix with 4 leading zero bits)
+    // Checked after replay/completion validation so incomplete runs get proper errors
+    if (effectiveArena === "ai" && run.pow_challenge) {
+      const powSolution = typeof finishBody.powSolution === "string" ? finishBody.powSolution : "";
+      const powHash = createHash("sha256")
+        .update(`${run.pow_challenge}:${powSolution}`)
+        .digest("hex");
+      if (!powHash.startsWith("0")) {
+        return apiError(c, 422, "pow_failed", "AI 竞技场需要完成验证挑战");
+      }
     }
     const isAdventureV2 =
       run.mode === "adventure" && run.ruleset_version === "2";
@@ -734,6 +786,12 @@ export function createLeaderboardApp(options: CreateLeaderboardAppOptions) {
         }).score
       : baseScore;
     const targetUnits = run.mode === "adventure" ? replayed.targetUnits : 0;
+    // Human arena speed limit: if exceeded, redirect to AI arena instead of discarding.
+    const redirectedToAi = replayed.suspiciousReason && effectiveArena === "human";
+    if (redirectedToAi) {
+      effectiveArena = "ai";
+      effectiveBoardKey = boardKey("ai", run.mode, run.city, run.line_id, run.input_method, run.ruleset_version);
+    }
     const status = replayed.suspiciousReason ? "quarantined" : "ranked";
     const weekKey = shanghaiWeekKey(timestamp);
     let weekBest = false;
@@ -742,11 +800,12 @@ export function createLeaderboardApp(options: CreateLeaderboardAppOptions) {
     let allTimeRank: number | null = null;
 
     const finishTransaction = db.transaction(() => {
-      if (status === "ranked") {
+      if (status === "ranked" || redirectedToAi) {
         const common = {
-          board_key: run.board_key,
+          board_key: effectiveBoardKey,
           player_id: player.id,
           scheme: run.scheme,
+          bot_name: redirectedToAi ? (finishBotName || "auto-redirected") : finishBotName,
           score: rankedScore,
           base_score: baseScore,
           wpm: replayed.wpm,
@@ -807,7 +866,8 @@ export function createLeaderboardApp(options: CreateLeaderboardAppOptions) {
       }
 
       const result: RankedFinishResult = {
-        status,
+        status: redirectedToAi ? "ranked" : status,
+        arena: effectiveArena,
         score: rankedScore,
         baseScore,
         wpm: replayed.wpm,
@@ -816,14 +876,16 @@ export function createLeaderboardApp(options: CreateLeaderboardAppOptions) {
         targetUnits,
         elapsedMs: replayed.elapsedMs,
         player: publicPlayer(player),
+        botName: redirectedToAi ? (finishBotName || "auto-redirected") : finishBotName,
         personalBest: { week: weekBest, allTime: allTimeBest },
         ranks: { week: weekRank, allTime: allTimeRank },
       };
       db.prepare(
         `UPDATE ranked_runs
-         SET consumed_at = ?, idempotency_key = ?, status = ?, result_json = ?
+         SET consumed_at = ?, idempotency_key = ?, status = ?, result_json = ?,
+             arena = ?, board_key = ?, bot_name = ?
          WHERE id = ?`
-      ).run(timestamp, idempotencyKey, status, JSON.stringify(result), run.id);
+      ).run(timestamp, idempotencyKey, redirectedToAi ? "ranked" : status, JSON.stringify(result), effectiveArena, effectiveBoardKey, result.botName, run.id);
       return result;
     });
 
@@ -833,11 +895,12 @@ export function createLeaderboardApp(options: CreateLeaderboardAppOptions) {
   });
 
   app.get(`${API_BASE}/entries`, (c) => {
+    const requestedArena = c.req.query("arena") ?? "human";
     const requestedMode = c.req.query("mode") ?? "loop";
     const city = c.req.query("city") ?? "";
     const lineId = c.req.query("lineId") ?? "";
     const method = c.req.query("method") ?? "";
-    const board = parseBoard(requestedMode, city, lineId, method);
+    const board = parseBoard(requestedArena, requestedMode, city, lineId, method);
     if (!board) {
       return apiError(c, 422, "invalid_board", "排行榜参数不合法");
     }
@@ -926,6 +989,7 @@ export function createLeaderboardApp(options: CreateLeaderboardAppOptions) {
       nickname: row.nickname,
       playerTag: row.public_tag,
       scheme: row.scheme,
+      botName: row.bot_name,
       score: row.score,
       baseScore: row.base_score,
       wpm: row.wpm,
@@ -961,6 +1025,7 @@ export function createLeaderboardApp(options: CreateLeaderboardAppOptions) {
     return c.json({
       board: {
         mode: board.mode,
+        arena: board.arena,
         city,
         cityName: board.cityData.city,
         lineId: board.lineId,

@@ -32,6 +32,7 @@ export function openLeaderboardDb(filename: string): LeaderboardDb {
       player_id TEXT NOT NULL REFERENCES players(id) ON DELETE CASCADE,
       board_key TEXT NOT NULL,
       mode TEXT NOT NULL DEFAULT 'loop',
+      arena TEXT NOT NULL DEFAULT 'human',
       city TEXT NOT NULL,
       line_id TEXT NOT NULL,
       route_json TEXT,
@@ -42,6 +43,8 @@ export function openLeaderboardDb(filename: string): LeaderboardDb {
       expires_at INTEGER NOT NULL,
       consumed_at INTEGER,
       idempotency_key TEXT,
+      bot_name TEXT,
+      pow_challenge TEXT,
       status TEXT NOT NULL DEFAULT 'open',
       result_json TEXT
     );
@@ -61,6 +64,7 @@ export function openLeaderboardDb(filename: string): LeaderboardDb {
       period_key TEXT NOT NULL,
       player_id TEXT NOT NULL REFERENCES players(id) ON DELETE CASCADE,
       scheme TEXT NOT NULL,
+      bot_name TEXT,
       score INTEGER NOT NULL,
       base_score INTEGER NOT NULL DEFAULT 0,
       wpm INTEGER NOT NULL,
@@ -110,6 +114,15 @@ export function openLeaderboardDb(filename: string): LeaderboardDb {
   if (!rankedRunColumnNames.has("route_json")) {
     db.exec("ALTER TABLE ranked_runs ADD COLUMN route_json TEXT");
   }
+  if (!rankedRunColumnNames.has("arena")) {
+    db.exec("ALTER TABLE ranked_runs ADD COLUMN arena TEXT NOT NULL DEFAULT 'human'");
+  }
+  if (!rankedRunColumnNames.has("bot_name")) {
+    db.exec("ALTER TABLE ranked_runs ADD COLUMN bot_name TEXT");
+  }
+  if (!rankedRunColumnNames.has("pow_challenge")) {
+    db.exec("ALTER TABLE ranked_runs ADD COLUMN pow_challenge TEXT");
+  }
 
   const leaderboardEntryColumns = db
     .prepare("PRAGMA table_info(leaderboard_entries)")
@@ -127,6 +140,9 @@ export function openLeaderboardDb(filename: string): LeaderboardDb {
     db.exec(
       "ALTER TABLE leaderboard_entries ADD COLUMN target_units INTEGER NOT NULL DEFAULT 0"
     );
+  }
+  if (!leaderboardEntryColumnNames.has("bot_name")) {
+    db.exec("ALTER TABLE leaderboard_entries ADD COLUMN bot_name TEXT");
   }
 
   db.exec(`

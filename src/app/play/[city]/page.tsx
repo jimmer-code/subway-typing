@@ -20,6 +20,7 @@ import {
 import {
   createRankedRun,
   finishRankedRun,
+  solvePow,
   LeaderboardApiError,
   updateLeaderboardNickname,
 } from "@/lib/leaderboard";
@@ -43,6 +44,7 @@ import type {
   CityMapScene,
 } from "@/lib/types";
 import type {
+  Arena,
   RankedInputEvent,
   RankedRun,
   RankedSubmissionState,
@@ -149,6 +151,8 @@ function PlayPageInner({ city }: { city: string }) {
   >(null);
   const [rankedSubmission, setRankedSubmission] =
     useState<RankedSubmissionState>({ status: "idle" });
+  const [selectedArena, setSelectedArena] = useState<Arena>("human");
+  const [botName, setBotName] = useState("");
   const [isNicknameDialogOpen, setIsNicknameDialogOpen] = useState(false);
   const [nicknameDraft, setNicknameDraft] = useState("");
   const [nicknameError, setNicknameError] = useState("");
@@ -204,6 +208,8 @@ function PlayPageInner({ city }: { city: string }) {
     setRankedInputMethod(null);
     setPendingRankedEvents(null);
     setRankedSubmission({ status: "idle" });
+    setSelectedArena("human");
+    setBotName("");
     setIsNicknameDialogOpen(false);
     setNicknameDraft("");
     setNicknameError("");
@@ -214,6 +220,7 @@ function PlayPageInner({ city }: { city: string }) {
       try {
         const run = await createRankedRun({
           mode: gameMode,
+          arena: "human",
           city,
           lineId: id,
           inputMethod: settings.inputMethod,
@@ -300,10 +307,19 @@ function PlayPageInner({ city }: { city: string }) {
       const result = await finishRankedRun(
         rankedRun.runId,
         pendingRankedEvents,
-        rankedIdempotencyKeyRef.current
+        rankedIdempotencyKeyRef.current,
+        {
+          arena: selectedArena,
+          botName: selectedArena === "ai" ? botName.trim() || undefined : undefined,
+          powSolution:
+            selectedArena === "ai" && rankedRun.powChallenge
+              ? await solvePow(rankedRun.powChallenge)
+              : undefined,
+        }
       );
       setRankedSubmission({ status: "accepted", result });
       const leaderboardQuery = new URLSearchParams({
+        arena: selectedArena,
         mode: rankedRun.mode,
         method: rankedInputMethod ?? getSettings().inputMethod,
         period: "week",
@@ -378,6 +394,10 @@ function PlayPageInner({ city }: { city: string }) {
           rankedRunId={rankedRun?.runId}
           rankedMode={rankedRun?.mode}
           rankedSubmission={rankedSubmission}
+          selectedArena={selectedArena}
+          botName={botName}
+          onArenaChange={setSelectedArena}
+          onBotNameChange={setBotName}
           onPublishRanked={
             rankedRun && pendingRankedEvents !== null
               ? handlePublishRanked
@@ -389,6 +409,8 @@ function PlayPageInner({ city }: { city: string }) {
             setRankedInputMethod(null);
             setPendingRankedEvents(null);
             setRankedSubmission({ status: "idle" });
+            setSelectedArena("human");
+            setBotName("");
             setIsNicknameDialogOpen(false);
             rankedIdempotencyKeyRef.current = null;
           }}

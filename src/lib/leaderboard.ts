@@ -1,4 +1,5 @@
 import type {
+  Arena,
   LeaderboardApiErrorBody,
   LeaderboardMeResponse,
   LeaderboardPeriod,
@@ -53,11 +54,13 @@ async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
 
 export function createRankedRun(input: {
   mode: RankedMode;
+  arena?: Arena;
   city: string;
   lineId: string;
   inputMethod: InputMethod;
   shuangpinScheme: ShuangpinScheme;
   stationNames?: string[];
+  botName?: string;
 }): Promise<RankedRun> {
   return apiFetch<RankedRun>("/runs", {
     method: "POST",
@@ -66,22 +69,44 @@ export function createRankedRun(input: {
   });
 }
 
-export function finishRankedRun(
+export async function solvePow(challenge: string): Promise<string> {
+  // Find a nonce where SHA-256(challenge:nonce) starts with "0" (4 leading zero bits)
+  // ~16 attempts on average, takes 5-50ms — trivial for real browsers, a gate for naive bots
+  const encoder = new TextEncoder();
+  for (let nonce = 0; ; nonce++) {
+    const data = encoder.encode(`${challenge}:${nonce}`);
+    const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+    const hashHex = Array.from(new Uint8Array(hashBuffer))
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
+    if (hashHex.startsWith("0")) {
+      return String(nonce);
+    }
+  }
+}
+
+export async function finishRankedRun(
   runId: string,
   events: RankedInputEvent[],
-  idempotencyKey: string
+  idempotencyKey: string,
+  options?: { arena?: Arena; botName?: string; powSolution?: string }
 ): Promise<RankedFinishResult> {
+  const body: Record<string, unknown> = { events };
+  if (options?.arena) body.arena = options.arena;
+  if (options?.botName) body.botName = options.botName;
+  if (options?.powSolution) body.powSolution = options.powSolution;
   return apiFetch<RankedFinishResult>(`/runs/${runId}/finish`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       "Idempotency-Key": idempotencyKey,
     },
-    body: JSON.stringify({ events }),
+    body: JSON.stringify(body),
   });
 }
 
 export function leaderboardUrl(input: {
+  arena: Arena;
   mode: RankedMode;
   city: string;
   lineId?: string;
@@ -91,6 +116,7 @@ export function leaderboardUrl(input: {
   cursor?: string;
 }): string {
   const query = new URLSearchParams({
+    arena: input.arena,
     mode: input.mode,
     city: input.city,
     method: input.method,

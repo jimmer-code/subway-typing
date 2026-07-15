@@ -14,6 +14,7 @@ import {
 } from "@/lib/leaderboard";
 import { schemeNames } from "@/lib/shuangpin";
 import type {
+  Arena,
   LeaderboardPeriod,
   RankedMode,
 } from "@/lib/leaderboard-types";
@@ -32,6 +33,7 @@ function LeaderboardPageInner({ city }: { city: string }) {
   const searchParams = useSearchParams();
   const cityData = getCityData(city);
   const requestedLineId = searchParams.get("lineId") ?? "";
+  const requestedArena = searchParams.get("arena") ?? "human";
   const requestedMode = searchParams.get("mode") ?? "adventure";
   const requestedMethod = searchParams.get("method") ?? "quanpin";
   const requestedPeriod = searchParams.get("period") ?? "week";
@@ -46,9 +48,11 @@ function LeaderboardPageInner({ city }: { city: string }) {
     requestedPeriod === "all" ? "all" : "week";
   const mode: RankedMode =
     requestedMode === "adventure" ? "adventure" : "loop";
+  const arena: Arena =
+    requestedArena === "ai" ? "ai" : "human";
 
-  const boardUrl = mode === "adventure" || lineId
-    ? leaderboardUrl({ mode, city, lineId: mode === "loop" ? lineId : undefined, method, period, limit: 50 })
+  const boardUrl = arena === "ai" || mode === "adventure" || lineId
+    ? leaderboardUrl({ arena, mode, city, lineId: mode === "loop" ? lineId : undefined, method, period, limit: 50 })
     : null;
   const { data, error, isLoading, mutate } = useSWR(
     boardUrl,
@@ -77,13 +81,16 @@ function LeaderboardPageInner({ city }: { city: string }) {
   }
 
   const updateBoardQuery = (changes: {
+    arena?: Arena;
     mode?: RankedMode;
     lineId?: string;
     method?: InputMethod;
     period?: LeaderboardPeriod;
   }) => {
+    const nextArena = changes.arena ?? arena;
     const nextMode = changes.mode ?? mode;
     const next = new URLSearchParams({
+      arena: nextArena,
       mode: nextMode,
       method: changes.method ?? method,
       period: changes.period ?? period,
@@ -124,11 +131,13 @@ function LeaderboardPageInner({ city }: { city: string }) {
               ← 返回地铁图
             </Link>
             <p className="leaderboard-eyebrow">SUBWAY TYPING · RANKED</p>
-            <h1>{mode === "loop" ? "限时挑战排行榜" : "自由模式排行榜"}</h1>
+            <h1>{arena === "ai" ? "AI 竞技场" : mode === "loop" ? "限时挑战排行榜" : "自由模式排行榜"}</h1>
             <p className="leaderboard-intro">
-              {mode === "loop"
-                ? "每条线路、每种输入方式独立排名。每位匿名乘客只保留最好成绩。"
-                : "旅程分同时衡量速度、准确率、持续时间和有效路线长度。每位乘客只保留最好成绩。"}
+              {arena === "ai"
+                ? "最强 AI 争霸 · 用你的脚本一决高下"
+                : mode === "loop"
+                  ? "每条线路、每种输入方式独立排名。每位匿名乘客只保留最好成绩。"
+                  : "旅程分同时衡量速度、准确率、持续时间和有效路线长度。每位乘客只保留最好成绩。"}
             </p>
           </div>
 
@@ -172,7 +181,7 @@ function LeaderboardPageInner({ city }: { city: string }) {
             <Link
               key={item.id}
               className={item.id === city ? "active" : ""}
-              href={`/leaderboard/${item.id}?mode=${mode}&method=${method}&period=${period}`}
+              href={`/leaderboard/${item.id}?arena=${arena}&mode=${mode}&method=${method}&period=${period}`}
             >
               {item.name}
             </Link>
@@ -180,6 +189,25 @@ function LeaderboardPageInner({ city }: { city: string }) {
         </nav>
 
         <section className={`leaderboard-controls mode-${mode}`} aria-label="排行榜筛选">
+          <div className="leaderboard-segment leaderboard-arena-segment" role="group" aria-label="赛道">
+            <button
+              type="button"
+              className={arena === "human" ? "active" : ""}
+              aria-pressed={arena === "human"}
+              onClick={() => updateBoardQuery({ arena: "human" })}
+            >
+              人类榜
+            </button>
+            <button
+              type="button"
+              className={arena === "ai" ? "active" : ""}
+              aria-pressed={arena === "ai"}
+              onClick={() => updateBoardQuery({ arena: "ai" })}
+            >
+              AI 竞技场
+            </button>
+          </div>
+
           <div className="leaderboard-segment leaderboard-mode-segment" role="group" aria-label="游戏模式">
             <button
               type="button"
@@ -279,6 +307,9 @@ function LeaderboardPageInner({ city }: { city: string }) {
                       <strong>{entry.nickname}</strong>
                       <span>
                         {entry.playerTag}
+                        {arena === "ai" && entry.botName
+                          ? ` · ${entry.botName}`
+                          : ""}
                         {method === "shuangpin" && entry.scheme
                           ? ` · ${schemeNames[entry.scheme as ShuangpinScheme]}`
                           : ""}
@@ -316,9 +347,11 @@ function LeaderboardPageInner({ city }: { city: string }) {
         </section>
 
         <p className="leaderboard-footnote">
-          {mode === "loop"
-            ? "限时榜按总分排序：WPM × 准确率²"
-            : "自由榜按旅程分排序：基础分 × 30 秒持续系数 × 路线系数"}
+          {arena === "ai"
+            ? "AI 竞技场 · 不设速度上限"
+            : mode === "loop"
+              ? "限时榜按总分排序：WPM × 准确率²"
+              : "自由榜按旅程分排序：基础分 × 30 秒持续系数 × 路线系数"}
           {" · 成绩由服务端重放输入轨迹后计算"}
         </p>
       </div>

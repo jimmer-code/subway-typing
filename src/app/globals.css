@@ -545,7 +545,57 @@ body:has(.leaderboard-page) {
   gap: 8px;
 }
 
-/* ── 结算按钮：车票卡风格（粗边 + 硬投影 + 纯色） ── */
+/* ── 结算页赛道选择 ── */
+.arena-selector {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--surface-soft) 90%, transparent);
+}
+
+.arena-btn {
+  flex: 1;
+  min-height: 40px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-soft);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color 0.14s ease-out, color 0.14s ease-out;
+}
+
+.arena-btn.active {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 0 0 1px var(--surface-border), 0 2px 5px rgba(0, 0, 0, 0.08);
+}
+
+.arena-bot-name {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1.5px solid var(--surface-border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  outline: none;
+  transition: border-color 0.14s ease-out;
+}
+
+.arena-bot-name:focus {
+  border-color: #ef7d3a;
+}
+
+:root[data-theme="night"] .arena-bot-name:focus {
+  border-color: #f0a06a;
+}
 .result-btn {
   width: 100%;
   min-height: 48px;
@@ -2752,10 +2802,10 @@ body:has(.leaderboard-page) {
 }
 
 .leaderboard-controls {
-  display: grid;
-  grid-template-columns: auto minmax(220px, 1fr) auto auto;
-  align-items: end;
-  gap: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
   margin-bottom: 14px;
   padding: 14px;
   border-radius: 18px;
@@ -2767,7 +2817,11 @@ body:has(.leaderboard-page) {
 }
 
 .leaderboard-controls.mode-adventure {
-  grid-template-columns: auto minmax(220px, 1fr) auto;
+  /* no line select in adventure mode; nothing special needed with flex */
+}
+
+.leaderboard-controls label {
+  max-width: 220px;
 }
 
 .leaderboard-controls label > span {
@@ -2822,6 +2876,16 @@ body:has(.leaderboard-page) {
 
 .leaderboard-mode-segment button {
   min-width: 74px;
+}
+
+.leaderboard-arena-segment button {
+  min-width: 80px;
+}
+
+.leaderboard-arena-segment button.active {
+  background: #ef7d3a;
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(239, 125, 58, 0.3);
 }
 
 .leaderboard-board {

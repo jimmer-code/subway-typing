@@ -26,6 +26,7 @@ import type {
   CityMapScene,
 } from "@/lib/types";
 import type {
+  Arena,
   RankedInputEvent,
   RankedMode,
   RankedSubmissionState,
@@ -54,6 +55,10 @@ interface TypingGameProps {
   rankedRunId?: string;
   rankedMode?: RankedMode;
   rankedSubmission?: RankedSubmissionState;
+  selectedArena?: Arena;
+  botName?: string;
+  onArenaChange?: (arena: Arena) => void;
+  onBotNameChange?: (name: string) => void;
   onPublishRanked?: () => void;
   onRankedRetry?: () => void;
 }
@@ -83,6 +88,10 @@ export default function TypingGame({
   rankedRunId,
   rankedMode,
   rankedSubmission,
+  selectedArena = "human",
+  botName = "",
+  onArenaChange,
+  onBotNameChange,
   onPublishRanked,
   onRankedRetry,
 }: TypingGameProps) {
@@ -808,10 +817,14 @@ export default function TypingGame({
         onExit={onExit}
         onRetry={handleRetry}
         rankedSubmission={rankedSubmission}
+        selectedArena={selectedArena}
+        botName={botName}
+        onArenaChange={onArenaChange}
+        onBotNameChange={onBotNameChange}
         onPublishRanked={onPublishRanked}
         leaderboardHref={
           cityPinyin && rankedMode
-            ? `/leaderboard/${cityPinyin}?mode=${rankedMode}${
+            ? `/leaderboard/${cityPinyin}?arena=${selectedArena}&mode=${rankedMode}${
                 rankedMode === "loop" && lineId
                   ? `&lineId=${encodeURIComponent(lineId)}`
                   : ""
@@ -1237,6 +1250,10 @@ function GameResult({
   onExit,
   onRetry,
   rankedSubmission,
+  selectedArena,
+  botName,
+  onArenaChange,
+  onBotNameChange,
   onPublishRanked,
   leaderboardHref,
 }: {
@@ -1256,6 +1273,10 @@ function GameResult({
   onExit?: () => void;
   onRetry: () => void;
   rankedSubmission?: RankedSubmissionState;
+  selectedArena: Arena;
+  botName: string;
+  onArenaChange?: (arena: Arena) => void;
+  onBotNameChange?: (name: string) => void;
   onPublishRanked?: () => void;
   leaderboardHref?: string;
 }) {
@@ -1456,23 +1477,56 @@ function GameResult({
       {/* 操作区不进截图视觉中心：放在卡外、弱化 */}
       <div className="share-card-actions">
         {onPublishRanked ? (
-          <button
-            type="button"
-            className="result-btn result-btn-rank"
-            disabled={
-              rankedSubmission?.status === "submitting" ||
-              rankedSubmission?.status === "accepted"
-            }
-            onClick={onPublishRanked}
-          >
-            {rankedSubmission?.status === "submitting"
-              ? "正在发到排行榜…"
-              : rankedSubmission?.status === "accepted"
-                ? "已发到排行榜"
-                : rankedSubmission?.status === "error"
-                  ? "重试发到排行榜"
-                  : "发到排行榜"}
-          </button>
+          <>
+            {/* 赛道选择 */}
+            {rankedSubmission?.status !== "accepted" && (
+              <div className="arena-selector">
+                <button
+                  type="button"
+                  className={`arena-btn ${selectedArena === "human" ? "active" : ""}`}
+                  onClick={() => onArenaChange?.("human")}
+                >
+                  人类榜
+                </button>
+                <button
+                  type="button"
+                  className={`arena-btn ${selectedArena === "ai" ? "active" : ""}`}
+                  onClick={() => onArenaChange?.("ai")}
+                >
+                  AI 竞技场
+                </button>
+              </div>
+            )}
+            {selectedArena === "ai" && rankedSubmission?.status !== "accepted" && (
+              <input
+                className="arena-bot-name"
+                type="text"
+                value={botName}
+                onChange={(e) => onBotNameChange?.(e.target.value)}
+                placeholder="脚本名称（可选）"
+                maxLength={40}
+              />
+            )}
+            <button
+              type="button"
+              className="result-btn result-btn-rank"
+              disabled={
+                rankedSubmission?.status === "submitting" ||
+                rankedSubmission?.status === "accepted"
+              }
+              onClick={onPublishRanked}
+            >
+              {rankedSubmission?.status === "submitting"
+                ? "正在发到排行榜…"
+                : rankedSubmission?.status === "accepted"
+                  ? "已发到排行榜"
+                  : rankedSubmission?.status === "error"
+                    ? "重试发到排行榜"
+                    : selectedArena === "ai"
+                      ? "发到 AI 竞技场"
+                      : "发到排行榜"}
+            </button>
+          </>
         ) : null}
         <button type="button" className="result-btn result-btn-primary" onClick={onRetry}>
           再来一局

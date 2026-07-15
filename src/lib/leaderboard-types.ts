@@ -2,6 +2,7 @@ import type { InputMethod, ShuangpinScheme } from "./types";
 
 export type LeaderboardPeriod = "week" | "all";
 export type RankedMode = "loop" | "adventure";
+export type Arena = "human" | "ai";
 
 export const LEADERBOARD_RULESET_VERSIONS: Record<RankedMode, string> = {
   loop: "1",
@@ -25,13 +26,16 @@ export interface PublicPlayer {
 export interface RankedRun {
   runId: string;
   mode: RankedMode;
+  arena: Arena;
   expiresAt: number;
   rulesetVersion: string;
   player: PublicPlayer;
+  powChallenge: string | null;
 }
 
 export interface RankedFinishResult {
   status: "ranked" | "quarantined";
+  arena: Arena;
   score: number;
   baseScore: number;
   wpm: number;
@@ -40,6 +44,7 @@ export interface RankedFinishResult {
   targetUnits: number;
   elapsedMs: number;
   player: PublicPlayer;
+  botName: string | null;
   personalBest: {
     week: boolean;
     allTime: boolean;
@@ -61,6 +66,7 @@ export interface LeaderboardEntry {
   nickname: string;
   playerTag: string;
   scheme: ShuangpinScheme | null;
+  botName: string | null;
   score: number;
   baseScore: number;
   wpm: number;
@@ -74,6 +80,7 @@ export interface LeaderboardEntry {
 export interface LeaderboardResponse {
   board: {
     mode: RankedMode;
+    arena: Arena;
     city: string;
     cityName: string;
     lineId: string;

@@ -242,7 +242,7 @@ export default function Home() {
               线路一览
             </Link>
             <Link
-              href={`/leaderboard/${selectedCity}?mode=adventure&method=${settings.inputMethod}&period=week`}
+              href={`/leaderboard/${selectedCity}?arena=human&mode=adventure&method=${settings.inputMethod}&period=week`}
               className="sub-mode-btn rank"
               title="查看排行榜"
             >

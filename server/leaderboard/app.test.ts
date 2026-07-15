@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { afterEach, describe, it } from "node:test";
 import {
   ADVENTURE_MIN_TARGET_UNITS,
@@ -65,13 +66,14 @@ async function createAdventureRun(
   const response = await app.request("/api/leaderboard/v1/runs", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      city: "shenzhen",
-      lineId: "1",
-      mode: "adventure",
-      inputMethod: "quanpin",
-      stationNames,
-    }),
+      body: JSON.stringify({
+        city: "shenzhen",
+        lineId: "1",
+        mode: "adventure",
+        arena: "ai",
+        inputMethod: "quanpin",
+        stationNames,
+      }),
   });
   assert.equal(response.status, 201);
   const cookie = response.headers.get("set-cookie")?.split(";")[0];
@@ -79,6 +81,15 @@ async function createAdventureRun(
   const run = (await response.json()) as RankedRun;
   assert.equal(run.mode, "adventure");
   return { cookie, run };
+}
+
+function solvePow(challenge: string): string {
+  for (let nonce = 0; ; nonce++) {
+    const hash = createHash("sha256")
+      .update(`${challenge}:${nonce}`)
+      .digest("hex");
+    if (hash.startsWith("0")) return String(nonce);
+  }
 }
 
 function firstStationEvents(): RankedInputEvent[] {
@@ -230,7 +241,7 @@ describe("leaderboard API", () => {
           Cookie: longer.cookie,
           "Idempotency-Key": "adventure-longer-0001",
         },
-        body: JSON.stringify({ events: longerEvents }),
+        body: JSON.stringify({ events: longerEvents, powSolution: solvePow(longer.run.powChallenge!) }),
       }
     );
     assert.equal(longerFinish.status, 200);
@@ -247,13 +258,13 @@ describe("leaderboard API", () => {
           Cookie: shorter.cookie,
           "Idempotency-Key": "adventure-shorter-0002",
         },
-        body: JSON.stringify({ events: shorterEvents }),
+        body: JSON.stringify({ events: shorterEvents, powSolution: solvePow(shorter.run.powChallenge!) }),
       }
     );
     assert.equal(shorterFinish.status, 200);
 
     const boardResponse = await app.request(
-      "/api/leaderboard/v1/entries?mode=adventure&city=shenzhen&method=quanpin&period=week&limit=50"
+      "/api/leaderboard/v1/entries?arena=ai&mode=adventure&city=shenzhen&method=quanpin&period=week&limit=50"
     );
     assert.equal(boardResponse.status, 200);
     const board = (await boardResponse.json()) as LeaderboardResponse;
@@ -267,12 +278,12 @@ describe("leaderboard API", () => {
     assert.ok(board.items[0].targetUnits >= ADVENTURE_MIN_TARGET_UNITS.quanpin);
 
     const firstPageResponse = await app.request(
-      "/api/leaderboard/v1/entries?mode=adventure&city=shenzhen&method=quanpin&period=week&limit=1"
+      "/api/leaderboard/v1/entries?arena=ai&mode=adventure&city=shenzhen&method=quanpin&period=week&limit=1"
     );
     const firstPage = (await firstPageResponse.json()) as LeaderboardResponse;
     assert.ok(firstPage.nextCursor);
     const secondPageResponse = await app.request(
-      `/api/leaderboard/v1/entries?mode=adventure&city=shenzhen&method=quanpin&period=week&limit=1&cursor=${encodeURIComponent(firstPage.nextCursor)}`
+      `/api/leaderboard/v1/entries?arena=ai&mode=adventure&city=shenzhen&method=quanpin&period=week&limit=1&cursor=${encodeURIComponent(firstPage.nextCursor)}`
     );
     const secondPage = (await secondPageResponse.json()) as LeaderboardResponse;
     assert.equal(secondPage.items[0].rank, 2);

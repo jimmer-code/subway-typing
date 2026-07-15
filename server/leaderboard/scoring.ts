@@ -8,6 +8,7 @@ import {
 import { countAdventureTargetUnits } from "../../src/lib/adventure-ranking";
 import { getLineData } from "../../src/lib/metro-data";
 import type {
+  Arena,
   RankedInputEvent,
   RankedMode,
 } from "../../src/lib/leaderboard-types";
@@ -29,6 +30,7 @@ export class ReplayValidationError extends Error {
 
 export interface ReplayRankedRunInput {
   mode: RankedMode;
+  arena?: Arena;
   city: string;
   lineId: string;
   stationNames?: string[];
@@ -226,7 +228,9 @@ export function replayRankedRun(input: ReplayRankedRunInput): ReplayedScore {
   const score = Math.round(scoreRaw);
 
   let suspiciousReason: string | null = null;
-  if (wpm > 1_500) suspiciousReason = "impossible_speed";
+  const arena: Arena = input.arena ?? "human";
+  // Human arena: 500 WPM cap. AI arena: no limit.
+  if (arena === "human" && wpm > 550) suspiciousReason = "impossible_speed";
   if (completedLine && elapsedMs < 1_000 && correctKeys >= 20) {
     suspiciousReason = "impossible_completion_time";
   }
