@@ -1,5 +1,10 @@
 export function generateStaticParams() {
-  return [{ city: "shenzhen" }];
+  return [
+    { city: "shenzhen" },
+    { city: "beijing" },
+    { city: "shanghai" },
+    { city: "guangzhou" },
+  ];
 }
 
 export default function LinesCityLayout({

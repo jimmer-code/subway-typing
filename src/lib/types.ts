@@ -27,7 +27,8 @@ export interface CityData {
   transfers: TransferInfo[];
 }
 
-export type InputMethod = "quanpin" | "shuangpin";
+/** quanpin=全拼字母 · shuangpin=双拼键 · hanzi=站名汉字（系统输入法） */
+export type InputMethod = "quanpin" | "shuangpin" | "hanzi";
 export type ShuangpinScheme =
   | "xiaohe"
   | "ziranma"

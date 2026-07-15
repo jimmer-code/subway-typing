@@ -1,9 +1,23 @@
 import shenzhenData from "@/data/shenzhen-metro.json";
+import beijingData from "@/data/beijing-metro.json";
+import shanghaiData from "@/data/shanghai-metro.json";
+import guangzhouData from "@/data/guangzhou-metro.json";
 import type { CityData, MetroLine, Station, TransferInfo } from "./types";
 
 const cityMap: Record<string, CityData> = {
   shenzhen: shenzhenData as CityData,
+  beijing: beijingData as CityData,
+  shanghai: shanghaiData as CityData,
+  guangzhou: guangzhouData as CityData,
 };
+
+/** 首页城市切换顺序（与 densyatyping 左上角一致） */
+export const CITY_ORDER = [
+  { id: "shenzhen", name: "深圳" },
+  { id: "beijing", name: "北京" },
+  { id: "shanghai", name: "上海" },
+  { id: "guangzhou", name: "广州" },
+] as const;
 
 export function getCityData(cityPinyin: string): CityData | undefined {
   return cityMap[cityPinyin];

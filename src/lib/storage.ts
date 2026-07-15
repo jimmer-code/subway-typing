@@ -3,6 +3,29 @@ import type { UnlockedData, PlayResult, GameMode } from "./types";
 const STORAGE_KEY = "subway-typing:unlocked";
 const THEME_KEY = "subway-typing:theme";
 const SETTINGS_KEY = "subway-typing:settings";
+const CITY_KEY = "subway-typing:city";
+
+export function getSelectedCity(): string {
+  if (typeof window === "undefined") return "shenzhen";
+  try {
+    const c = localStorage.getItem(CITY_KEY);
+    if (c && ["shenzhen", "beijing", "shanghai", "guangzhou"].includes(c)) {
+      return c;
+    }
+  } catch {
+    // ignore
+  }
+  return "shenzhen";
+}
+
+export function setSelectedCity(city: string): void {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(CITY_KEY, city);
+  } catch {
+    // ignore
+  }
+}
 
 export function getUnlockedData(): UnlockedData {
   if (typeof window === "undefined") {
@@ -44,6 +67,11 @@ export function saveUnlockedData(data: UnlockedData): void {
   }
 }
 
+/** 线路通关键：city:lineId，如 shenzhen:1 */
+export function clearedLineKey(city: string, lineId: string): string {
+  return `${city}:${lineId}`;
+}
+
 export function unlockStation(
   stationName: string,
   lineId: string
@@ -52,11 +80,45 @@ export function unlockStation(
   if (!data.unlockedStations.includes(stationName)) {
     data.unlockedStations.push(stationName);
   }
+  // 兼容旧数据：也写入裸 lineId；新逻辑用 city:lineId
+  if (lineId && !data.unlockedLines.includes(lineId)) {
+    data.unlockedLines.push(lineId);
+  }
+  saveUnlockedData(data);
+  return data;
+}
+
+/** 标记某城某线路已通关（环线/冒险打完整条线）→ 首页地图点亮官方色 */
+export function clearLine(city: string, lineId: string): UnlockedData {
+  const data = getUnlockedData();
+  const key = clearedLineKey(city, lineId);
+  if (!data.unlockedLines.includes(key)) {
+    data.unlockedLines.push(key);
+  }
+  // 同时保留裸 id，方便旧 UI
   if (!data.unlockedLines.includes(lineId)) {
     data.unlockedLines.push(lineId);
   }
   saveUnlockedData(data);
   return data;
+}
+
+/** 当前城市已点亮的线路 id 列表 */
+export function getClearedLineIds(city: string): string[] {
+  const data = getUnlockedData();
+  const prefix = `${city}:`;
+  const ids = new Set<string>();
+  for (const k of data.unlockedLines) {
+    if (k.startsWith(prefix)) {
+      ids.add(k.slice(prefix.length));
+    }
+  }
+  return [...ids];
+}
+
+export function isLineCleared(city: string, lineId: string): boolean {
+  const data = getUnlockedData();
+  return data.unlockedLines.includes(clearedLineKey(city, lineId));
 }
 
 export function recordPlayResult(result: PlayResult): UnlockedData {
@@ -97,7 +159,7 @@ export function setTheme(theme: "day" | "night"): void {
 }
 
 export interface GameSettings {
-  inputMethod: "quanpin" | "shuangpin";
+  inputMethod: "quanpin" | "shuangpin" | "hanzi";
   shuangpinScheme: string;
   soundEnabled: boolean;
   volume: number;
@@ -123,7 +185,12 @@ export function getSettings(): GameSettings {
         volume: 0,
       };
     }
-    return JSON.parse(raw) as GameSettings;
+    const parsed = JSON.parse(raw) as GameSettings;
+    const method = parsed.inputMethod;
+    if (method !== "quanpin" && method !== "shuangpin" && method !== "hanzi") {
+      parsed.inputMethod = "quanpin";
+    }
+    return parsed;
   } catch {
     return {
       inputMethod: "quanpin",

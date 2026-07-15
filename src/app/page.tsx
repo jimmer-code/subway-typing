@@ -2,12 +2,15 @@
 
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { getCityData } from "@/lib/metro-data";
+import { getCityData, CITY_ORDER } from "@/lib/metro-data";
 import {
   getSettings,
   saveSettings,
   getTheme,
   setTheme,
+  getSelectedCity,
+  setSelectedCity,
+  getClearedLineIds,
   type GameSettings,
 } from "@/lib/storage";
 import { schemeNames } from "@/lib/shuangpin";
@@ -22,11 +25,11 @@ export default function Home() {
     soundEnabled: false,
     volume: 0,
   });
+  const [selectedCity, setSelectedCityState] = useState("shenzhen");
+  const [clearedLineIds, setClearedLineIds] = useState<string[]>([]);
   const [mounted, setMounted] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
 
-  // 当前只做深圳
-  const selectedCity = "shenzhen";
   const cityData = getCityData(selectedCity);
   const settingsRef = useRef<HTMLDivElement>(null);
 
@@ -34,7 +37,23 @@ export default function Home() {
     setMounted(true);
     setThemeState(getTheme());
     setSettingsState(getSettings());
+    const city = getSelectedCity();
+    setSelectedCityState(city);
+    setClearedLineIds(getClearedLineIds(city));
   }, []);
+
+  // 切城时刷新已点亮线路；回首页时 localStorage 可能刚更新
+  useEffect(() => {
+    if (!mounted) return;
+    setClearedLineIds(getClearedLineIds(selectedCity));
+  }, [selectedCity, mounted]);
+
+  useEffect(() => {
+    if (!mounted) return;
+    const onFocus = () => setClearedLineIds(getClearedLineIds(selectedCity));
+    window.addEventListener("focus", onFocus);
+    return () => window.removeEventListener("focus", onFocus);
+  }, [selectedCity, mounted]);
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
@@ -54,13 +73,13 @@ export default function Home() {
   const totalLines = cityData?.lines.length ?? 0;
 
   const applyTheme = (next: Theme) => {
-    // 先写 DOM，再写 state，避免 Canvas / CSS 不同步
     setTheme(next);
     setThemeState(next);
   };
 
-  const toggleTheme = () => {
-    applyTheme(theme === "day" ? "night" : "day");
+  const selectCity = (id: string) => {
+    setSelectedCity(id);
+    setSelectedCityState(id);
   };
 
   const updateSettings = (partial: Partial<GameSettings>) => {
@@ -73,15 +92,19 @@ export default function Home() {
 
   return (
     <main className="home-root" style={{ position: "fixed", inset: 0, overflow: "hidden" }}>
-      {/* 全屏地图背景 */}
       <div className="reveal-bg" style={{ position: "fixed", inset: 0, zIndex: 0 }}>
-        {cityData && <HomeCanvas lines={cityData.lines} theme={theme} />}
+        {cityData && (
+          <HomeCanvas
+            key={selectedCity}
+            lines={cityData.lines}
+            theme={theme}
+            cityId={selectedCity}
+            clearedLineIds={clearedLineIds}
+          />
+        )}
         <div className="reveal-fade" />
       </div>
 
-      {/* 音量控件暂时隐藏，默认静音 — 以后再放出来 */}
-
-      {/* 右上：昼夜（音量隐藏后顶到原音量位置） */}
       <div
         className="theme-toggle"
         style={{ pointerEvents: "auto", top: 16 }}
@@ -113,7 +136,6 @@ export default function Home() {
         </button>
       </div>
 
-      {/* 右上：设置 */}
       <div ref={settingsRef} style={{ position: "fixed", top: 60, right: 16, zIndex: 4, pointerEvents: "auto" }}>
         <div
           style={{
@@ -176,6 +198,13 @@ export default function Home() {
                 >
                   双拼
                 </button>
+                <button
+                  type="button"
+                  className={`im-opt ${settings.inputMethod === "hanzi" ? "on" : ""}`}
+                  onClick={() => updateSettings({ inputMethod: "hanzi" })}
+                >
+                  汉字
+                </button>
               </div>
             </div>
             {settings.inputMethod === "shuangpin" && (
@@ -197,32 +226,47 @@ export default function Home() {
                 </select>
               </div>
             )}
+            {settings.inputMethod === "hanzi" && (
+              <p style={{ margin: 0, fontSize: 12, color: "var(--text-muted)", lineHeight: 1.5 }}>
+                使用系统输入法直接打站名汉字，例如「车公庄」「什刹海」。
+              </p>
+            )}
           </div>
         )}
       </div>
 
-      {/* 左上 Hero — 仅深圳，未开发功能全部隐藏 */}
+      {/* 左上 Hero + 城市切换 */}
       <div style={{ position: "fixed", top: 36, left: 30, zIndex: 3, pointerEvents: "auto" }}>
         <div className="country-switch" style={{ marginBottom: 12 }} role="group" aria-label="城市">
-          <button type="button" className="country-btn active" aria-pressed="true">
-            深圳
-          </button>
+          {CITY_ORDER.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              className={`country-btn ${selectedCity === c.id ? "active" : ""}`}
+              aria-pressed={selectedCity === c.id}
+              onClick={() => selectCity(c.id)}
+            >
+              {c.name}
+            </button>
+          ))}
         </div>
 
         <h1 className="home-title font-display">
           地铁<em>打字</em>
         </h1>
         <p className="home-lead">
-          深圳地铁 {totalLines} 条线路 · {totalStations}{" "}
-          个车站的真实站名，免费打字练习。支持全拼与双拼输入，在「坐地铁」的过程中提升打字速度。
+          {cityData?.city ?? ""}地铁 {totalLines} 条线路 · {totalStations}{" "}
+          个车站的真实站名，免费打字练习。支持全拼、双拼与汉字输入。
+          {clearedLineIds.length > 0
+            ? ` 已点亮 ${clearedLineIds.length} 条线路。`
+            : " 打完整条线路后会在地图上按官方色点亮。"}
         </p>
       </div>
 
-      {/* 底部 Dock — 对齐 densyatyping */}
       <div className="home-dock">
         <div className="home-dock-main">
           <div className="home-dock-controls">
-            <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+            <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
               <span className="im-label">输入方式</span>
               <div className="im-toggle">
                 <button
@@ -239,9 +283,15 @@ export default function Home() {
                 >
                   双拼
                 </button>
+                <button
+                  type="button"
+                  className={`im-opt ${settings.inputMethod === "hanzi" ? "on" : ""}`}
+                  onClick={() => updateSettings({ inputMethod: "hanzi" })}
+                >
+                  汉字
+                </button>
               </div>
             </div>
-            {/* 双拼时露出方案选择 */}
             {settings.inputMethod === "shuangpin" && (
               <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
                 <span className="im-label">双拼方案</span>

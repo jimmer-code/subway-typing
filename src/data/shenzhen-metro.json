@@ -171,8 +171,8 @@
         },
         {
           "name": "岗厦",
-          "pinyin": "gangsha",
-          "fullPinyin": "gang sha",
+          "pinyin": "gangxia",
+          "fullPinyin": "gang xia",
           "x": 6663.6,
           "y": 7282.6
         },
@@ -294,8 +294,8 @@
         },
         {
           "name": "湾厦",
-          "pinyin": "wansha",
-          "fullPinyin": "wan sha",
+          "pinyin": "wanxia",
+          "fullPinyin": "wan xia",
           "x": 3776.6,
           "y": 8380.8
         },
@@ -413,8 +413,8 @@
         },
         {
           "name": "岗厦北",
-          "pinyin": "gangshabei",
-          "fullPinyin": "gang sha bei",
+          "pinyin": "gangxiabei",
+          "fullPinyin": "gang xia bei",
           "x": 6661.3,
           "y": 7143.3
         },
@@ -538,8 +538,8 @@
         },
         {
           "name": "石厦",
-          "pinyin": "shisha",
-          "fullPinyin": "shi sha",
+          "pinyin": "shixia",
+          "fullPinyin": "shi xia",
           "x": 6341.3,
           "y": 7598.4
         },
@@ -886,8 +886,8 @@
         },
         {
           "name": "民乐",
-          "pinyin": "minyue",
-          "fullPinyin": "min yue",
+          "pinyin": "minle",
+          "fullPinyin": "min le",
           "x": 6230.7,
           "y": 5693.9
         },
@@ -963,8 +963,8 @@
         },
         {
           "name": "长湖",
-          "pinyin": "zhanghu",
-          "fullPinyin": "zhang hu",
+          "pinyin": "changhu",
+          "fullPinyin": "chang hu",
           "x": 6141.7,
           "y": 2574.8
         },
@@ -977,8 +977,8 @@
         },
         {
           "name": "松元厦",
-          "pinyin": "songyuansha",
-          "fullPinyin": "song yuan sha",
+          "pinyin": "songyuanxia",
+          "fullPinyin": "song yuan xia",
           "x": 6589.6,
           "y": 2300.5
         },
@@ -1163,8 +1163,8 @@
         },
         {
           "name": "长岭陂",
-          "pinyin": "zhanglingbei",
-          "fullPinyin": "zhang ling bei",
+          "pinyin": "changlingpi",
+          "fullPinyin": "chang ling pi",
           "x": 5377.2,
           "y": 5553.3
         },
@@ -1433,8 +1433,8 @@
         },
         {
           "name": "长圳",
-          "pinyin": "zhangzhen",
-          "fullPinyin": "zhang zhen",
+          "pinyin": "changzhen",
+          "fullPinyin": "chang zhen",
           "x": 3606.1,
           "y": 2152.0
         },
@@ -1723,8 +1723,8 @@
         },
         {
           "name": "石厦",
-          "pinyin": "shisha",
-          "fullPinyin": "shi sha",
+          "pinyin": "shixia",
+          "fullPinyin": "shi xia",
           "x": 6341.3,
           "y": 7598.4
         },
@@ -1943,8 +1943,8 @@
         },
         {
           "name": "溪涌",
-          "pinyin": "xiyong",
-          "fullPinyin": "xi yong",
+          "pinyin": "xichong",
+          "fullPinyin": "xi chong",
           "x": 13186.7,
           "y": 5219.6
         }
@@ -2250,15 +2250,15 @@
         },
         {
           "name": "岗厦",
-          "pinyin": "gangsha",
-          "fullPinyin": "gang sha",
+          "pinyin": "gangxia",
+          "fullPinyin": "gang xia",
           "x": 6663.6,
           "y": 7282.6
         },
         {
           "name": "岗厦北",
-          "pinyin": "gangshabei",
-          "fullPinyin": "gang sha bei",
+          "pinyin": "gangxiabei",
+          "fullPinyin": "gang xia bei",
           "x": 6661.3,
           "y": 7143.3
         },
@@ -2563,8 +2563,8 @@
         },
         {
           "name": "岗厦北",
-          "pinyin": "gangshabei",
-          "fullPinyin": "gang sha bei",
+          "pinyin": "gangxiabei",
+          "fullPinyin": "gang xia bei",
           "x": 6661.3,
           "y": 7143.3
         },
@@ -2874,8 +2874,8 @@
         },
         {
           "name": "步涌",
-          "pinyin": "buyong",
-          "fullPinyin": "bu yong",
+          "pinyin": "buchong",
+          "fullPinyin": "bu chong",
           "x": 956.4,
           "y": 1303.3
         },
@@ -3279,8 +3279,8 @@
         },
         {
           "name": "岗厦北",
-          "pinyin": "gangshabei",
-          "fullPinyin": "gang sha bei",
+          "pinyin": "gangxiabei",
+          "fullPinyin": "gang xia bei",
           "x": 6661.3,
           "y": 7143.3
         }

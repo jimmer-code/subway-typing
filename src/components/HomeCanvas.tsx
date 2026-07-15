@@ -2,11 +2,15 @@
 
 import { useRef, useEffect, useCallback } from "react";
 import type { MetroLine } from "@/lib/types";
+import boundaryData from "@/data/shenzhen-boundary.json";
 
 interface HomeCanvasProps {
   lines: MetroLine[];
-  /** 显式传入主题，保证切换时立刻重绘（不只依赖 dataset） */
   theme?: "day" | "night";
+  /** 仅深圳绘制行政地界；其它城市只画线网 */
+  cityId?: string;
+  /** 已通关线路 id（打完整条线后点亮官方色） */
+  clearedLineIds?: string[];
 }
 
 interface Edge {
@@ -14,9 +18,27 @@ interface Edge {
   ay: number;
   bx: number;
   by: number;
-  color: string;
   dist: number;
   len: number;
+}
+
+/** 彩色通关线段（官方线路色） */
+interface ColoredSeg {
+  ax: number;
+  ay: number;
+  bx: number;
+  by: number;
+  color: string;
+  lineId: string;
+  /** 两端站 Dijkstra 距离，用于铺轨动画同步点亮 */
+  unlockDist: number;
+}
+
+type Pt = [number, number];
+
+interface LandPoly {
+  exterior: Pt[];
+  holes: Pt[][];
 }
 
 function isNightTheme(theme?: "day" | "night"): boolean {
@@ -25,19 +47,67 @@ function isNightTheme(theme?: "day" | "night"): boolean {
   return document.documentElement.dataset.theme === "night";
 }
 
-export default function HomeCanvas({ lines, theme }: HomeCanvasProps) {
+/** densyatyping 首页：淡陆地轮廓托底 + 单色灰轨嵌在地界内 */
+const COLORS = {
+  day: {
+    bg: "#f7f7f5",
+    // densya: --map-land #00000009 / --map-border #00000029，略加强使深圳轮廓可读
+    landFill: "rgba(0, 0, 0, 0.055)",
+    landStroke: "rgba(0, 0, 0, 0.18)",
+    landGlow: "rgba(0, 0, 0, 0.05)",
+    rail: "#c3cad1",
+    tip: "#9aa3ad",
+    dot: "#b0b6bd",
+    hub: "#8b939c",
+  },
+  night: {
+    bg: "#091421",
+    landFill: "rgba(91, 124, 154, 0.16)",
+    landStroke: "rgba(133, 165, 194, 0.32)",
+    landGlow: "rgba(91, 124, 154, 0.08)",
+    rail: "#627386",
+    tip: "#85a5c2",
+    dot: "#718196",
+    hub: "#9bb4cc",
+  },
+};
+
+const landPolygons = (boundaryData as unknown as { polygons: LandPoly[] })
+  .polygons;
+
+export default function HomeCanvas({
+  lines,
+  theme,
+  cityId = "shenzhen",
+  clearedLineIds = [],
+}: HomeCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animRef = useRef<number>(0);
   const startTimeRef = useRef(0);
   const edgesRef = useRef<Edge[]>([]);
-  const stationMapRef = useRef<Map<string, { x: number; y: number }>>(new Map());
+  const coloredSegsRef = useRef<ColoredSeg[]>([]);
+  const stationMapRef = useRef<
+    Map<string, { x: number; y: number; dist: number }>
+  >(new Map());
   const boundsRef = useRef({ minX: 0, maxX: 1, minY: 0, maxY: 1 });
+  const hubRef = useRef<{ name: string; x: number; y: number } | null>(null);
+  const maxEdgeDistRef = useRef(0);
   const animDoneRef = useRef(false);
   const themeRef = useRef(theme);
+  const showLandRef = useRef(cityId === "shenzhen");
+  const clearedRef = useRef<Set<string>>(new Set(clearedLineIds));
 
   useEffect(() => {
     themeRef.current = theme;
   }, [theme]);
+
+  useEffect(() => {
+    showLandRef.current = cityId === "shenzhen";
+  }, [cityId]);
+
+  useEffect(() => {
+    clearedRef.current = new Set(clearedLineIds);
+  }, [clearedLineIds]);
 
   const paint = useCallback((drawnDist: number) => {
     const canvas = canvasRef.current;
@@ -48,8 +118,10 @@ export default function HomeCanvas({ lines, theme }: HomeCanvasProps) {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const cw = window.innerWidth;
     const ch = window.innerHeight;
-    // 仅在尺寸变化时重置 buffer，避免每帧清空 DPR 变换
-    if (canvas.width !== Math.round(cw * dpr) || canvas.height !== Math.round(ch * dpr)) {
+    if (
+      canvas.width !== Math.round(cw * dpr) ||
+      canvas.height !== Math.round(ch * dpr)
+    ) {
       canvas.width = Math.round(cw * dpr);
       canvas.height = Math.round(ch * dpr);
       canvas.style.width = `${cw}px`;
@@ -60,30 +132,76 @@ export default function HomeCanvas({ lines, theme }: HomeCanvasProps) {
     const { minX, maxX, minY, maxY } = boundsRef.current;
     const edges = edgesRef.current;
     const stationMap = stationMapRef.current;
+    const hub = hubRef.current;
     const night = isNightTheme(themeRef.current);
+    const pal = night ? COLORS.night : COLORS.day;
 
-    const padding = 0.08;
+    // 视图：地铁网络 + 地界一起 fit（略偏上，底部给 dock）
+    const padX = 0.04;
+    const padTop = 0.05;
+    const padBottom = 0.16;
     const w = maxX - minX || 1;
     const h = maxY - minY || 1;
-    const scale = Math.min((cw * (1 - 2 * padding)) / w, (ch * (1 - 2 * padding)) / h);
-    const offsetX = (cw - w * scale) / 2;
-    const offsetY = (ch - h * scale) / 2;
+    const scale = Math.min(
+      (cw * (1 - 2 * padX)) / w,
+      (ch * (1 - padTop - padBottom)) / h
+    );
+    const s = scale * 0.98;
+    const offsetX = (cw - w * s) / 2;
+    const offsetY =
+      ch * padTop + (ch * (1 - padTop - padBottom) - h * s) / 2;
 
     const project = (wx: number, wy: number) => ({
-      x: offsetX + (wx - minX) * scale,
-      y: offsetY + (wy - minY) * scale,
+      x: offsetX + (wx - minX) * s,
+      y: offsetY + (wy - minY) * s,
     });
 
     c.clearRect(0, 0, cw, ch);
-    c.fillStyle = night ? "#091421" : "#f7f7f5";
+    c.fillStyle = pal.bg;
     c.fillRect(0, 0, cw, ch);
 
-    // 夜间线网稍提亮，白天保持淡
-    const lineAlpha = night ? 0.32 : 0.18;
-    const dotAlpha = night ? 0.45 : 0.3;
+    // ── 1) 地界（目前仅深圳有行政轮廓数据）──
+    c.lineJoin = "round";
+    c.lineCap = "round";
+    if (showLandRef.current && landPolygons.some((p) => p.exterior?.length)) {
+      c.beginPath();
+      for (const poly of landPolygons) {
+        if (!poly.exterior?.length) continue;
+        poly.exterior.forEach(([wx, wy], i) => {
+          const p = project(wx, wy);
+          if (i === 0) c.moveTo(p.x, p.y);
+          else c.lineTo(p.x, p.y);
+        });
+        c.closePath();
+        for (const hole of poly.holes ?? []) {
+          hole.forEach(([wx, wy], i) => {
+            const p = project(wx, wy);
+            if (i === 0) c.moveTo(p.x, p.y);
+            else c.lineTo(p.x, p.y);
+          });
+          c.closePath();
+        }
+      }
+      c.fillStyle = pal.landFill;
+      c.fill("evenodd");
+      c.strokeStyle = pal.landGlow;
+      c.lineWidth = 5.5;
+      c.globalAlpha = 1;
+      c.stroke();
+      c.strokeStyle = pal.landStroke;
+      c.lineWidth = 1.25;
+      c.stroke();
+    }
 
+    // ── 2) 地铁：从枢纽 Dijkstra 单色铺轨 ──
+    const lineW = 2.2;
     for (const edge of edges) {
-      const t = (drawnDist - edge.dist) / (edge.len || 1);
+      const t =
+        edge.len > 0
+          ? (drawnDist - edge.dist) / edge.len
+          : drawnDist >= edge.dist
+            ? 1
+            : 0;
       const clampedT = Math.max(0, Math.min(1, t));
       if (clampedT <= 0) continue;
 
@@ -92,11 +210,10 @@ export default function HomeCanvas({ lines, theme }: HomeCanvasProps) {
       const ex = a.x + (b.x - a.x) * clampedT;
       const ey = a.y + (b.y - a.y) * clampedT;
 
-      c.strokeStyle = edge.color;
-      c.lineWidth = 1.35;
-      c.globalAlpha = lineAlpha;
-      c.lineCap = "round";
-      c.lineJoin = "round";
+      const growing = clampedT < 1;
+      c.strokeStyle = growing ? pal.tip : pal.rail;
+      c.globalAlpha = growing ? 0.95 : 0.78;
+      c.lineWidth = growing ? lineW + 0.35 : lineW;
       c.setLineDash([]);
       c.beginPath();
       c.moveTo(a.x, a.y);
@@ -104,124 +221,284 @@ export default function HomeCanvas({ lines, theme }: HomeCanvasProps) {
       c.stroke();
     }
 
-    c.globalAlpha = dotAlpha;
-    c.fillStyle = night ? "#718196" : "#c4c4c4";
-    for (const [, coords] of stationMap) {
-      const p = project(coords.x, coords.y);
+    // ── 2b) 已通关线路：官方色点亮（叠在灰轨上）──
+    const cleared = clearedRef.current;
+    if (cleared.size > 0) {
+      for (const seg of coloredSegsRef.current) {
+        if (!cleared.has(seg.lineId)) continue;
+        if (seg.unlockDist > drawnDist) continue;
+        const a = project(seg.ax, seg.ay);
+        const b = project(seg.bx, seg.by);
+        c.strokeStyle = seg.color;
+        c.globalAlpha = night ? 0.88 : 0.92;
+        c.lineWidth = lineW + 0.9;
+        c.lineCap = "round";
+        c.lineJoin = "round";
+        c.beginPath();
+        c.moveTo(a.x, a.y);
+        c.lineTo(b.x, b.y);
+        c.stroke();
+      }
+    }
+
+    // ── 3) 已到达站点 ──
+    for (const [, st] of stationMap) {
+      if (st.dist > drawnDist) continue;
+      const p = project(st.x, st.y);
+      const isHub = hub && st.x === hub.x && st.y === hub.y;
+
+      c.globalAlpha = 0.95;
+      c.fillStyle = night ? "#0b1522" : "#ffffff";
       c.beginPath();
-      c.arc(p.x, p.y, 2, 0, Math.PI * 2);
+      c.arc(p.x, p.y, isHub ? 4 : 2.5, 0, Math.PI * 2);
+      c.fill();
+
+      c.globalAlpha = isHub ? 1 : 0.78;
+      c.fillStyle = isHub ? pal.hub : pal.dot;
+      c.beginPath();
+      c.arc(p.x, p.y, isHub ? 2.2 : 1.35, 0, Math.PI * 2);
       c.fill();
     }
+
+    // 枢纽脉冲
+    if (hub && drawnDist < maxEdgeDistRef.current) {
+      const p = project(hub.x, hub.y);
+      const pulse = 0.3 + 0.22 * Math.sin(performance.now() / 280);
+      c.globalAlpha = pulse;
+      c.strokeStyle = pal.tip;
+      c.lineWidth = 1.15;
+      c.beginPath();
+      c.arc(
+        p.x,
+        p.y,
+        6.5 + 1.8 * Math.sin(performance.now() / 280),
+        0,
+        Math.PI * 2
+      );
+      c.stroke();
+    }
+
     c.globalAlpha = 1;
   }, []);
 
-  // 构建图数据（lines 变化时）
+  // 建图 + 计算视图 bounds（地铁 ∪ 地界）
   useEffect(() => {
-    const stationMap = new Map<string, { x: number; y: number }>();
+    const stationMap = new Map<
+      string,
+      { x: number; y: number; dist: number }
+    >();
     for (const line of lines) {
       for (const s of line.stations) {
         if (s.x != null && !stationMap.has(s.name)) {
-          stationMap.set(s.name, { x: s.x, y: s.y! });
+          stationMap.set(s.name, { x: s.x, y: s.y!, dist: Infinity });
         }
       }
     }
     if (stationMap.size === 0) {
       edgesRef.current = [];
       stationMapRef.current = stationMap;
+      hubRef.current = null;
       return;
     }
 
     const xs = [...stationMap.values()].map((s) => s.x);
     const ys = [...stationMap.values()].map((s) => s.y);
-    boundsRef.current = {
-      minX: Math.min(...xs),
-      maxX: Math.max(...xs),
-      minY: Math.min(...ys),
-      maxY: Math.max(...ys),
-    };
+    let minX = Math.min(...xs);
+    let maxX = Math.max(...xs);
+    let minY = Math.min(...ys);
+    let maxY = Math.max(...ys);
 
-    const edges: Edge[] = [];
-    for (const line of lines) {
-      for (let i = 0; i < line.stations.length - 1; i++) {
-        const s1 = line.stations[i];
-        const s2 = line.stations[i + 1];
-        if (s1.x != null && s2.x != null) {
-          const len = Math.hypot(s2.x - s1.x, (s2.y ?? 0) - (s1.y ?? 0));
-          edges.push({
-            ax: s1.x,
-            ay: s1.y!,
-            bx: s2.x,
-            by: s2.y!,
-            color: line.color,
-            dist: 0,
-            len,
-          });
+    if (cityId === "shenzhen") {
+      // 并入深圳地界：略留地铁权重，避免极端飞地挤线网
+      const metroW = maxX - minX || 1;
+      const metroH = maxY - minY || 1;
+      const softMaxX = maxX + metroW * 0.42;
+      const softMinX = minX - metroW * 0.28;
+      const softMaxY = maxY + metroH * 0.32;
+      const softMinY = minY - metroH * 0.28;
+
+      for (const poly of landPolygons) {
+        for (const [x, y] of poly.exterior) {
+          if (x < softMinX || x > softMaxX || y < softMinY || y > softMaxY)
+            continue;
+          minX = Math.min(minX, x);
+          maxX = Math.max(maxX, x);
+          minY = Math.min(minY, y);
+          maxY = Math.max(maxY, y);
         }
       }
     }
 
-    const firstStation = lines[0]?.stations[0];
-    if (!firstStation?.x) {
-      edgesRef.current = edges;
-      stationMapRef.current = stationMap;
-      return;
+    const padX = (maxX - minX) * 0.03;
+    const padY = (maxY - minY) * 0.03;
+    boundsRef.current = {
+      minX: minX - padX,
+      maxX: maxX + padX,
+      minY: minY - padY,
+      maxY: maxY + padY,
+    };
+
+    // 枢纽：各城换乘核心 → 否则几何中心
+    const preferredHubs = [
+      // 深圳
+      "车公庙",
+      "福田",
+      "会展中心",
+      "购物公园",
+      "市民中心",
+      // 北京
+      "国贸",
+      "西直门",
+      "东直门",
+      "宋家庄",
+      "海淀黄庄",
+      // 上海
+      "人民广场",
+      "世纪大道",
+      "徐家汇",
+      "静安寺",
+      "南京东路",
+      // 广州
+      "体育西路",
+      "公园前",
+      "广州东站",
+      "珠江新城",
+      "客村",
+    ];
+    let hubName: string | null = null;
+    for (const n of preferredHubs) {
+      if (stationMap.has(n)) {
+        hubName = n;
+        break;
+      }
+    }
+    if (!hubName) {
+      const cx = xs.reduce((a, b) => a + b, 0) / xs.length;
+      const cy = ys.reduce((a, b) => a + b, 0) / ys.length;
+      let best = Infinity;
+      for (const [name, st] of stationMap) {
+        const d = Math.hypot(st.x - cx, st.y - cy);
+        if (d < best) {
+          best = d;
+          hubName = name;
+        }
+      }
+    }
+    const hub = stationMap.get(hubName!)!;
+    hubRef.current = { name: hubName!, x: hub.x, y: hub.y };
+
+    const adj = new Map<string, { to: string; w: number }[]>();
+    const undirected: {
+      a: string;
+      b: string;
+      ax: number;
+      ay: number;
+      bx: number;
+      by: number;
+      len: number;
+    }[] = [];
+
+    for (const line of lines) {
+      for (let i = 0; i < line.stations.length - 1; i++) {
+        const s1 = line.stations[i];
+        const s2 = line.stations[i + 1];
+        if (s1.x == null || s2.x == null) continue;
+        if (!stationMap.has(s1.name) || !stationMap.has(s2.name)) continue;
+        const len = Math.hypot(s2.x - s1.x, (s2.y ?? 0) - (s1.y ?? 0));
+        if (len <= 0) continue;
+        undirected.push({
+          a: s1.name,
+          b: s2.name,
+          ax: s1.x,
+          ay: s1.y!,
+          bx: s2.x,
+          by: s2.y!,
+          len,
+        });
+        if (!adj.has(s1.name)) adj.set(s1.name, []);
+        if (!adj.has(s2.name)) adj.set(s2.name, []);
+        adj.get(s1.name)!.push({ to: s2.name, w: len });
+        adj.get(s2.name)!.push({ to: s1.name, w: len });
+      }
     }
 
     const distMap = new Map<string, number>();
+    distMap.set(hubName!, 0);
     const queue: { name: string; dist: number }[] = [
-      { name: firstStation.name, dist: 0 },
+      { name: hubName!, dist: 0 },
     ];
-    distMap.set(firstStation.name, 0);
-
-    const adj = new Map<string, { neighbor: string; dist: number }[]>();
-    for (const line of lines) {
-      for (let i = 0; i < line.stations.length - 1; i++) {
-        const s1 = line.stations[i];
-        const s2 = line.stations[i + 1];
-        const d = Math.hypot(
-          (s2.x ?? 0) - (s1.x ?? 0),
-          (s2.y ?? 0) - (s1.y ?? 0)
-        );
-        if (!adj.has(s1.name)) adj.set(s1.name, []);
-        if (!adj.has(s2.name)) adj.set(s2.name, []);
-        adj.get(s1.name)!.push({ neighbor: s2.name, dist: d });
-        adj.get(s2.name)!.push({ neighbor: s1.name, dist: d });
-      }
-    }
-
     while (queue.length > 0) {
       queue.sort((a, b) => a.dist - b.dist);
-      const { name, dist } = queue.shift()!;
-      for (const { neighbor, dist: edgeDist } of adj.get(name) || []) {
-        const newDist = dist + edgeDist;
-        if (!distMap.has(neighbor) || newDist < distMap.get(neighbor)!) {
-          distMap.set(neighbor, newDist);
-          queue.push({ name: neighbor, dist: newDist });
+      const cur = queue.shift()!;
+      if (cur.dist > (distMap.get(cur.name) ?? Infinity)) continue;
+      for (const { to, w } of adj.get(cur.name) ?? []) {
+        const nd = cur.dist + w;
+        if (nd < (distMap.get(to) ?? Infinity)) {
+          distMap.set(to, nd);
+          queue.push({ name: to, dist: nd });
         }
       }
     }
 
-    const stationCoords = new Map(stationMap);
-    for (const edge of edges) {
-      let nameA: string | null = null;
-      let nameB: string | null = null;
-      for (const [name, coords] of stationCoords) {
-        if (Math.abs(coords.x - edge.ax) < 0.1 && Math.abs(coords.y - edge.ay) < 0.1)
-          nameA = name;
-        if (Math.abs(coords.x - edge.bx) < 0.1 && Math.abs(coords.y - edge.by) < 0.1)
-          nameB = name;
-      }
-      const dA = nameA ? distMap.get(nameA) ?? Infinity : Infinity;
-      const dB = nameB ? distMap.get(nameB) ?? Infinity : Infinity;
-      edge.dist = Math.min(dA, dB);
+    for (const [name, st] of stationMap) {
+      st.dist = distMap.get(name) ?? Infinity;
     }
 
+    const edges: Edge[] = [];
+    for (const e of undirected) {
+      const da = distMap.get(e.a) ?? Infinity;
+      const db = distMap.get(e.b) ?? Infinity;
+      if (da <= db) {
+        edges.push({
+          ax: e.ax,
+          ay: e.ay,
+          bx: e.bx,
+          by: e.by,
+          dist: da,
+          len: e.len,
+        });
+      } else {
+        edges.push({
+          ax: e.bx,
+          ay: e.by,
+          bx: e.ax,
+          by: e.ay,
+          dist: db,
+          len: e.len,
+        });
+      }
+    }
     edges.sort((a, b) => a.dist - b.dist);
     edgesRef.current = edges;
     stationMapRef.current = stationMap;
-  }, [lines]);
+    maxEdgeDistRef.current =
+      edges.length > 0
+        ? Math.max(...edges.map((e) => e.dist + e.len))
+        : 0;
 
-  // 铺轨动画 + resize；主题变化由另一个 effect 触发静态重绘
+    // 彩色通关线段：各线路几何 + 解锁距离
+    const colored: ColoredSeg[] = [];
+    for (const line of lines) {
+      for (let i = 0; i < line.stations.length - 1; i++) {
+        const s1 = line.stations[i];
+        const s2 = line.stations[i + 1];
+        if (s1.x == null || s2.x == null) continue;
+        const d1 = distMap.get(s1.name) ?? Infinity;
+        const d2 = distMap.get(s2.name) ?? Infinity;
+        colored.push({
+          ax: s1.x,
+          ay: s1.y!,
+          bx: s2.x,
+          by: s2.y!,
+          color: line.color,
+          lineId: line.id,
+          unlockDist: Math.max(d1, d2),
+        });
+      }
+    }
+    coloredSegsRef.current = colored;
+  }, [lines, cityId]);
+
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -229,14 +506,10 @@ export default function HomeCanvas({ lines, theme }: HomeCanvasProps) {
     const reducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
-    const DRAW_SPEED = 24000;
+    const DRAW_SPEED = 9000;
     startTimeRef.current = performance.now();
     animDoneRef.current = reducedMotion;
-
-    const maxDist =
-      edgesRef.current.length > 0
-        ? edgesRef.current[edgesRef.current.length - 1].dist + 10000
-        : 0;
+    const maxDist = maxEdgeDistRef.current + 800;
 
     function tick(now: number) {
       const elapsed = reducedMotion
@@ -249,26 +522,23 @@ export default function HomeCanvas({ lines, theme }: HomeCanvasProps) {
         animRef.current = requestAnimationFrame(tick);
       } else {
         animDoneRef.current = true;
-        paint(Infinity); // 最终满图
+        paint(Infinity);
       }
     }
 
     animRef.current = requestAnimationFrame(tick);
 
     const onResize = () => {
-      // 动画结束后 resize 也要重画满图
-      if (animDoneRef.current) {
-        paint(Infinity);
+      if (animDoneRef.current) paint(Infinity);
+      else {
+        const elapsed = (performance.now() - startTimeRef.current) / 1000;
+        paint(elapsed * DRAW_SPEED);
       }
     };
     window.addEventListener("resize", onResize);
 
-    // 监听 html[data-theme]（layout 脚本 / 其它页面切主题时也能同步）
     const mo = new MutationObserver(() => {
-      if (animDoneRef.current) {
-        paint(Infinity);
-      }
-      // 动画进行中下一帧会读到新 theme，无需额外处理
+      if (animDoneRef.current) paint(Infinity);
     });
     mo.observe(document.documentElement, {
       attributes: true,
@@ -282,14 +552,9 @@ export default function HomeCanvas({ lines, theme }: HomeCanvasProps) {
     };
   }, [lines, paint]);
 
-  // React 侧 theme prop 变化 → 立即重绘（不重跑铺轨动画）
   useEffect(() => {
-    if (!animDoneRef.current && edgesRef.current.length === 0) return;
-    // 动画中：下一帧会吃到新 theme；结束后：立刻重画
-    if (animDoneRef.current) {
-      paint(Infinity);
-    }
-  }, [theme, paint]);
+    if (animDoneRef.current) paint(Infinity);
+  }, [theme, paint, clearedLineIds]);
 
   return (
     <canvas

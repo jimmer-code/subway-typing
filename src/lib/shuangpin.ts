@@ -1,111 +1,410 @@
 import type { ShuangpinScheme } from "./types";
 
-export interface ShuangpinMap {
-  [key: string]: string;
+/**
+ * 双拼方案表 — 数据源：BlueSky-07/Shuang（api.ihint.me/shuang）+ Rime flypy
+ * 结构：
+ *   sheng: 全拼声母 → 键
+ *   yun:   全拼韵母 → 键（或首选键；多选取第一个）
+ *   zero:  零声母音节 → 双键
+ */
+
+export interface SchemeDetail {
+  sheng: Record<string, string>;
+  yun: Record<string, string>;
+  zero: Record<string, string>;
 }
 
-/** 键 → 声母（小鹤系） */
-const xiaoheSheng: ShuangpinMap = {
-  q: "q", w: "w", e: "e", r: "r", t: "t",
-  y: "y", u: "sh", i: "ch", o: "o", p: "p",
-  a: "a", s: "s", d: "d", f: "f", g: "g",
-  h: "h", j: "j", k: "k", l: "l",
-  z: "z", x: "x", c: "c", v: "zh", b: "b",
-  n: "n", m: "m",
+function pickKey(v: string | string[]): string {
+  return Array.isArray(v) ? v[0] : v;
+}
+
+/** 通用：单字母声母 + 三双声母 */
+const shengBase = {
+  b: "b",
+  c: "c",
+  d: "d",
+  f: "f",
+  g: "g",
+  h: "h",
+  j: "j",
+  k: "k",
+  l: "l",
+  m: "m",
+  n: "n",
+  p: "p",
+  q: "q",
+  r: "r",
+  s: "s",
+  t: "t",
+  w: "w",
+  x: "x",
+  y: "y",
+  z: "z",
+} as const;
+
+/** 小鹤：zh=v ch=i sh=u */
+const xiaohe: SchemeDetail = {
+  sheng: { ...shengBase, zh: "v", ch: "i", sh: "u" },
+  yun: {
+    a: "a",
+    ai: "d",
+    an: "j",
+    ang: "h",
+    ao: "c",
+    e: "e",
+    ei: "w",
+    en: "f",
+    eng: "g",
+    er: "r",
+    i: "i",
+    ia: "x",
+    ian: "m",
+    iang: "l",
+    iao: "n",
+    ie: "p",
+    in: "b",
+    ing: "k",
+    iong: "s",
+    iu: "q",
+    o: "o",
+    ong: "s",
+    ou: "z",
+    u: "u",
+    ua: "x",
+    uai: "k",
+    uan: "r",
+    uang: "l",
+    ue: "t",
+    ui: "v",
+    un: "y",
+    uo: "o",
+    v: "v",
+    ve: "t",
+    // ü 系列归一
+    ü: "v",
+    üe: "t",
+    ün: "y",
+    üan: "r",
+  },
+  // 小鹤零声母：单字母韵母双写；双字母保持全拼；三字母首字母+韵母键
+  zero: {
+    a: "aa",
+    ai: "ai",
+    an: "an",
+    ang: "ah",
+    ao: "ao",
+    e: "ee",
+    ei: "ei",
+    en: "en",
+    eng: "eg",
+    er: "er",
+    o: "oo",
+    ou: "ou",
+  },
 };
 
-/**
- * 键 → 韵母（小鹤）
- * 注意：部分键有多韵母，反向映射时按最长匹配单独处理
- */
-const xiaoheYun: ShuangpinMap = {
-  q: "iu", w: "ia", e: "e", r: "uan", t: "ue",
-  y: "uai", u: "u", i: "i", o: "uo", p: "un",
-  a: "a", s: "ong", d: "iang", f: "en", g: "eng",
-  h: "ang", j: "an", k: "ao", l: "ai",
-  z: "ei", x: "ie", c: "iao", v: "ui", b: "ou",
-  n: "in", m: "ian",
+/** 自然码 */
+const ziranma: SchemeDetail = {
+  sheng: { ...shengBase, zh: "v", ch: "i", sh: "u" },
+  yun: {
+    a: "a",
+    ai: "l",
+    an: "j",
+    ang: "h",
+    ao: "k",
+    e: "e",
+    ei: "z",
+    en: "f",
+    eng: "g",
+    er: "r",
+    i: "i",
+    ia: "w",
+    ian: "m",
+    iang: "d",
+    iao: "c",
+    ie: "x",
+    in: "n",
+    ing: "y",
+    iong: "s",
+    iu: "q",
+    o: "o",
+    ong: "s",
+    ou: "b",
+    u: "u",
+    ua: "w",
+    uai: "y",
+    uan: "r",
+    uang: "d",
+    ue: "t",
+    ui: "v",
+    un: "p",
+    uo: "o",
+    v: "v",
+    ve: "t",
+    ü: "v",
+    üe: "t",
+    ün: "p",
+    üan: "r",
+  },
+  zero: {
+    a: "aa",
+    ai: "ai",
+    an: "an",
+    ang: "ah",
+    ao: "ao",
+    e: "ee",
+    ei: "ei",
+    en: "en",
+    eng: "eg",
+    er: "er",
+    o: "oo",
+    ou: "ou",
+  },
 };
 
-/** 小鹤：韵母 → 键（含同键多韵） */
-const xiaoheYunReverse: Record<string, string> = {
-  iu: "q",
-  ia: "w", ua: "w",
-  e: "e",
-  uan: "r", er: "r",
-  ue: "t", ve: "t", üe: "t",
-  uai: "y", ing: "y",
-  u: "u",
-  i: "i",
-  uo: "o", o: "o",
-  un: "p", ün: "p", vn: "p",
-  a: "a",
-  ong: "s", iong: "s",
-  iang: "d", uang: "d",
-  en: "f",
-  eng: "g",
-  ang: "h",
-  an: "j",
-  ao: "k",
-  ai: "l",
-  ei: "z",
-  ie: "x",
-  iao: "c",
-  ui: "v", ü: "v", v: "v",
-  ou: "b",
-  in: "n",
-  ian: "m",
+/** 搜狗双拼（ing 在 ;，零声母 o+韵母键；ü 在 y） */
+const sogou: SchemeDetail = {
+  sheng: { ...shengBase, zh: "v", ch: "i", sh: "u" },
+  yun: {
+    a: "a",
+    ai: "l",
+    an: "j",
+    ang: "h",
+    ao: "k",
+    e: "e",
+    ei: "z",
+    en: "f",
+    eng: "g",
+    er: "r",
+    i: "i",
+    ia: "w",
+    ian: "m",
+    iang: "d",
+    iao: "c",
+    ie: "x",
+    in: "n",
+    ing: ";",
+    iong: "s",
+    iu: "q",
+    o: "o",
+    ong: "s",
+    ou: "b",
+    u: "u",
+    ua: "w",
+    uai: "y",
+    uan: "r",
+    uang: "d",
+    ue: "t",
+    ui: "v",
+    un: "p",
+    uo: "o",
+    v: "y",
+    ve: "t",
+    ü: "y",
+    üe: "t",
+    ün: "p",
+    üan: "r",
+  },
+  zero: {
+    a: "oa",
+    ai: "ol",
+    an: "oj",
+    ang: "oh",
+    ao: "ok",
+    e: "oe",
+    ei: "oz",
+    en: "of",
+    eng: "og",
+    er: "or",
+    o: "oo",
+    ou: "ob",
+  },
 };
 
-/** 小鹤：零声母音节 → 双键 */
-const xiaoheZeroInitial: Record<string, string> = {
-  a: "aa", ai: "al", an: "aj", ang: "ah", ao: "ak",
-  e: "ee", ei: "ez", en: "ef", eng: "eg", er: "er",
-  o: "oo", ou: "ob",
-  // 实际小鹤零声母也常写作 oo/ou 等
+/** 微软双拼（与搜狗极近；ue 首选 t，ve 在 v） */
+const microsoft: SchemeDetail = {
+  sheng: { ...shengBase, zh: "v", ch: "i", sh: "u" },
+  yun: {
+    a: "a",
+    ai: "l",
+    an: "j",
+    ang: "h",
+    ao: "k",
+    e: "e",
+    ei: "z",
+    en: "f",
+    eng: "g",
+    er: "r",
+    i: "i",
+    ia: "w",
+    ian: "m",
+    iang: "d",
+    iao: "c",
+    ie: "x",
+    in: "n",
+    ing: ";",
+    iong: "s",
+    iu: "q",
+    o: "o",
+    ong: "s",
+    ou: "b",
+    u: "u",
+    ua: "w",
+    uai: "y",
+    uan: "r",
+    uang: "d",
+    ue: "t",
+    ui: "v",
+    un: "p",
+    uo: "o",
+    v: "y",
+    ve: "v",
+    ü: "y",
+    üe: "v",
+    ün: "p",
+    üan: "r",
+  },
+  zero: {
+    a: "oa",
+    ai: "ol",
+    an: "oj",
+    ang: "oh",
+    ao: "ok",
+    e: "oe",
+    ei: "oz",
+    en: "of",
+    eng: "og",
+    er: "or",
+    o: "oo",
+    ou: "ob",
+  },
 };
 
-const schemeMaps: Record<
-  ShuangpinScheme,
-  { sheng: ShuangpinMap; yun: ShuangpinMap; yunRev: Record<string, string>; zero: Record<string, string> }
-> = {
-  // 当前以小鹤为主；其它方案暂共用小鹤表（后续可补）
-  xiaohe: {
-    sheng: xiaoheSheng,
-    yun: xiaoheYun,
-    yunRev: xiaoheYunReverse,
-    zero: xiaoheZeroInitial,
+/** 拼音加加：zh=v ch=u sh=i */
+const pinyinjiajia: SchemeDetail = {
+  sheng: { ...shengBase, zh: "v", ch: "u", sh: "i" },
+  yun: {
+    a: "a",
+    ai: "s",
+    an: "f",
+    ang: "g",
+    ao: "d",
+    e: "e",
+    ei: "w",
+    en: "r",
+    eng: "t",
+    er: "q",
+    i: "i",
+    ia: "b",
+    ian: "j",
+    iang: "h",
+    iao: "k",
+    ie: "m",
+    in: "l",
+    ing: "q",
+    iong: "y",
+    iu: "n",
+    o: "o",
+    ong: "y",
+    ou: "p",
+    u: "u",
+    ua: "b",
+    uai: "x",
+    uan: "c",
+    uang: "h",
+    ue: "x",
+    ui: "v",
+    un: "z",
+    uo: "o",
+    v: "v",
+    ve: "x",
+    ü: "v",
+    üe: "x",
+    ün: "z",
+    üan: "c",
   },
-  ziranma: {
-    sheng: xiaoheSheng,
-    yun: xiaoheYun,
-    yunRev: xiaoheYunReverse,
-    zero: xiaoheZeroInitial,
+  zero: {
+    a: "aa",
+    ai: "as",
+    an: "af",
+    ang: "ag",
+    ao: "ad",
+    e: "ee",
+    ei: "ew",
+    en: "er",
+    eng: "et",
+    er: "eq",
+    o: "oo",
+    ou: "op",
   },
-  sogou: {
-    sheng: xiaoheSheng,
-    yun: xiaoheYun,
-    yunRev: xiaoheYunReverse,
-    zero: xiaoheZeroInitial,
+};
+
+/** 智能ABC：zh=a ch=e sh=v；零声母 o+韵母键 */
+const abc: SchemeDetail = {
+  sheng: { ...shengBase, zh: "a", ch: "e", sh: "v" },
+  yun: {
+    a: "a",
+    ai: "l",
+    an: "j",
+    ang: "h",
+    ao: "k",
+    e: "e",
+    ei: "q",
+    en: "f",
+    eng: "g",
+    er: "r",
+    i: "i",
+    ia: "d",
+    ian: "w",
+    iang: "t",
+    iao: "z",
+    ie: "x",
+    in: "c",
+    ing: "y",
+    iong: "s",
+    iu: "r",
+    o: "o",
+    ong: "s",
+    ou: "b",
+    u: "u",
+    ua: "d",
+    uai: "c",
+    uan: "p",
+    uang: "t",
+    ue: "m",
+    ui: "m",
+    un: "n",
+    uo: "o",
+    v: "v",
+    ve: "m",
+    ü: "v",
+    üe: "m",
+    ün: "n",
+    üan: "p",
   },
-  microsoft: {
-    sheng: xiaoheSheng,
-    yun: xiaoheYun,
-    yunRev: xiaoheYunReverse,
-    zero: xiaoheZeroInitial,
+  zero: {
+    a: "oa",
+    ai: "ol",
+    an: "oj",
+    ang: "oh",
+    ao: "ok",
+    e: "oe",
+    ei: "oq",
+    en: "of",
+    eng: "og",
+    er: "or",
+    o: "oo",
+    ou: "ob",
   },
-  pinyinjiajia: {
-    sheng: xiaoheSheng,
-    yun: xiaoheYun,
-    yunRev: xiaoheYunReverse,
-    zero: xiaoheZeroInitial,
-  },
-  abc: {
-    sheng: xiaoheSheng,
-    yun: xiaoheYun,
-    yunRev: xiaoheYunReverse,
-    zero: xiaoheZeroInitial,
-  },
+};
+
+const schemeMaps: Record<ShuangpinScheme, SchemeDetail> = {
+  xiaohe,
+  ziranma,
+  sogou,
+  microsoft,
+  pinyinjiajia,
+  abc,
 };
 
 export const schemeNames: Record<ShuangpinScheme, string> = {
@@ -122,15 +421,46 @@ export function getShuangpinMaps(scheme: ShuangpinScheme) {
 }
 
 const INITIALS_ORDER = [
-  "zh", "ch", "sh",
-  "b", "p", "m", "f", "d", "t", "n", "l",
-  "g", "k", "h", "j", "q", "x",
-  "r", "z", "c", "s", "y", "w",
+  "zh",
+  "ch",
+  "sh",
+  "b",
+  "p",
+  "m",
+  "f",
+  "d",
+  "t",
+  "n",
+  "l",
+  "g",
+  "k",
+  "h",
+  "j",
+  "q",
+  "x",
+  "r",
+  "z",
+  "c",
+  "s",
+  "y",
+  "w",
 ];
+
+/** 所有方案韵母并集，用于无空格全拼贪心拆分 */
+const ALL_FINALS = Array.from(
+  new Set(Object.values(schemeMaps).flatMap((s) => Object.keys(s.yun)))
+).sort((a, b) => b.length - a.length);
+
+function normalizeSyllable(s: string): string {
+  return s
+    .toLowerCase()
+    .replace(/[^a-züv]/g, "")
+    .replace(/ü/g, "v")
+    .replace(/u:/g, "v");
+}
 
 /** 拆分无空格音节：如 jichangdong → [ji, chang, dong] */
 export function splitSyllables(pinyin: string): string[] {
-  // 优先用 fullPinyin 空格；否则贪心拆
   const cleaned = pinyin.toLowerCase().trim();
   if (cleaned.includes(" ")) {
     return cleaned.split(/\s+/).filter(Boolean);
@@ -142,9 +472,7 @@ export function splitSyllables(pinyin: string): string[] {
     for (const init of INITIALS_ORDER) {
       if (!remaining.startsWith(init)) continue;
       const after = remaining.slice(init.length);
-      // 最长韵母优先
-      const finals = Object.keys(xiaoheYunReverse).sort((a, b) => b.length - a.length);
-      for (const fin of finals) {
+      for (const fin of ALL_FINALS) {
         if (after.startsWith(fin)) {
           syllables.push(init + fin);
           remaining = after.slice(fin.length);
@@ -153,7 +481,6 @@ export function splitSyllables(pinyin: string): string[] {
         }
       }
       if (matched) break;
-      // 单韵母 i/u/v/a/e/o
       if (after.length === 0) {
         syllables.push(init);
         remaining = "";
@@ -162,9 +489,7 @@ export function splitSyllables(pinyin: string): string[] {
       }
     }
     if (!matched) {
-      // 零声母
-      const finals = Object.keys(xiaoheYunReverse).sort((a, b) => b.length - a.length);
-      for (const fin of finals) {
+      for (const fin of ALL_FINALS) {
         if (remaining.startsWith(fin)) {
           syllables.push(fin);
           remaining = remaining.slice(fin.length);
@@ -181,124 +506,137 @@ export function splitSyllables(pinyin: string): string[] {
   return syllables;
 }
 
-function reverseSheng(shengPin: string, sheng: ShuangpinMap): string {
-  for (const [key, val] of Object.entries(sheng)) {
-    if (val === shengPin) return key;
+function splitInitialFinal(syl: string): { initial: string; final: string } {
+  const s = normalizeSyllable(syl);
+  for (const init of INITIALS_ORDER) {
+    if (s.startsWith(init) && s.length > init.length) {
+      return { initial: init, final: s.slice(init.length) };
+    }
   }
-  // 单字母声母 key===val
-  if (shengPin.length === 1) return shengPin;
-  return shengPin[0] ?? "";
+  return { initial: "", final: s };
 }
 
 /**
- * 单个全拼音节 → 双拼两键（或零声母特殊）
- * 例：chang → ih (i=ch, h=ang)；ji → ji；dong → ds
+ * 全拼韵母归一：处理 ü / ve / ue 等写法
+ * 输入已把 ü→v
+ */
+function normalizeFinal(final: string, initial: string): string {
+  let f = final;
+  // j/q/x/y 后 u 实际是 ü，但全拼常写作 u；双拼 ü 键另算
+  // 这里只处理明确的 v/ve/vn/van
+  if (f === "ue") {
+    // jue/que/xue → üe；但 due/tue/nue/lue 也是 üe 在现代汉语
+    f = "ve";
+  }
+  if (f === "u" && ["j", "q", "x", "y"].includes(initial)) {
+    // ju qu xu yu：全拼 u 对应 ü，小鹤/自然码韵母键仍是 u（ju=ju）
+    // 保持 u，不改成 v
+  }
+  if (f === "un" && ["j", "q", "x", "y"].includes(initial)) {
+    // jun 等：全拼 un，对应 ün；多数方案 un/ün 同键
+  }
+  if (f === "uan" && ["j", "q", "x", "y"].includes(initial)) {
+    // juan → üan，同 uan 键
+  }
+  return f;
+}
+
+/**
+ * 单个全拼音节 → 双拼两键
+ * 例（小鹤）：chang → ih；ji → ji；dong → ds；ying → yk
  */
 export function syllableToShuangpin(
   syllable: string,
   scheme: ShuangpinScheme = "xiaohe"
 ): string {
-  const { sheng, yunRev, zero } = schemeMaps[scheme];
-  const syl = syllable.toLowerCase().replace(/[^a-züv]/g, "").replace("ü", "v");
+  const maps = schemeMaps[scheme];
+  const raw = syllable.toLowerCase().trim();
+  const syl = normalizeSyllable(raw);
 
-  if (zero[syl]) return zero[syl];
-
-  // 拆声母
-  let initial = "";
-  let final = syl;
-  for (const init of INITIALS_ORDER) {
-    if (syl.startsWith(init) && syl.length > init.length) {
-      initial = init;
-      final = syl.slice(init.length);
-      break;
-    }
+  // 零声母：用原始/归一后的整音节查 zero 表
+  if (maps.zero[syl]) return maps.zero[syl];
+  // ang 等 zero 表用 ang，normalize 后仍是 ang
+  if (maps.zero[raw.replace(/[^a-z]/g, "")]) {
+    return maps.zero[raw.replace(/[^a-z]/g, "")];
   }
 
-  // y/w 当声母时韵母可能需要归一（小鹤 y+ing→yy 等）
+  const { initial, final: fin0 } = splitInitialFinal(syl);
   if (!initial) {
-    // 纯韵母
-    if (zero[syl]) return zero[syl];
-    const yKey = yunRev[syl];
-    if (yKey) {
-      // 零声母回退：双写韵母键或 oo 风格
-      return yKey + yKey;
-    }
-    return syl.slice(0, 2).padEnd(2, syl[0] ?? "a");
+    // 纯韵母兜底
+    if (maps.zero[fin0]) return maps.zero[fin0];
+    const yKey = maps.yun[fin0];
+    if (yKey) return yKey + yKey;
+    return (fin0 + fin0).slice(0, 2).padEnd(2, "a");
   }
 
-  const sKey = reverseSheng(initial, sheng);
-  let yKey = yunRev[final];
+  const final = normalizeFinal(fin0, initial);
+  const sKey = maps.sheng[initial] ?? initial[0] ?? "a";
 
-  // 小鹤特殊：ing → y, ua → w 等已在表中
+  let yKey = maps.yun[final];
+  // ve/ue 互通
+  if (!yKey && final === "ve") yKey = maps.yun.ue ?? maps.yun.ve;
+  if (!yKey && final === "ue") yKey = maps.yun.ve ?? maps.yun.ue;
+  // v / ü
+  if (!yKey && (final === "v" || final === "ü")) {
+    yKey = maps.yun.v ?? maps.yun.ü ?? "v";
+  }
   if (!yKey) {
-    // 兜底：取韵母首字母
     yKey = final[0] ?? "a";
   }
 
-  // 单韵母 o：声母+o 时 o 键既是声也是韵；小鹤 bo=bo
-  return sKey + yKey;
+  return sKey + pickKey(yKey);
 }
 
-/** 全拼（无空格或空格分音节）→ 双拼键序列（用户实际要敲的） */
+/** 全拼（空格分音节或连写）→ 双拼键序列 */
 export function quanpinToShuangpin(
   pinyin: string,
   scheme: ShuangpinScheme = "xiaohe"
 ): string {
-  // fullPinyin "ji chang dong" 更准
   const parts = pinyin.includes(" ")
     ? pinyin.toLowerCase().split(/\s+/).filter(Boolean)
     : splitSyllables(pinyin);
   return parts.map((s) => syllableToShuangpin(s, scheme)).join("");
 }
 
-/** 旧 API：双拼键序列 → 全拼（保留兼容） */
+/** 键 → 声母（用于反向展示，兼容旧 API） */
+function keyToSheng(key: string, sheng: Record<string, string>): string {
+  for (const [init, k] of Object.entries(sheng)) {
+    if (k === key) return init;
+  }
+  return key;
+}
+
+/** 双拼键序列 → 全拼（简化反向，兼容） */
 export function shuangpinToQuanpin(
   input: string,
   scheme: ShuangpinScheme
 ): string {
-  const { sheng, yun } = schemeMaps[scheme];
-  const result: string[] = [];
+  const maps = schemeMaps[scheme];
+  // 建 键→韵母（多韵取最长常用；仅用于展示）
+  const yunByKey: Record<string, string> = {};
+  for (const [fin, key] of Object.entries(maps.yun)) {
+    const k = pickKey(key);
+    // 优先保留更「基础」的韵母（长度短的后写覆盖长的不理想，取首次）
+    if (!yunByKey[k]) yunByKey[k] = fin;
+  }
 
+  const result: string[] = [];
   for (let i = 0; i < input.length; i += 2) {
     const s = input[i];
     const y = input[i + 1];
-
     if (y === undefined) {
-      result.push(sheng[s] ?? s);
+      result.push(keyToSheng(s, maps.sheng));
       break;
     }
-
-    const shengPin = sheng[s] ?? s;
-    const yunPin = yun[y] ?? y;
-
-    if (shengPin === "o" && yunPin === "uo") {
-      result.push("o");
-    } else if (shengPin && yunPin) {
-      // 零声母键 aa 等
-      if (s === y && (shengPin === yunPin || sheng[s] === yun[y])) {
-        // 可能是零声母双写
-        const zeroHit = Object.entries(schemeMaps[scheme].zero).find(
-          ([, keys]) => keys === s + y
-        );
-        if (zeroHit) {
-          result.push(zeroHit[0]);
-          continue;
-        }
-      }
-      // w 键 ia/ua：声母为 u 时用 ua? 小鹤 shuangpin 表 w→ia；声母 u(sh)+w 不常见
-      let fin = yunPin;
-      if (y === "w" && (shengPin === "k" || shengPin === "g" || shengPin === "h")) {
-        fin = "ua";
-      }
-      if (y === "d" && (shengPin === "k" || shengPin === "g" || shengPin === "h")) {
-        fin = "uang";
-      }
-      if (y === "s" && shengPin === "j") {
-        fin = "iong";
-      }
-      result.push(shengPin + fin);
+    const pair = s + y;
+    const zeroHit = Object.entries(maps.zero).find(([, keys]) => keys === pair);
+    if (zeroHit) {
+      result.push(zeroHit[0]);
+      continue;
     }
+    const shengPin = keyToSheng(s, maps.sheng);
+    const yunPin = yunByKey[y] ?? y;
+    result.push(shengPin + yunPin);
   }
-
   return result.join("");
 }

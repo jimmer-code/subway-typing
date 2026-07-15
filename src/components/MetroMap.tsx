@@ -18,13 +18,26 @@ interface MetroMapProps {
   onReady?: (handle: MetroMapHandle) => void;
 }
 
+/**
+ * 对齐 densyatyping 游玩地图相机：
+ * - 列车固定屏幕锚点，移动 world transform
+ * - 位置指数平滑 λ=6：cam += (target-cam)*(1-exp(-λ·dt))
+ * - 速度指数平滑 λ=8（可驱动后续效果）
+ * - sticky 参考点仅在位移>40 或 zoom 比>1.08 时刷新（原版用于裁剪）
+ * - 默认 zoom=2.5；开局/切站 500ms cubic ease 对焦
+ * - transform 每帧用「实时 cam」，不用 sticky（原版关键）
+ */
 const VIEWPORT_W = 1280;
 const VIEWPORT_H = 720;
 const ANCHOR_Y_RATIO = 0.5;
+/** densya: var hn = 2.5 */
 const BASE_ZOOM = 2.5;
 const CAM_LAMBDA = 6;
 const VEL_LAMBDA = 8;
-const ZOOM_THRESHOLD = 1.08;
+/** densya sticky 刷新阈值 */
+const STICKY_MOVE = 40;
+const ZOOM_RATIO_THRESH = 1.08;
+const INTRO_MS = 500;
 
 function lerp(a: number, b: number, t: number) {
   return a + (b - a) * t;
@@ -38,6 +51,35 @@ function expSmooth(current: number, target: number, dt: number, lambda: number) 
 
 function easeInOutCubic(t: number) {
   return t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+}
+
+/**
+ * densya En(): 在 t∈[0,1] 间从当前相机插值到「以点为中心、目标 zoom」
+ * o = e.zoom * (a/e.zoom)^t
+ */
+function focusCamera(
+  cam: { cx: number; cy: number; zoom: number },
+  point: { x: number; y: number },
+  vw: number,
+  vh: number,
+  t: number,
+  targetZoom: number = BASE_ZOOM
+): { cx: number; cy: number; zoom: number } {
+  const tt = Math.max(0, Math.min(1, t));
+  const zoom = cam.zoom * (targetZoom / cam.zoom) ** tt;
+  // 当前点在屏幕上的位置
+  const sx = vw / 2 - cam.zoom * cam.cx;
+  const sy = vh / 2 - cam.zoom * cam.cy;
+  const px = sx + cam.zoom * point.x;
+  const py = sy + cam.zoom * point.y;
+  // 向屏幕中心插值
+  const nx = px + (vw / 2 - px) * tt;
+  const ny = py + (vh / 2 - py) * tt;
+  return {
+    zoom,
+    cx: point.x - (nx - vw / 2) / zoom,
+    cy: point.y - (ny - vh / 2) / zoom,
+  };
 }
 
 export default function MetroMap({
@@ -54,32 +96,64 @@ export default function MetroMap({
   const playerBodyRef = useRef<SVGGElement>(null);
   const rippleLayerRef = useRef<SVGGElement>(null);
 
-  // ALL live values stored in refs — rAF reads these, never closure props
   const stationsRef = useRef(currentStations);
   const indexRef = useRef(currentStationIndex);
   const progressRef = useRef(typingProgress);
   const colorRef = useRef(lineColor);
 
-  useEffect(() => { stationsRef.current = currentStations; }, [currentStations]);
-  useEffect(() => { indexRef.current = currentStationIndex; }, [currentStationIndex]);
-  useEffect(() => { progressRef.current = typingProgress; }, [typingProgress]);
-  useEffect(() => { colorRef.current = lineColor; }, [lineColor]);
+  useEffect(() => {
+    stationsRef.current = currentStations;
+  }, [currentStations]);
+  useEffect(() => {
+    progressRef.current = typingProgress;
+  }, [typingProgress]);
+  useEffect(() => {
+    colorRef.current = lineColor;
+  }, [lineColor]);
 
-  // Camera state
+  // 实时相机（每帧 exp smooth → 直接写 transform）
   const camX = useRef(0);
   const camY = useRef(0);
   const zoom = useRef(BASE_ZOOM);
-  const smoothCamX = useRef(0);
-  const smoothCamY = useRef(0);
-  const smoothZoom = useRef(BASE_ZOOM);
+  // sticky 参考（原版用于视口裁剪，位移大时才跳）
+  const stickyX = useRef(0);
+  const stickyY = useRef(0);
+  const stickyZoom = useRef(BASE_ZOOM);
   const velocity = useRef(0);
   const lastFrame = useRef(0);
-  const introProgress = useRef(0);
-  const introActive = useRef(true);
-  const rafId = useRef<number>(0);
+  const lastCamX = useRef(0);
+  const lastCamY = useRef(0);
+  const rafId = useRef(0);
   const initialized = useRef(false);
 
-  // Precompute all stations and segments (only when lines change)
+  // 对焦动画（开局 / 大幅跳站）
+  const focusActive = useRef(false);
+  const focusT0 = useRef(0);
+  const focusFrom = useRef({ cx: 0, cy: 0, zoom: BASE_ZOOM });
+  const focusPoint = useRef({ x: 0, y: 0 });
+
+  // 站索引变化：若跳得远则启动对焦动画
+  useEffect(() => {
+    const prev = indexRef.current;
+    indexRef.current = currentStationIndex;
+    if (!initialized.current) return;
+    const stations = stationsRef.current;
+    const st = stations[currentStationIndex];
+    if (st?.x == null) return;
+    const dist = Math.hypot(st.x - camX.current, (st.y ?? 0) - camY.current);
+    // 跳站距离大（换线路/换方向）时 cubic 对焦；邻站短距靠 exp smooth 即可
+    if (dist > STICKY_MOVE || Math.abs(currentStationIndex - prev) > 1) {
+      focusFrom.current = {
+        cx: camX.current,
+        cy: camY.current,
+        zoom: zoom.current,
+      };
+      focusPoint.current = { x: st.x, y: st.y ?? 0 };
+      focusT0.current = performance.now();
+      focusActive.current = true;
+    }
+  }, [currentStationIndex]);
+
   const { allStations, allSegments, routeStationCoords } = useMemo(() => {
     const stationMap = new Map<string, { x: number; y: number }>();
     const segments: { d: string; color: string; lineId: string }[] = [];
@@ -118,32 +192,28 @@ export default function MetroMap({
     return { allStations, allSegments: segments, routeStationCoords };
   }, [lines, currentStations]);
 
-  // ONE rAF loop — starts once, runs forever, reads everything from refs
   useEffect(() => {
     function frame(now: number) {
       const dt = lastFrame.current ? (now - lastFrame.current) / 1000 : 0;
+      // 限制 dt，避免切后台后一帧飞太远
+      const dtc = Math.min(dt, 0.05);
       lastFrame.current = now;
 
-      // Read live values from refs
       const stations = stationsRef.current;
       const currIdx = indexRef.current;
+      // densya: segmentProgress 线性，不用 smoothstep
       const progress = Math.max(0, Math.min(1, progressRef.current));
 
       const currStation = stations[currIdx];
       const nextStation = stations[currIdx + 1];
 
-      // Target: interpolate from current station toward next station by typing progress
-      // When progress=0, train sits at current station
-      // When progress=1, train arrives at next station
       let targetX: number;
       let targetY: number;
 
       if (currStation?.x != null) {
         if (nextStation?.x != null && progress > 0) {
-          // Smoothstep easing for natural acceleration/deceleration
-          const eased = progress * progress * (3 - 2 * progress);
-          targetX = lerp(currStation.x, nextStation.x, eased);
-          targetY = lerp(currStation.y ?? 0, nextStation.y ?? 0, eased);
+          targetX = lerp(currStation.x, nextStation.x, progress);
+          targetY = lerp(currStation.y ?? 0, nextStation.y ?? 0, progress);
         } else {
           targetX = currStation.x;
           targetY = currStation.y ?? 0;
@@ -153,63 +223,97 @@ export default function MetroMap({
         targetY = camY.current;
       }
 
-      // Initialize camera on first frame
+      // 首帧初始化 + 开局对焦
       if (!initialized.current && currStation?.x != null) {
         camX.current = currStation.x;
         camY.current = currStation.y ?? 0;
-        smoothCamX.current = currStation.x;
-        smoothCamY.current = currStation.y ?? 0;
-        initialized.current = true;
-      }
-
-      // Intro camera animation (cubic ease, 500ms)
-      if (introActive.current && initialized.current) {
-        introProgress.current = Math.min(1, introProgress.current + dt / 0.5);
-        const eased = easeInOutCubic(introProgress.current);
-        camX.current = lerp(camX.current, targetX, eased);
-        camY.current = lerp(camY.current, targetY, eased);
+        stickyX.current = camX.current;
+        stickyY.current = camY.current;
+        stickyZoom.current = BASE_ZOOM;
         zoom.current = BASE_ZOOM;
-        if (introProgress.current >= 1) {
-          introActive.current = false;
+        lastCamX.current = camX.current;
+        lastCamY.current = camY.current;
+        initialized.current = true;
+        // 从略远 zoom 飞入（对焦感）
+        focusFrom.current = {
+          cx: currStation.x,
+          cy: currStation.y ?? 0,
+          zoom: BASE_ZOOM * 0.55,
+        };
+        focusPoint.current = { x: currStation.x, y: currStation.y ?? 0 };
+        focusT0.current = now;
+        focusActive.current = true;
+      }
+
+      if (initialized.current) {
+        if (focusActive.current) {
+          const t = Math.min(1, (now - focusT0.current) / INTRO_MS);
+          const eased = easeInOutCubic(t);
+          const next = focusCamera(
+            focusFrom.current,
+            focusPoint.current,
+            VIEWPORT_W,
+            VIEWPORT_H,
+            eased,
+            BASE_ZOOM
+          );
+          // 对焦过程中仍向实时 target 微调，避免对焦结束时弹一下
+          camX.current = lerp(next.cx, targetX, eased * 0.15);
+          camY.current = lerp(next.cy, targetY, eased * 0.15);
+          zoom.current = next.zoom;
+          if (t >= 1) {
+            focusActive.current = false;
+            camX.current = targetX;
+            camY.current = targetY;
+            zoom.current = BASE_ZOOM;
+          }
+        } else {
+          // densya Yn λ=6
+          camX.current = expSmooth(camX.current, targetX, dtc, CAM_LAMBDA);
+          camY.current = expSmooth(camY.current, targetY, dtc, CAM_LAMBDA);
+          // 正常游玩 zoom 钉在 2.5（原版 hn）
+          zoom.current = expSmooth(zoom.current, BASE_ZOOM, dtc, CAM_LAMBDA);
         }
-      } else if (initialized.current) {
-        // Exponential smoothing — THE silky core
-        camX.current = expSmooth(camX.current, targetX, dt, CAM_LAMBDA);
-        camY.current = expSmooth(camY.current, targetY, dt, CAM_LAMBDA);
       }
 
-      // Velocity smoothing
-      const instVel = Math.hypot(
-        camX.current - smoothCamX.current,
-        camY.current - smoothCamY.current
-      ) / Math.max(dt, 0.001);
-      velocity.current = expSmooth(velocity.current, instVel, dt, VEL_LAMBDA);
+      // 速度平滑 λ=8
+      const instVel =
+        Math.hypot(camX.current - lastCamX.current, camY.current - lastCamY.current) /
+        Math.max(dtc, 0.001);
+      velocity.current = expSmooth(velocity.current, instVel, dtc, VEL_LAMBDA);
+      lastCamX.current = camX.current;
+      lastCamY.current = camY.current;
 
-      // Update smooth camera only when moved enough
-      const moved = Math.hypot(
-        camX.current - smoothCamX.current,
-        camY.current - smoothCamY.current
+      // sticky 参考刷新（原版 >40 或 zoom 比超阈值）— 供裁剪用，不进 transform
+      const stickyMoved = Math.hypot(
+        camX.current - stickyX.current,
+        camY.current - stickyY.current
       );
-      const zoomRatio = zoom.current / smoothZoom.current;
-      if (moved > 0.1 || zoomRatio > ZOOM_THRESHOLD || zoomRatio < 1 / ZOOM_THRESHOLD) {
-        smoothCamX.current = camX.current;
-        smoothCamY.current = camY.current;
-        smoothZoom.current = zoom.current;
+      const zRatio =
+        stickyZoom.current === 0 ? Infinity : zoom.current / stickyZoom.current;
+      if (
+        stickyMoved > STICKY_MOVE ||
+        zRatio > ZOOM_RATIO_THRESH ||
+        zRatio < 1 / ZOOM_RATIO_THRESH
+      ) {
+        stickyX.current = camX.current;
+        stickyY.current = camY.current;
+        stickyZoom.current = zoom.current;
       }
 
-      // Apply world transform — GPU composited
+      // ★ transform 用实时 cam + zoom（densya: Tn(liveCamera)）
+      const z = zoom.current;
       const anchorY = VIEWPORT_H * ANCHOR_Y_RATIO;
-      const wx = VIEWPORT_W / 2 - zoom.current * smoothCamX.current;
-      const wy = anchorY - zoom.current * smoothCamY.current;
+      const wx = VIEWPORT_W / 2 - z * camX.current;
+      const wy = anchorY - z * camY.current;
 
       if (worldRef.current) {
         worldRef.current.setAttribute(
           "transform",
-          `translate(${wx} ${wy}) scale(${zoom.current})`
+          `translate(${wx} ${wy}) scale(${z})`
         );
       }
 
-      // Player fixed at screen anchor
       if (playerRef.current) {
         playerRef.current.setAttribute(
           "transform",
@@ -217,11 +321,11 @@ export default function MetroMap({
         );
       }
 
-      // Train heading — direction from current to next station
+      // 车头朝向：当前→下一站
       if (currStation?.x != null && nextStation?.x != null) {
         const dx = nextStation.x - currStation.x;
         const dy = (nextStation.y ?? 0) - (currStation.y ?? 0);
-        const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+        const angle = (Math.atan2(dy, dx) * 180) / Math.PI;
         if (playerBodyRef.current) {
           playerBodyRef.current.setAttribute("transform", `rotate(${angle})`);
         }
@@ -232,9 +336,8 @@ export default function MetroMap({
 
     rafId.current = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(rafId.current);
-  }, []); // Empty deps — rAF runs once for the component's lifetime
+  }, []);
 
-  // Expose handle
   useEffect(() => {
     const handle: MetroMapHandle = {
       triggerRipple: (x: number, y: number) => {
@@ -272,14 +375,20 @@ export default function MetroMap({
   return (
     <svg
       viewBox={`0 0 ${VIEWPORT_W} ${VIEWPORT_H}`}
-      style={{ width: "100%", height: "100%", display: "block", background: "var(--map-bg)" }}
+      style={{
+        width: "100%",
+        height: "100%",
+        display: "block",
+        background: "var(--map-bg)",
+      }}
       aria-hidden="true"
     >
-      <g ref={worldRef}>
-        {/* Line segments */}
+      {/* world：禁止 CSS transition，transform 仅 rAF 驱动 */}
+      <g ref={worldRef} style={{ willChange: "transform" }}>
         <g>
           {allSegments.map((seg, i) => {
-            const isHighlight = currentLineId !== null && seg.lineId === currentLineId;
+            const isHighlight =
+              currentLineId !== null && seg.lineId === currentLineId;
             return (
               <path
                 key={`seg-${i}`}
@@ -298,18 +407,24 @@ export default function MetroMap({
           })}
         </g>
 
-        {/* Station dots */}
         <g>
           {allStations.map((s, i) => {
             const isRoute = routeStationCoords.some((rs) => rs.name === s.name);
-            const isCurrent = currentStations[currentStationIndex]?.name === s.name;
+            const isCurrent =
+              currentStations[currentStationIndex]?.name === s.name;
             return (
               <circle
                 key={`sta-${i}`}
                 cx={s.x}
                 cy={s.y}
                 r={isCurrent ? "2.6" : isRoute ? "2" : "1.1"}
-                fill={isCurrent ? lineColor : isRoute ? "#fff" : "var(--station-dot)"}
+                fill={
+                  isCurrent
+                    ? lineColor
+                    : isRoute
+                      ? "#fff"
+                      : "var(--station-dot)"
+                }
                 stroke={isRoute ? lineColor : "none"}
                 strokeWidth={isRoute ? "0.6" : "0"}
                 vectorEffect="non-scaling-stroke"
@@ -319,10 +434,8 @@ export default function MetroMap({
           })}
         </g>
 
-        {/* Ripple layer */}
         <g ref={rippleLayerRef} />
 
-        {/* Current station pulse */}
         {currentStations[currentStationIndex]?.x != null && (
           <circle
             cx={currentStations[currentStationIndex].x}
@@ -338,19 +451,46 @@ export default function MetroMap({
         )}
       </g>
 
-      {/* Player — 固定屏幕中心；transform 仅由 rAF 驱动，禁止 CSS transition 抢手感 */}
       <g ref={playerRef} className="player">
         <circle className="player-halo" r="12" fill="#ef4444" opacity="0.16" />
         <g ref={playerBodyRef} className="player-body">
           <rect
             className="train-car"
-            x="-11" y="-6" width="22" height="12" rx="4"
-            fill="var(--train-car)" stroke="#ffffff" strokeWidth="1.8"
+            x="-11"
+            y="-6"
+            width="22"
+            height="12"
+            rx="4"
+            fill="var(--train-car)"
+            stroke="#ffffff"
+            strokeWidth="1.8"
             style={{ transition: "fill 80ms ease-out" }}
           />
-          <rect className="train-window" x="-6.5" y="-3.2" width="4.5" height="6.4" rx="1" fill="var(--train-window)" />
-          <rect className="train-window" x="0.5" y="-3.2" width="4.5" height="6.4" rx="1" fill="var(--train-window)" />
-          <circle className="train-headlight" cx="8.4" cy="0" r="1.7" fill="#ffe14d" />
+          <rect
+            className="train-window"
+            x="-6.5"
+            y="-3.2"
+            width="4.5"
+            height="6.4"
+            rx="1"
+            fill="var(--train-window)"
+          />
+          <rect
+            className="train-window"
+            x="0.5"
+            y="-3.2"
+            width="4.5"
+            height="6.4"
+            rx="1"
+            fill="var(--train-window)"
+          />
+          <circle
+            className="train-headlight"
+            cx="8.4"
+            cy="0"
+            r="1.7"
+            fill="#ffe14d"
+          />
         </g>
       </g>
     </svg>

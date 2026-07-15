@@ -115,6 +115,13 @@ LINES_DATA = {
 
 def get_pinyin(name):
     """Get full pinyin (space-separated) and condensed pinyin (no spaces) for a station name."""
+    try:
+        from pinyin_overrides import OVERRIDES
+        if name in OVERRIDES:
+            full_pinyin = OVERRIDES[name]
+            return full_pinyin.replace(" ", ""), full_pinyin
+    except ImportError:
+        pass
     py_list = pinyin(name, style=Style.NORMAL)
     syllables = [p[0] for p in py_list]
     full_pinyin = " ".join(syllables)

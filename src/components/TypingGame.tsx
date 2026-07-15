@@ -4,13 +4,16 @@ import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import {
   createMatchState,
   matchInput,
+  matchHanziChunk,
   handleBackspace,
   createTypingSession,
   recordKey,
   recordStation,
   calculateStats,
+  finishSession,
   getElapsedSeconds,
   getStationTarget,
+  getStationReading,
 } from "@/lib/typing-engine";
 import type { MatchState, TypingSession } from "@/lib/typing-engine";
 import { getSettings, getTheme, setTheme as setThemeStore } from "@/lib/storage";
@@ -62,11 +65,14 @@ export default function TypingGame({
   const inputMethod = settings.inputMethod as InputMethod;
   const scheme = settings.shuangpinScheme as ShuangpinScheme;
 
+  const isHanziMode = inputMethod === "hanzi";
+
   const [matchState, setMatchState] = useState<MatchState>(() =>
     createMatchState(
       stations[0]
         ? getStationTarget(stations[0], inputMethod, scheme)
-        : ""
+        : "",
+      inputMethod === "hanzi"
     )
   );
   const [session, setSession] = useState<TypingSession>(() =>
@@ -119,8 +125,10 @@ export default function TypingGame({
 
   const makeMatchState = useCallback((station: Station | undefined) => {
     if (!station) return createMatchState("");
+    const method = inputMethodRef.current;
     return createMatchState(
-      getStationTarget(station, inputMethodRef.current, schemeRef.current)
+      getStationTarget(station, method, schemeRef.current),
+      method === "hanzi"
     );
   }, []);
 
@@ -151,7 +159,15 @@ export default function TypingGame({
       (k) => now - k.time < windowMs
     );
     const correctInWindow = recentKeys.current.filter((k) => k.correct).length;
-    const wpm = Math.round((correctInWindow / 5) * (60000 / windowMs));
+    if (correctInWindow === 0 || recentKeys.current.length === 0) {
+      setRecentWpm(0);
+      return;
+    }
+    // densyatyping: WPM = correctChars / minutes（按键字符数，不除以 5）
+    // 窗口不足 10s 时用实际跨度，避免开局被固定分母压低
+    const oldest = recentKeys.current[0].time;
+    const spanMs = Math.max(now - oldest, 1000);
+    const wpm = Math.round(correctInWindow / (spanMs / 60000));
     setRecentWpm(wpm);
   }, []);
 
@@ -186,10 +202,11 @@ export default function TypingGame({
     const nextIndex = currentIndex + 1;
 
     if (nextIndex >= stations.length) {
-      setSession(finalSession);
+      const done = finishSession(finalSession);
+      setSession(done);
       setShowResult(true);
       setTypingProgress(0);
-      const stats = calculateStats(finalSession);
+      const stats = calculateStats(done);
       onComplete?.({
         wpm: stats.wpm,
         accuracy: stats.accuracy,
@@ -219,47 +236,9 @@ export default function TypingGame({
     }
   }, []);
 
-  const handleKeyDown = useCallback(
-    (e: KeyboardEvent) => {
-      if (showResultRef.current) return;
-
-      if (e.key === "Escape") {
-        onExit?.();
-        return;
-      }
-
-      if (e.key === "F11" || (e.key === "f" && e.shiftKey)) {
-        e.preventDefault();
-        toggleFullscreen();
-        return;
-      }
-
-      // 进入/过站动画期间仍允许输入（和原版一样不卡手感）
-      if (matchStateRef.current.isComplete) return;
-
-      if (e.key === "Backspace") {
-        e.preventDefault();
-        const backspaced = handleBackspace(matchStateRef.current);
-        matchStateRef.current = backspaced;
-        setMatchState(backspaced);
-        if (backspaced.target.length > 0) {
-          setTypingProgress(backspaced.typed.length / backspaced.target.length);
-        }
-        mapRef.current?.setMiss(false);
-        return;
-      }
-
-      if (e.key.length !== 1 || !/[a-z]/i.test(e.key)) return;
-
-      e.preventDefault();
-
+  const applyMatchResult = useCallback(
+    (newState: MatchState, isCorrect: boolean, isMiss: boolean) => {
       const now = Date.now();
-      const currentMatchState = matchStateRef.current;
-      const newState = matchInput(currentMatchState, e.key);
-      // 原版语义：错键不写入 typed；对键 typed 变长
-      const isCorrect = newState.typed.length > currentMatchState.typed.length;
-      const isMiss = !isCorrect;
-
       matchStateRef.current = newState;
       const newSession = recordKey(sessionRef.current, isCorrect);
       sessionRef.current = newSession;
@@ -269,59 +248,216 @@ export default function TypingGame({
       setMatchState(newState);
       updateRecentWpm();
 
-      if (newState.target.length > 0) {
-        setTypingProgress(newState.typed.length / newState.target.length);
-      }
+      const tLen = [...newState.target].length;
+      const typedLen = [...newState.typed].length;
+      if (tLen > 0) setTypingProgress(typedLen / tLen);
 
       if (isCorrect) {
         setPopKey((k) => k + 1);
         mapRef.current?.setMiss(false);
         playSfx("hit", 0.3);
       } else if (isMiss) {
-        // 错键：不吞入字符，下一待敲字符红闪 + 列车抖动（对齐 densyatyping）
         setShakeKey((k) => k + 1);
         setStreak(0);
         mapRef.current?.setMiss(true);
         playSfx("miss", 0.5);
-        setTimeout(() => {
-          // 若期间没有新的 miss，收起列车红态；文字 miss 由 state.missFlash 控制
-          if (!matchStateRef.current.missFlash) {
-            mapRef.current?.setMiss(false);
-          } else {
-            mapRef.current?.setMiss(false);
-          }
-        }, 320);
+        setTimeout(() => mapRef.current?.setMiss(false), 320);
+      }
+
+      if (!newState.isComplete) return;
+
+      const finalSession = recordStation(newSession);
+      sessionRef.current = finalSession;
+
+      const currentSta = stations[currentIndexRef.current];
+      if (currentSta?.x != null && currentSta?.y != null) {
+        mapRef.current?.triggerRipple(currentSta.x, currentSta.y);
+      }
+
+      playSfx("arrival", 0.7);
+
+      const nextIndex = currentIndexRef.current + 1;
+      if (nextIndex >= stations.length) playSfx("finish", 1.0);
+
+      if (newState.missCount === 0) {
+        setPerfectStations((p) => p + 1);
+        setStreak((s) => s + 1);
+      } else {
+        setStreak(0);
+      }
+
+      if (nextIndex >= stations.length) {
+        const done = finishSession(finalSession);
+        setSession(done);
+        setShowResult(true);
+        setTypingProgress(0);
+        const stats = calculateStats(done);
+        onComplete?.({
+          wpm: stats.wpm,
+          accuracy: stats.accuracy,
+          score: stats.score,
+          stationsCompleted: nextIndex,
+        });
+        return;
+      }
+
+      setTypingProgress(0);
+      const nextSta = stations[nextIndex];
+      const newMatchState = makeMatchState(nextSta);
+      matchStateRef.current = newMatchState;
+      currentIndexRef.current = nextIndex;
+      setMatchState(newMatchState);
+      setCurrentIndex(nextIndex);
+      setSession(finalSession);
+      setStationPhase("entering");
+      stationPhaseRef.current = "idle";
+      setTimeout(() => {
+        setStationPhase("idle");
+        stationPhaseRef.current = "idle";
+      }, 200);
+    },
+    [stations, updateRecentWpm, onComplete, makeMatchState]
+  );
+
+  const handleKeyDown = useCallback(
+    (e: KeyboardEvent) => {
+      if (showResultRef.current) return;
+
+      if (e.key === "Escape") {
+        onExit?.();
+        return;
+      }
+
+      if (e.key === "F11" || (e.key === "f" && e.shiftKey && inputMethodRef.current !== "hanzi")) {
+        e.preventDefault();
+        toggleFullscreen();
+        return;
+      }
+
+      if (matchStateRef.current.isComplete) return;
+
+      // 汉字模式：字母交给系统 IME，不在此拦截
+      if (inputMethodRef.current === "hanzi") {
+        if (e.key === "Backspace") {
+          // 有合成态时交给 IME
+          return;
+        }
+        return;
+      }
+
+      if (e.key === "Backspace") {
+        e.preventDefault();
+        const backspaced = handleBackspace(matchStateRef.current);
+        matchStateRef.current = backspaced;
+        setMatchState(backspaced);
+        const tLen = [...backspaced.target].length;
+        if (tLen > 0) {
+          setTypingProgress([...backspaced.typed].length / tLen);
+        }
+        mapRef.current?.setMiss(false);
+        return;
+      }
+
+      // 字母 + 分号（搜狗/微软双拼 ing）
+      if (e.key.length !== 1 || !/^[a-z;；]$/i.test(e.key)) return;
+
+      e.preventDefault();
+
+      const currentMatchState = matchStateRef.current;
+      const keyChar = e.key === "；" ? ";" : e.key;
+      const newState = matchInput(currentMatchState, keyChar);
+      const isCorrect = newState.typed.length > currentMatchState.typed.length;
+      applyMatchResult(newState, isCorrect, !isCorrect);
+    },
+    [onExit, toggleFullscreen, applyMatchResult]
+  );
+
+  useEffect(() => {
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [handleKeyDown]);
+
+  /** 汉字模式：IME 上屏后的字符进入匹配 */
+  const composingRef = useRef(false);
+  const handleHanziInput = useCallback(
+    (e: React.FormEvent<HTMLInputElement>) => {
+      if (inputMethodRef.current !== "hanzi") return;
+      if (showResultRef.current || matchStateRef.current.isComplete) return;
+      if (composingRef.current) return;
+
+      const el = e.currentTarget;
+      const raw = el.value;
+      el.value = "";
+      if (!raw) return;
+
+      const hanziOnly = [...raw].filter((c) => /[\u4e00-\u9fff]/.test(c)).join("");
+      if (!hanziOnly) return;
+
+      const { state: newState, correctCount, wrongCount } = matchHanziChunk(
+        matchStateRef.current,
+        hanziOnly
+      );
+
+      // 按字记键（多字上屏时逐字计入）
+      let lastState = matchStateRef.current;
+      // 重新走一遍以便 apply 动效；上面已算好 newState
+      if (correctCount + wrongCount === 0) return;
+
+      // 直接应用最终 state，并按次数写 session
+      let sess = sessionRef.current;
+      const now = Date.now();
+      for (let i = 0; i < correctCount; i++) {
+        sess = recordKey(sess, true);
+        recentKeys.current.push({ time: now, correct: true });
+      }
+      for (let i = 0; i < wrongCount; i++) {
+        sess = recordKey(sess, false);
+        recentKeys.current.push({ time: now, correct: false });
+      }
+      sessionRef.current = sess;
+      setSession(sess);
+      updateRecentWpm();
+
+      matchStateRef.current = newState;
+      setMatchState(newState);
+      const tLen = [...newState.target].length;
+      if (tLen > 0) setTypingProgress([...newState.typed].length / tLen);
+
+      if (correctCount > 0) {
+        setPopKey((k) => k + 1);
+        mapRef.current?.setMiss(false);
+        playSfx("hit", 0.3);
+      }
+      if (wrongCount > 0) {
+        setShakeKey((k) => k + 1);
+        setStreak(0);
+        mapRef.current?.setMiss(true);
+        playSfx("miss", 0.5);
+        setTimeout(() => mapRef.current?.setMiss(false), 320);
       }
 
       if (newState.isComplete) {
-        const finalSession = recordStation(newSession);
+        // 复用 apply 的通站逻辑（不再重复 recordKey）
+        const finalSession = recordStation(sess);
         sessionRef.current = finalSession;
-
         const currentSta = stations[currentIndexRef.current];
         if (currentSta?.x != null && currentSta?.y != null) {
           mapRef.current?.triggerRipple(currentSta.x, currentSta.y);
         }
-
         playSfx("arrival", 0.7);
-
         const nextIndex = currentIndexRef.current + 1;
-        if (nextIndex >= stations.length) {
-          playSfx("finish", 1.0);
-        }
-
-        // 本站是否全对：本站 missCount===0
+        if (nextIndex >= stations.length) playSfx("finish", 1.0);
         if (newState.missCount === 0) {
           setPerfectStations((p) => p + 1);
           setStreak((s) => s + 1);
-        } else {
-          setStreak(0);
-        }
+        } else setStreak(0);
 
         if (nextIndex >= stations.length) {
-          setSession(finalSession);
+          const done = finishSession(finalSession);
+          setSession(done);
           setShowResult(true);
           setTypingProgress(0);
-          const stats = calculateStats(finalSession);
+          const stats = calculateStats(done);
           onComplete?.({
             wpm: stats.wpm,
             accuracy: stats.accuracy,
@@ -330,30 +466,20 @@ export default function TypingGame({
           });
           return;
         }
-
         setTypingProgress(0);
-        const nextStation = stations[nextIndex];
-        const newMatchState = makeMatchState(nextStation);
-        matchStateRef.current = newMatchState;
+        const nextSta = stations[nextIndex];
+        const nm = makeMatchState(nextSta);
+        matchStateRef.current = nm;
         currentIndexRef.current = nextIndex;
-        setMatchState(newMatchState);
+        setMatchState(nm);
         setCurrentIndex(nextIndex);
         setSession(finalSession);
         setStationPhase("entering");
-        stationPhaseRef.current = "idle";
-        setTimeout(() => {
-          setStationPhase("idle");
-          stationPhaseRef.current = "idle";
-        }, 200);
+        setTimeout(() => setStationPhase("idle"), 200);
       }
     },
-    [stations, onExit, toggleFullscreen, updateRecentWpm, onComplete, makeMatchState]
+    [stations, updateRecentWpm, onComplete, makeMatchState]
   );
-
-  useEffect(() => {
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [handleKeyDown]);
 
   useEffect(() => {
     if (!timeLimit) return;
@@ -379,13 +505,15 @@ export default function TypingGame({
 
   useEffect(() => {
     if (timeLimit && timeLeft === 0 && !showResult) {
+      const done = finishSession(session);
+      setSession(done);
       setShowResult(true);
-      const stats = calculateStats(session);
+      const stats = calculateStats(done);
       onComplete?.({
         wpm: stats.wpm,
         accuracy: stats.accuracy,
         score: stats.score,
-        stationsCompleted: session.stationsCompleted,
+        stationsCompleted: done.stationsCompleted,
       });
     }
   }, [timeLeft, timeLimit, showResult, session, onComplete]);
@@ -396,8 +524,8 @@ export default function TypingGame({
   const elapsed = getElapsedSeconds(session);
   const isErrorFree = matchState.missCount === 0;
   const currentWpm = recentWpm || stats.wpm;
-  const typedChars = matchState.typed.split("");
-  const remainingChars = matchState.remaining.split("");
+  const typedChars = [...matchState.typed];
+  const remainingChars = [...matchState.remaining];
   const showMiss = matchState.missFlash;
 
   const handleRetry = () => {
@@ -449,17 +577,53 @@ export default function TypingGame({
       style={{ background: "var(--scene-bg)" }}
       onClick={() => inputRef.current?.focus()}
     >
+      {/*
+        全拼/双拼：隐藏 input，靠 keydown 收字母
+        汉字模式：可见焦点 input，走系统 IME 上屏
+      */}
       <input
         ref={inputRef}
         type="text"
-        className="absolute opacity-0 pointer-events-none -z-10"
-        style={{ width: 1, height: 1, top: 0, left: 0 }}
-        value=""
-        onChange={() => {}}
+        className={
+          isHanziMode
+            ? "hanzi-ime-input"
+            : "absolute opacity-0 pointer-events-none -z-10"
+        }
+        style={
+          isHanziMode
+            ? undefined
+            : { width: 1, height: 1, top: 0, left: 0 }
+        }
+        defaultValue=""
+        onChange={isHanziMode ? handleHanziInput : undefined}
+        onCompositionStart={() => {
+          composingRef.current = true;
+        }}
+        onCompositionEnd={(e) => {
+          composingRef.current = false;
+          // compositionend 后再读一次 value
+          handleHanziInput(e as unknown as React.FormEvent<HTMLInputElement>);
+        }}
+        onKeyDown={(e) => {
+          if (!isHanziMode) return;
+          if (e.key === "Backspace" && !composingRef.current && !e.currentTarget.value) {
+            e.preventDefault();
+            const backspaced = handleBackspace(matchStateRef.current);
+            matchStateRef.current = backspaced;
+            setMatchState(backspaced);
+            const tLen = [...backspaced.target].length;
+            if (tLen > 0) {
+              setTypingProgress([...backspaced.typed].length / tLen);
+            }
+          }
+        }}
         autoComplete="off"
         autoCorrect="off"
         autoCapitalize="off"
         spellCheck={false}
+        lang="zh-CN"
+        inputMode={isHanziMode ? "text" : "none"}
+        aria-label={isHanziMode ? "站名汉字输入" : "拼音输入"}
       />
 
       {/* Metro map background with train animation */}
@@ -605,7 +769,11 @@ export default function TypingGame({
               <>
                 <span className="n-name">{stations[currentIndex - 1].name}</span>
                 <span className="n-romaji">
-                  {stations[currentIndex - 1].fullPinyin}
+                  {getStationReading(
+                    stations[currentIndex - 1],
+                    inputMethod,
+                    scheme
+                  )}
                 </span>
               </>
             ) : null}
@@ -616,9 +784,23 @@ export default function TypingGame({
             key={currentIndex}
             className={`current ${stationPhase === "entering" ? "animate-station-enter" : ""}`}
           >
-            <div className="location">{lineName}</div>
+            <div className="location">
+              {lineName}
+              <span style={{ marginLeft: 8, opacity: 0.55, fontWeight: 700, fontSize: "0.85em" }}>
+                {inputMethod === "hanzi"
+                  ? "汉字"
+                  : inputMethod === "shuangpin"
+                    ? schemeNames[scheme] ?? "双拼"
+                    : "全拼"}
+              </span>
+            </div>
             <div className="name">{currentStation?.name}</div>
-            <div className="yomi">{currentStation?.fullPinyin}</div>
+            {/* 双拼：显示双拼码；全拼/汉字：显示全拼注音 */}
+            <div className="yomi">
+              {currentStation
+                ? getStationReading(currentStation, inputMethod, scheme)
+                : ""}
+            </div>
           </div>
 
           {/* 下一站 */}
@@ -626,19 +808,23 @@ export default function TypingGame({
             {nextStation ? (
               <>
                 <span className="n-name">{nextStation.name}</span>
-                <span className="n-romaji">{nextStation.fullPinyin}</span>
+                <span className="n-romaji">
+                  {getStationReading(nextStation, inputMethod, scheme)}
+                </span>
                 <span className="arrow">→</span>
               </>
             ) : null}
           </div>
 
-          {/* 拼音输入行 */}
+          {/* 输入行：全拼/双拼=字母；汉字=站名汉字 */}
           <div
             key={`pinyin-${currentIndex}`}
             className="typing"
             style={{
               opacity: stationPhase === "exiting" ? 0 : 1,
               transition: "opacity 0.3s",
+              fontSize: isHanziMode ? "1.35em" : undefined,
+              letterSpacing: isHanziMode ? "0.12em" : undefined,
             }}
           >
             {typedChars.map((char, i) => {

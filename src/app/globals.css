@@ -786,33 +786,36 @@ body:has(.lines-page) {
   background: var(--scene-bg);
 }
 
+/* 蒙版只压边缘与底部 UI 区，中间线网保持清晰（原先底部 0.9 白几乎把图洗没） */
 .reveal-fade {
   position: absolute;
   inset: 0;
   background:
     radial-gradient(
-      120% 80% at 50% 40%,
-      rgba(0, 0, 0, 0) 60%,
-      rgba(255, 255, 255, 0.45) 100%
+      90% 70% at 50% 42%,
+      rgba(0, 0, 0, 0) 45%,
+      rgba(255, 255, 255, 0.22) 100%
     ),
     linear-gradient(
-      rgba(255, 255, 255, 0.35),
-      rgba(255, 255, 255, 0) 28%,
-      rgba(255, 255, 255, 0.9)
+      rgba(255, 255, 255, 0.12) 0%,
+      rgba(255, 255, 255, 0) 18%,
+      rgba(255, 255, 255, 0) 58%,
+      rgba(255, 255, 255, 0.55) 100%
     );
 }
 
 :root[data-theme="night"] .reveal-fade {
   background:
     radial-gradient(
-      120% 80% at 50% 40%,
-      rgba(0, 0, 0, 0) 60%,
-      rgba(7, 17, 31, 0.45) 100%
+      90% 70% at 50% 42%,
+      rgba(0, 0, 0, 0) 45%,
+      rgba(7, 17, 31, 0.35) 100%
     ),
     linear-gradient(
-      rgba(7, 17, 31, 0.35),
-      rgba(7, 17, 31, 0) 28%,
-      rgba(7, 17, 31, 0.9)
+      rgba(7, 17, 31, 0.18) 0%,
+      rgba(7, 17, 31, 0) 18%,
+      rgba(7, 17, 31, 0) 58%,
+      rgba(7, 17, 31, 0.62) 100%
     );
 }
 
@@ -1334,6 +1337,23 @@ body:has(.lines-page) {
   background: var(--surface);
   color: var(--text);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* 汉字模式：底部 IME 接收层（透明但可聚焦） */
+.hanzi-ime-input {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  z-index: 30;
+  width: min(360px, 70vw);
+  height: 40px;
+  opacity: 0.01;
+  border: none;
+  background: transparent;
+  color: transparent;
+  caret-color: transparent;
+  outline: none;
 }
 
 .volume-slider {

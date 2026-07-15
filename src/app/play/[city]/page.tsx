@@ -3,9 +3,24 @@
 import { useState, use, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { getCityData, searchStations } from "@/lib/metro-data";
-import { getUnlockedData, unlockStation, recordPlayResult } from "@/lib/storage";
+import {
+  unlockStation,
+  recordPlayResult,
+  clearLine,
+} from "@/lib/storage";
 import TypingGame from "@/components/TypingGame";
-import type { Station, GameMode, CityData } from "@/lib/types";
+import type { Station, GameMode, CityData, MetroLine } from "@/lib/types";
+
+/** 本次站点序列是否覆盖整条线路（正序或逆序） */
+function isFullLineRun(line: MetroLine | undefined, stations: Station[]): boolean {
+  if (!line || stations.length === 0) return false;
+  if (stations.length !== line.stations.length) return false;
+  const full = line.stations.map((s) => s.name);
+  const names = stations.map((s) => s.name);
+  const fwd = names.every((n, i) => n === full[i]);
+  const rev = names.every((n, i) => n === full[full.length - 1 - i]);
+  return fwd || rev;
+}
 
 function PlayPageInner({ city }: { city: string }) {
   const searchParams = useSearchParams();
@@ -56,9 +71,10 @@ function PlayPageInner({ city }: { city: string }) {
     score: number;
     stationsCompleted: number;
   }) => {
+    const id = lineId || lineName;
     recordPlayResult({
       mode: gameMode,
-      lineId: lineName,
+      lineId: id,
       stationsCompleted: stats.stationsCompleted,
       totalStations: stations.length,
       wpm: stats.wpm,
@@ -67,10 +83,19 @@ function PlayPageInner({ city }: { city: string }) {
       timestamp: Date.now(),
     });
 
+    // 冒险：解锁经过的站
     if (gameMode === "adventure") {
       stations.slice(0, stats.stationsCompleted).forEach((s) => {
-        unlockStation(s.name, lineName);
+        unlockStation(s.name, id);
       });
+    }
+
+    // 打完整条线（环线挑战选线即整线；冒险若贯通全线）→ 首页地图官方色点亮
+    const line = cityData.lines.find((l) => l.id === lineId);
+    const finishedAll =
+      stats.stationsCompleted >= stations.length && stations.length > 0;
+    if (finishedAll && lineId && isFullLineRun(line, stations)) {
+      clearLine(city, lineId);
     }
   };
 

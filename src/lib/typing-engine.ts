@@ -1,14 +1,15 @@
 import type { InputMethod, ShuangpinScheme, Station } from "./types";
-import { quanpinToShuangpin } from "./shuangpin";
+import { quanpinToShuangpin, syllableToShuangpin } from "./shuangpin";
 
 /**
  * 打字匹配状态 —— 对齐 densyatyping 罗马字引擎：
  * - 正确键：追加到 accepted
  * - 错误键：不写入 accepted，只闪 miss，且同一位置只计一次 miss
  * - 不需要退格才能继续
+ * 汉字模式：target 为站名汉字，IME 上屏后按字匹配
  */
 export interface MatchState {
-  /** 用户需要敲的完整目标串（全拼或双拼键） */
+  /** 用户需要敲的完整目标串（全拼/双拼键/汉字） */
   target: string;
   /** 已正确输入部分 */
   typed: string;
@@ -28,16 +29,41 @@ export function getStationTarget(
   method: InputMethod,
   scheme: ShuangpinScheme
 ): string {
+  if (method === "hanzi") {
+    return station.name;
+  }
   if (method === "shuangpin") {
     // 优先用带空格的 fullPinyin 拆音节，双拼更准
     const source = station.fullPinyin || station.pinyin;
     return quanpinToShuangpin(source, scheme);
   }
-  return station.pinyin.toLowerCase().replace(/[^a-z]/g, "");
+  return station.pinyin.toLowerCase().replace(/[^a-z0-9]/g, "");
 }
 
-export function createMatchState(target: string): MatchState {
-  const t = target.toLowerCase();
+/**
+ * 站牌副标题：全拼显示拼音；双拼显示「音节双拼码」（空格分音节）；汉字模式显示拼音作注音
+ */
+export function getStationReading(
+  station: Station,
+  method: InputMethod,
+  scheme: ShuangpinScheme
+): string {
+  if (method === "shuangpin") {
+    const source = (station.fullPinyin || station.pinyin).trim();
+    if (!source) return "";
+    const parts = source.includes(" ")
+      ? source.toLowerCase().split(/\s+/).filter(Boolean)
+      : [source.toLowerCase()];
+    return parts.map((s) => syllableToShuangpin(s, scheme)).join(" ");
+  }
+  return station.fullPinyin || station.pinyin;
+}
+
+export function createMatchState(target: string, asHanzi = false): MatchState {
+  // 汉字模式保留原文；字母模式统一小写（分号保留）
+  const t = asHanzi
+    ? target
+    : target.replace(/[A-Z]/g, (c) => c.toLowerCase());
   return {
     target: t,
     typed: "",
@@ -53,18 +79,31 @@ export function createMatchState(target: string): MatchState {
  * 处理单键（对齐 densyatyping Ot）：
  * - 错键：不 append，missFlash=true，missCount+1（同位置只加一次）
  * - 对键：append，清除 missFlash
+ * 支持：a-z / 分号（双拼）/ 汉字（汉字模式）
  */
 export function matchInput(state: MatchState, char: string): MatchState {
   if (state.isComplete) return state;
+  if (!char || char.length === 0) return state;
 
-  const key = char.toLowerCase();
-  if (key.length !== 1 || !/[a-z]/.test(key)) return state;
+  // 取第一个码点（兼容汉字）
+  const keyRaw = [...char][0] ?? "";
+  const isHanzi = /[\u4e00-\u9fff]/.test(keyRaw);
+  const key =
+    keyRaw === ";" || keyRaw === "；"
+      ? ";"
+      : isHanzi
+        ? keyRaw
+        : keyRaw.length === 1
+          ? keyRaw.toLowerCase()
+          : "";
 
-  const expected = state.remaining.charAt(0);
+  if (!key) return state;
+  if (!isHanzi && !/^[a-z;0-9]$/.test(key)) return state;
+
+  const expected = [...state.remaining][0] ?? "";
   if (!expected) return state;
 
   if (key !== expected) {
-    // 错误：不写入 typed（和原版一致）
     if (state.missAlreadyCountedHere) {
       return { ...state, missFlash: true };
     }
@@ -76,8 +115,10 @@ export function matchInput(state: MatchState, char: string): MatchState {
     };
   }
 
-  const newTyped = state.typed + key;
-  const remaining = state.target.slice(newTyped.length);
+  const typedArr = [...state.typed, key];
+  const targetArr = [...state.target];
+  const newTyped = typedArr.join("");
+  const remaining = targetArr.slice(typedArr.length).join("");
   const isComplete = remaining.length === 0;
 
   return {
@@ -91,16 +132,39 @@ export function matchInput(state: MatchState, char: string): MatchState {
   };
 }
 
+/** 汉字模式：一次上屏可能多个字，按序消费 */
+export function matchHanziChunk(state: MatchState, chunk: string): {
+  state: MatchState;
+  correctCount: number;
+  wrongCount: number;
+} {
+  let s = state;
+  let correctCount = 0;
+  let wrongCount = 0;
+  for (const ch of chunk) {
+    if (!/[\u4e00-\u9fff]/.test(ch)) continue;
+    if (s.isComplete) break;
+    const before = s.typed.length;
+    s = matchInput(s, ch);
+    if (s.typed.length > before) correctCount++;
+    else wrongCount++;
+  }
+  return { state: s, correctCount, wrongCount };
+}
+
 /** 可选：允许退格撤销正确输入（原版罗马字一般不需要，保留作辅助） */
 export function handleBackspace(state: MatchState): MatchState {
-  if (state.typed.length === 0) {
+  const typedArr = [...state.typed];
+  if (typedArr.length === 0) {
     return { ...state, missFlash: false, missAlreadyCountedHere: false };
   }
-  const newTyped = state.typed.slice(0, -1);
+  typedArr.pop();
+  const newTyped = typedArr.join("");
+  const remaining = [...state.target].slice(typedArr.length).join("");
   return {
     target: state.target,
     typed: newTyped,
-    remaining: state.target.slice(newTyped.length),
+    remaining,
     isComplete: false,
     missFlash: false,
     missCount: state.missCount,
@@ -110,6 +174,8 @@ export function handleBackspace(state: MatchState): MatchState {
 
 export interface TypingSession {
   startTime: number;
+  /** 结算冻结时刻；有值后 calculateStats 不再随墙钟漂移 */
+  endTime: number | null;
   totalKeys: number;
   correctKeys: number;
   wrongKeys: number;
@@ -120,11 +186,24 @@ export interface TypingSession {
 export function createTypingSession(): TypingSession {
   return {
     startTime: Date.now(),
+    endTime: null,
     totalKeys: 0,
     correctKeys: 0,
     wrongKeys: 0,
     stationsCompleted: 0,
     finished: false,
+  };
+}
+
+export function finishSession(
+  session: TypingSession,
+  atMs: number = Date.now()
+): TypingSession {
+  if (session.finished && session.endTime != null) return session;
+  return {
+    ...session,
+    finished: true,
+    endTime: atMs,
   };
 }
 
@@ -144,32 +223,41 @@ export function recordStation(session: TypingSession): TypingSession {
   };
 }
 
-export function calculateStats(session: TypingSession): {
+/**
+ * densyatyping 评分（已逆向确认）:
+ *   wpm      = correctRomajiChars / (elapsedSeconds / 60)   // 字符/分钟，不除以 5
+ *   accuracy = correctRomajiChars / totalKeystrokes         // 0–1
+ *   score    = wpm * accuracy²
+ *
+ * 注意：英文打字常见 WPM = (chars/5)/min，与 densya 差约 5 倍；本游戏对齐 densya。
+ */
+export function calculateStats(
+  session: TypingSession,
+  nowMs: number = Date.now()
+): {
   wpm: number;
   accuracy: number;
   score: number;
 } {
-  const elapsedMin = (Date.now() - session.startTime) / 60000;
-  if (elapsedMin <= 0 || session.totalKeys === 0) {
+  const end = session.endTime ?? nowMs;
+  const elapsedSeconds = (end - session.startTime) / 1000;
+  if (elapsedSeconds <= 0 || session.totalKeys === 0) {
     return { wpm: 0, accuracy: 100, score: 0 };
   }
 
-  // densyatyping: WPM = correctChars / (elapsed/60)  （按字符而非 /5 单词）
-  // 国内打字站也常用「每分钟正确键数」；这里用 correctKeys 作为字符速度
-  const wpm = Math.round(session.correctKeys / elapsedMin);
-  const accuracy =
-    session.totalKeys > 0
-      ? (session.correctKeys / session.totalKeys) * 100
-      : 100;
-  const score = Math.round(wpm * (accuracy / 100) * (accuracy / 100));
+  const wpmRaw = session.correctKeys / (elapsedSeconds / 60);
+  const accuracy01 =
+    session.totalKeys > 0 ? session.correctKeys / session.totalKeys : 1;
+  const scoreRaw = wpmRaw * accuracy01 * accuracy01;
 
   return {
-    wpm,
-    accuracy: Math.round(accuracy * 10) / 10,
-    score,
+    wpm: Math.round(wpmRaw),
+    accuracy: Math.round(accuracy01 * 1000) / 10, // 一位小数，百分比
+    score: Math.round(scoreRaw),
   };
 }
 
 export function getElapsedSeconds(session: TypingSession): number {
-  return Math.floor((Date.now() - session.startTime) / 1000);
+  const end = session.endTime ?? Date.now();
+  return Math.floor((end - session.startTime) / 1000);
 }
