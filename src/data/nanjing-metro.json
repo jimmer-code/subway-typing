@@ -1072,8 +1072,8 @@
         },
         {
           "name": "梦都大街东",
-          "pinyin": "mengdoudajiedong",
-          "fullPinyin": "meng dou da jie dong",
+          "pinyin": "mengdudajiedong",
+          "fullPinyin": "meng du da jie dong",
           "x": 6565.8,
           "y": 3759.4
         },
@@ -1255,8 +1255,8 @@
         },
         {
           "name": "梦都大街",
-          "pinyin": "mengdoudajie",
-          "fullPinyin": "meng dou da jie",
+          "pinyin": "mengdudajie",
+          "fullPinyin": "meng du da jie",
           "x": 6413.0,
           "y": 3672.9
         },
@@ -1686,8 +1686,8 @@
         },
         {
           "name": "泉都大街",
-          "pinyin": "quandoudajie",
-          "fullPinyin": "quan dou da jie",
+          "pinyin": "quandudajie",
+          "fullPinyin": "quan du da jie",
           "x": 8476.8,
           "y": 3544.4
         },
@@ -1898,8 +1898,8 @@
         },
         {
           "name": "六合开发区",
-          "pinyin": "liuhekaifaqu",
-          "fullPinyin": "liu he kai fa qu",
+          "pinyin": "luhekaifaqu",
+          "fullPinyin": "lu he kai fa qu",
           "x": 6934.5,
           "y": 1540.3
         },

@@ -48,6 +48,7 @@ OVERRIDES: dict[str, str] = {
     "银都路": "yin du lu",  # Yindu
     "刘行": "liu hang",
     "行知路": "xing zhi lu",
+    "闵行开发区": "min hang kai fa qu",  # 闵行 Mǐnháng，行读 háng
     # ── 广州 / 广佛 ──
     "汉溪长隆": "han xi chang long",
     "厦滘": "xia jiao",  # Xiajiao
@@ -108,16 +109,23 @@ OVERRIDES: dict[str, str] = {
     "曾家岩": "zeng jia yan",
     "长福路": "chang fu lu",
     "佛图关": "fo tu guan",
+    "白佛桥": "bai fo qiao",  # 成都白佛桥，佛读 fó
     "小什字": "xiao shi zi",
     # ── 南京 ──
     "大校场": "da jiao chang",
     "卡子门": "ka zi men",
     "小行": "xiao hang",
     "长芦": "chang lu",
+    "六合开发区": "lu he kai fa qu",  # 六合 Lùhé，六读 lù
     "石湫": "shi qiu",
+    "梦都大街": "meng du da jie",  # 梦都 Mèngdū，都读 dū
+    "梦都大街东": "meng du da jie dong",
+    "泉都大街": "quan du da jie",  # 泉都 Quándū，都读 dū
     "河海大学·佛城西路": "he hai da xue fo cheng xi lu",
     # ── 长沙 ──
     "朝阳村": "chao yang cun",
+    "朝阳": "chao yang",  # 杭州朝阳站，朝读 cháo
+    "荆长路": "jing chang lu",  # 荆长路 Jǐngcháng lù，长读 cháng
     "白鸽咀": "bai ge zui",
     "长丰": "chang feng",
     "长庆": "chang qing",

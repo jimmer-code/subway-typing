@@ -249,8 +249,8 @@
       "stations": [
         {
           "name": "朝阳",
-          "pinyin": "zhaoyang",
-          "fullPinyin": "zhao yang",
+          "pinyin": "chaoyang",
+          "fullPinyin": "chao yang",
           "x": 9554.1,
           "y": 6856.1
         },
@@ -2149,8 +2149,8 @@
         },
         {
           "name": "荆长路",
-          "pinyin": "jingzhanglu",
-          "fullPinyin": "jing zhang lu",
+          "pinyin": "jingchanglu",
+          "fullPinyin": "jing chang lu",
           "x": 6018.8,
           "y": 3870.6
         },
