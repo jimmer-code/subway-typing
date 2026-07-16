@@ -159,6 +159,29 @@ export function openLeaderboardDb(filename: string): LeaderboardDb {
         achieved_at ASC,
         player_id ASC
       );
+
+    CREATE TABLE IF NOT EXISTS spelling_reports (
+      id TEXT PRIMARY KEY,
+      created_at INTEGER NOT NULL,
+      city TEXT NOT NULL,
+      station_name TEXT NOT NULL,
+      line_id TEXT,
+      field TEXT NOT NULL,
+      current_value TEXT NOT NULL,
+      suggested_value TEXT NOT NULL,
+      note TEXT,
+      context_json TEXT,
+      reporter_player_id TEXT REFERENCES players(id) ON DELETE SET NULL,
+      status TEXT NOT NULL DEFAULT 'open',
+      resolved_note TEXT,
+      resolved_at INTEGER
+    );
+
+    CREATE INDEX IF NOT EXISTS spelling_reports_open_idx
+      ON spelling_reports(status, created_at DESC);
+
+    CREATE INDEX IF NOT EXISTS spelling_reports_station_idx
+      ON spelling_reports(city, station_name, field, created_at DESC);
   `);
 
   return db;

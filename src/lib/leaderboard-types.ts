@@ -107,3 +107,30 @@ export interface LeaderboardApiErrorBody {
     requestId: string;
   };
 }
+
+/** 游戏页「拼写有误」反馈字段 */
+export type SpellingReportField =
+  | "fullPinyin"
+  | "pinyin"
+  | "name"
+  | "other";
+
+export interface SpellingReportRequest {
+  city: string;
+  stationName: string;
+  lineId?: string;
+  field: SpellingReportField;
+  currentValue: string;
+  /** 必填：用户认为正确的写法 */
+  suggestedValue: string;
+  note?: string;
+  context?: {
+    page?: string;
+    inputMethod?: string;
+  };
+}
+
+export interface SpellingReportResponse {
+  id: string;
+  status: "open";
+}

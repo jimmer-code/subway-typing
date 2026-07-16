@@ -21,6 +21,7 @@ import {
   type RankedFinishResult,
   type RankedInputEvent,
   type RankedMode,
+  type SpellingReportField,
 } from "../../src/lib/leaderboard-types";
 import type { InputMethod, ShuangpinScheme } from "../../src/lib/types";
 import type { LeaderboardDb } from "./db";
@@ -47,6 +48,16 @@ const SHUANGPIN_SCHEMES = new Set<ShuangpinScheme>([
   "abc",
 ]);
 const CONTROL_OR_FORMAT_RE = /[\p{Cc}\p{Cf}]/u;
+const SPELLING_FIELDS = new Set<SpellingReportField>([
+  "fullPinyin",
+  "pinyin",
+  "name",
+  "other",
+]);
+const SPELLING_NOTE_MAX = 200;
+const SPELLING_VALUE_MAX = 80;
+const SPELLING_RATE_HOUR = 5;
+const SPELLING_RATE_DAY = 20;
 
 interface AppVariables {
   requestId: string;
@@ -230,6 +241,37 @@ function normalizeNickname(value: unknown): string | null {
   const length = [...new Intl.Segmenter("zh-CN", { granularity: "grapheme" }).segment(nickname)].length;
   if (length < 2 || length > 12) return null;
   return nickname;
+}
+
+function normalizeSpellingText(value: unknown, maxLen: number): string | null {
+  if (typeof value !== "string") return null;
+  const text = value.trim().normalize("NFKC");
+  if (!text || CONTROL_OR_FORMAT_RE.test(text)) return null;
+  if ([...text].length > maxLen) return null;
+  return text;
+}
+
+function normalizeSuggestedValue(
+  field: SpellingReportField,
+  value: unknown
+): string | null {
+  const text = normalizeSpellingText(value, SPELLING_VALUE_MAX);
+  if (!text) return null;
+  if (field === "fullPinyin") {
+    // 空格分音节全拼：字母、空格、数字（虹桥2号航站楼）
+    if (!/^[a-z0-9]+(?:\s+[a-z0-9]+)*$/i.test(text)) return null;
+    return text.toLowerCase();
+  }
+  if (field === "pinyin") {
+    if (!/^[a-z0-9]+$/i.test(text)) return null;
+    return text.toLowerCase();
+  }
+  if (field === "name") {
+    // 站名：汉字、数字、少量连接符
+    if (!/^[\u4e00-\u9fff0-9A-Za-z·•\-—]+$/.test(text)) return null;
+    return text;
+  }
+  return text;
 }
 
 export function createLeaderboardApp(options: CreateLeaderboardAppOptions) {
@@ -1328,6 +1370,188 @@ export function createLeaderboardApp(options: CreateLeaderboardAppOptions) {
 
     c.header("Cache-Control", "no-store");
     return c.redirect(target.toString(), 302);
+  });
+
+  // 用户上报站名/拼音拼写错误（游戏页入口；建议写法必填）
+  app.post(`${API_BASE}/spelling-reports`, async (c) => {
+    const ipKey = hashedIp(c);
+    const hourRetry = checkRateLimit(
+      `spell:hour:${ipKey}`,
+      SPELLING_RATE_HOUR,
+      60 * 60_000
+    );
+    if (hourRetry != null) {
+      return apiError(c, 429, "rate_limited", "反馈过于频繁，请稍后再试", {
+        retryAfterSeconds: hourRetry,
+      });
+    }
+    const dayRetry = checkRateLimit(
+      `spell:day:${ipKey}`,
+      SPELLING_RATE_DAY,
+      24 * 60 * 60_000
+    );
+    if (dayRetry != null) {
+      return apiError(c, 429, "rate_limited", "今日反馈次数已达上限", {
+        retryAfterSeconds: dayRetry,
+      });
+    }
+
+    let body: unknown;
+    try {
+      body = await c.req.json();
+    } catch {
+      return apiError(c, 400, "invalid_json", "请求不是有效的 JSON");
+    }
+    const value = body as Record<string, unknown>;
+    const city =
+      typeof value.city === "string" ? value.city.trim().toLowerCase() : "";
+    const stationName =
+      typeof value.stationName === "string" ? value.stationName.trim() : "";
+    const lineId =
+      typeof value.lineId === "string" && value.lineId.trim()
+        ? value.lineId.trim()
+        : null;
+    const fieldRaw =
+      typeof value.field === "string" ? value.field.trim() : "";
+    const field = SPELLING_FIELDS.has(fieldRaw as SpellingReportField)
+      ? (fieldRaw as SpellingReportField)
+      : null;
+    const currentValue = normalizeSpellingText(
+      value.currentValue,
+      SPELLING_VALUE_MAX
+    );
+    const suggestedValue = field
+      ? normalizeSuggestedValue(field, value.suggestedValue)
+      : null;
+    const noteRaw =
+      value.note === undefined || value.note === null || value.note === ""
+        ? null
+        : normalizeSpellingText(value.note, SPELLING_NOTE_MAX);
+    if (value.note != null && value.note !== "" && noteRaw === null) {
+      return apiError(c, 422, "invalid_report", "补充说明不合法");
+    }
+
+    if (!city || !stationName || !field || !currentValue || !suggestedValue) {
+      return apiError(
+        c,
+        422,
+        "invalid_report",
+        "请填写城市、站点、问题类型和必填的建议写法"
+      );
+    }
+    if (suggestedValue === currentValue) {
+      return apiError(
+        c,
+        422,
+        "invalid_report",
+        "建议写法需要与当前展示不同"
+      );
+    }
+
+    const cityData = getCityData(city);
+    if (!cityData) {
+      return apiError(c, 422, "invalid_city", "城市不存在");
+    }
+
+    let matchedStation = cityData.lines
+      .flatMap((line) => line.stations)
+      .find((station) => station.name === stationName);
+    if (!matchedStation && lineId) {
+      const line = getLineData(city, lineId);
+      matchedStation = line?.stations.find((s) => s.name === stationName);
+    }
+    if (!matchedStation) {
+      return apiError(c, 422, "invalid_station", "该城市没有这个站点");
+    }
+    if (lineId) {
+      const line = getLineData(city, lineId);
+      if (!line) {
+        return apiError(c, 422, "invalid_line", "线路不存在");
+      }
+      if (!line.stations.some((s) => s.name === stationName)) {
+        return apiError(c, 422, "invalid_station", "该线路没有这个站点");
+      }
+    }
+
+    const player = findPlayer(c);
+    if (player) {
+      const playerRetry = checkRateLimit(
+        `spell:player:${player.id}`,
+        SPELLING_RATE_HOUR,
+        60 * 60_000
+      );
+      if (playerRetry != null) {
+        return apiError(c, 429, "rate_limited", "反馈过于频繁，请稍后再试", {
+          retryAfterSeconds: playerRetry,
+        });
+      }
+    }
+
+    const timestamp = now();
+    // 1 小时内同站同字段同建议视为重复，直接返回已有记录
+    const duplicate = db
+      .prepare(
+        `SELECT id FROM spelling_reports
+         WHERE city = ? AND station_name = ? AND field = ?
+           AND suggested_value = ? AND created_at >= ?
+         ORDER BY created_at DESC LIMIT 1`
+      )
+      .get(
+        city,
+        stationName,
+        field,
+        suggestedValue,
+        timestamp - 60 * 60_000
+      ) as { id: string } | undefined;
+    if (duplicate) {
+      c.header("Cache-Control", "no-store");
+      return c.json({ id: duplicate.id, status: "open" as const }, 200);
+    }
+
+    let contextJson: string | null = null;
+    if (value.context && typeof value.context === "object") {
+      const ctx = value.context as Record<string, unknown>;
+      const page =
+        typeof ctx.page === "string"
+          ? ctx.page.trim().slice(0, 40)
+          : undefined;
+      const inputMethod =
+        typeof ctx.inputMethod === "string"
+          ? ctx.inputMethod.trim().slice(0, 40)
+          : undefined;
+      contextJson = JSON.stringify({
+        ...(page ? { page } : {}),
+        ...(inputMethod ? { inputMethod } : {}),
+      });
+    }
+
+    const id = randomUUID();
+    db.prepare(
+      `INSERT INTO spelling_reports (
+         id, created_at, city, station_name, line_id, field,
+         current_value, suggested_value, note, context_json,
+         reporter_player_id, status
+       ) VALUES (
+         @id, @created_at, @city, @station_name, @line_id, @field,
+         @current_value, @suggested_value, @note, @context_json,
+         @reporter_player_id, 'open'
+       )`
+    ).run({
+      id,
+      created_at: timestamp,
+      city,
+      station_name: stationName,
+      line_id: lineId,
+      field,
+      current_value: currentValue,
+      suggested_value: suggestedValue,
+      note: noteRaw,
+      context_json: contextJson,
+      reporter_player_id: player?.id ?? null,
+    });
+
+    c.header("Cache-Control", "no-store");
+    return c.json({ id, status: "open" as const }, 201);
   });
 
   app.notFound((c) =>

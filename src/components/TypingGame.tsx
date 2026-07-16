@@ -32,6 +32,7 @@ import type {
   RankedSubmissionState,
 } from "@/lib/leaderboard-types";
 import MetroMap, { type MetroMapHandle } from "@/components/MetroMap";
+import SpellingReportDialog from "@/components/SpellingReportDialog";
 import { initAudio, playSfx, setVolume } from "@/lib/sfx";
 
 interface TypingGameProps {
@@ -126,6 +127,11 @@ export default function TypingGame({
   const [popKey, setPopKey] = useState(0);
   const [theme, setThemeState] = useState<Theme>("day");
   const [mounted, setMounted] = useState(false);
+  const [spellingReportOpen, setSpellingReportOpen] = useState(false);
+  const spellingReportOpenRef = useRef(false);
+  useEffect(() => {
+    spellingReportOpenRef.current = spellingReportOpen;
+  }, [spellingReportOpen]);
   /** 手机/平板：需要软键盘（hover:none + coarse pointer）；SSR 恒 false 防水合不一致 */
   const [needsSoftKeyboard, setNeedsSoftKeyboard] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -479,6 +485,8 @@ export default function TypingGame({
       }
 
       if (e.key === "Escape") {
+        // 拼写反馈弹窗打开时交给弹窗关，不退出对局
+        if (spellingReportOpenRef.current) return;
         onExit?.();
         return;
       }
@@ -982,8 +990,22 @@ export default function TypingGame({
         />
       )}
 
-      {/* 音量控件暂时隐藏；昼夜顶到右上 */}
-      <div className="theme-toggle" style={{ opacity: mounted ? 1 : 0, top: 16 }}>
+      {/* 音量控件暂时隐藏；昼夜顶到右上；拼写反馈在昼夜左侧 */}
+      <div
+        className="theme-toggle game-top-actions"
+        style={{ opacity: mounted ? 1 : 0, top: 16 }}
+      >
+        {cityPinyin && currentStation ? (
+          <button
+            type="button"
+            className="theme-btn spelling-report-trigger"
+            onClick={() => setSpellingReportOpen(true)}
+            aria-label="拼写有误"
+            title="拼写有误？"
+          >
+            拼写
+          </button>
+        ) : null}
         <button
           type="button"
           className={`theme-btn ${theme === "day" ? "active" : ""}`}
@@ -1175,7 +1197,27 @@ export default function TypingGame({
               🔥 {streak} 连击
             </div>
           )}
+
+          {cityPinyin && currentStation ? (
+            <button
+              type="button"
+              className="spelling-report-inline"
+              onClick={() => setSpellingReportOpen(true)}
+            >
+              拼写有误？
+            </button>
+          ) : null}
         </div>
+
+        <SpellingReportDialog
+          open={spellingReportOpen}
+          city={cityPinyin ?? ""}
+          cityName={cityPinyin ? getCityData(cityPinyin)?.city : undefined}
+          lineId={lineId}
+          station={currentStation}
+          inputMethod={inputMethod}
+          onClose={() => setSpellingReportOpen(false)}
+        />
 
         {/*
           手机软键盘：仅此按钮可弹键盘（label 原生 focus，兼容性最好）

@@ -8,6 +8,8 @@ import type {
   RankedFinishResult,
   RankedInputEvent,
   RankedRun,
+  SpellingReportRequest,
+  SpellingReportResponse,
 } from "./leaderboard-types";
 import type { InputMethod, ShuangpinScheme } from "./types";
 
@@ -165,6 +167,16 @@ export function claimHuman(input: {
   period?: LeaderboardPeriod;
 }): Promise<{ moved: number }> {
   return apiFetch<{ moved: number }>("/me/claim-human", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+}
+
+export function submitSpellingReport(
+  input: SpellingReportRequest
+): Promise<SpellingReportResponse> {
+  return apiFetch<SpellingReportResponse>("/spelling-reports", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(input),

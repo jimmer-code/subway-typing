@@ -238,6 +238,20 @@ API 使用不透明游标分页，每次最多返回 100 条；当前页面只�
 
 人榜提交若服务端重放 WPM **> 600**，会标 `impossible_speed` 并自动改道进入 AI 榜（不再丢弃成绩）。不足 1 秒内完成至少 20 个正确键的成绩会进入 `quarantined`，不会公开显示。AI 榜成绩仅当 WPM **≤ 600** 时允许玩家主动「认领回人榜」。提交接口要求幂等键；同一排位局和同一幂等键重复请求会返回第一次结果。
 
+### 拼写反馈（拼音纠错）
+
+游戏页提供「拼写有误？」入口，用户可上报当前站的 `fullPinyin` / `pinyin` / `name` / `other` 问题；**建议写法必填**。接口为 `POST /api/leaderboard/v1/spelling-reports`，写入 SQLite 表 `spelling_reports`（status=`open`）。不公开列表、不自动改生产数据。
+
+处理流程：查 open 记录 → 核对后写入 `data/pinyin_overrides.py` 或城市 JSON → 重生数据并发版 → 把记录标为 accepted/rejected。
+
+本地查看示例：
+
+```bash
+sqlite3 .data/leaderboard.sqlite "SELECT created_at, city, station_name, field, current_value, suggested_value, note FROM spelling_reports WHERE status='open' ORDER BY created_at DESC LIMIT 20;"
+```
+
+生产库路径为 `/var/lib/subway-typing/leaderboard.sqlite`。限流：同 IP 约 5 次/小时、20 次/天。
+
 ### 修改规则时
 
 以下变更必须升级对应模式的 `LEADERBOARD_RULESET_VERSIONS`：

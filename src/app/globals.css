@@ -1933,6 +1933,225 @@ body:has(.leaderboard-page) {
   background: rgba(0, 0, 0, 0.12);
 }
 
+.game-signboard .spelling-report-inline {
+  grid-column: 1 / -1;
+  justify-self: center;
+  margin-top: 2px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: color-mix(in srgb, var(--text-muted) 88%, transparent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.game-signboard .spelling-report-inline:hover {
+  color: var(--text-soft);
+}
+
+.theme-btn.spelling-report-trigger {
+  width: auto;
+  min-width: 36px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+/* 拼写反馈弹窗 — 对齐 ranked-nickname 票卡感 */
+.spelling-report-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(7, 12, 20, 0.55);
+  backdrop-filter: blur(8px);
+}
+
+.spelling-report-dialog {
+  width: min(420px, 100%);
+  padding: 20px 20px 16px;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--surface-border) 80%, transparent);
+  background: color-mix(in srgb, var(--surface) 94%, #fff 6%);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.28);
+  color: var(--text);
+}
+
+.spelling-report-kicker {
+  margin-bottom: 8px;
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.spelling-report-dialog h2 {
+  margin: 0 0 8px;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.spelling-report-dialog > p {
+  margin: 0 0 14px;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.spelling-report-meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.spelling-report-meta > div {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--surface-soft);
+}
+
+.spelling-report-meta span {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.spelling-report-meta b {
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.spelling-report-fields {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--surface-border) 70%, transparent);
+  border-radius: 10px;
+}
+
+.spelling-report-fields legend {
+  padding: 0 4px;
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.spelling-report-fields label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.spelling-report-field {
+  display: block;
+  margin-bottom: 10px;
+}
+
+.spelling-report-field > span {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.spelling-report-field em {
+  color: #ef4444;
+  font-style: normal;
+}
+
+.spelling-report-field input,
+.spelling-report-field textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--surface-border) 80%, transparent);
+  background: var(--surface-soft);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+  resize: vertical;
+}
+
+.spelling-report-field input:focus,
+.spelling-report-field textarea:focus {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--surface-border) 70%, transparent);
+}
+
+.spelling-report-field input[readonly] {
+  opacity: 0.85;
+}
+
+.spelling-report-error {
+  margin: 0 0 10px;
+  color: #ef4444;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.spelling-report-actions,
+.spelling-report-success {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.spelling-report-success {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.spelling-report-success p {
+  margin: 0 0 12px;
+  font-size: 15px;
+  font-weight: 750;
+}
+
+.spelling-report-actions button,
+.spelling-report-success button {
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--surface-border) 80%, transparent);
+  background: var(--surface-soft);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.spelling-report-actions button.primary,
+.spelling-report-success button.primary {
+  background: #111;
+  border-color: #111;
+  color: #fff;
+}
+
+.spelling-report-actions button:disabled,
+.spelling-report-success button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 .game-play {
   z-index: 20;
   flex-direction: column;

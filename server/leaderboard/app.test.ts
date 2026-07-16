@@ -380,3 +380,88 @@ describe("leaderboard API", () => {
     assert.equal(shanghaiWeekKey(Date.UTC(2026, 6, 15, 16)), "2026-W29");
   });
 });
+
+describe("spelling reports", () => {
+  it("accepts a valid report with required suggested value", async () => {
+    const { app } = setup();
+    const line = getLineData("shenzhen", "1");
+    assert.ok(line);
+    const station = line.stations[0];
+    assert.ok(station);
+
+    const response = await app.request("/api/leaderboard/v1/spelling-reports", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        city: "shenzhen",
+        stationName: station.name,
+        lineId: "1",
+        field: "fullPinyin",
+        currentValue: station.fullPinyin,
+        suggestedValue: "foo bar baz",
+        note: "test",
+        context: { page: "play", inputMethod: "quanpin" },
+      }),
+    });
+    assert.equal(response.status, 201);
+    const body = (await response.json()) as { id: string; status: string };
+    assert.equal(body.status, "open");
+    assert.ok(body.id);
+  });
+
+  it("rejects missing suggested value and unknown stations", async () => {
+    const { app } = setup();
+    const missing = await app.request("/api/leaderboard/v1/spelling-reports", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        city: "shenzhen",
+        stationName: "罗湖",
+        field: "fullPinyin",
+        currentValue: "luo hu",
+        suggestedValue: "",
+      }),
+    });
+    assert.equal(missing.status, 422);
+
+    const unknown = await app.request("/api/leaderboard/v1/spelling-reports", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        city: "shenzhen",
+        stationName: "不存在的站",
+        field: "fullPinyin",
+        currentValue: "xxx",
+        suggestedValue: "foo bar",
+      }),
+    });
+    assert.equal(unknown.status, 422);
+  });
+
+  it("dedupes identical suggestions within an hour", async () => {
+    const { app } = setup();
+    const payload = {
+      city: "shenzhen",
+      stationName: "罗湖",
+      field: "pinyin",
+      currentValue: "luohu",
+      suggestedValue: "luohu2",
+    };
+    const first = await app.request("/api/leaderboard/v1/spelling-reports", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    assert.equal(first.status, 201);
+    const firstBody = (await first.json()) as { id: string };
+
+    const second = await app.request("/api/leaderboard/v1/spelling-reports", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    assert.equal(second.status, 200);
+    const secondBody = (await second.json()) as { id: string };
+    assert.equal(secondBody.id, firstBody.id);
+  });
+});
