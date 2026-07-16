@@ -2231,12 +2231,17 @@ body:has(.leaderboard-page) {
   cursor: not-allowed;
 }
 
-/* 开局等待：不自动计时，点开始再开表 */
+/* 开局等待：不自动计时，点开始再开表。
+   注意：不要在 color-mix() 里写 var(--x, #hex) 回退——LightningCSS/Tailwind v4
+   会整段丢弃规则，导致「开始 / Space」按钮以无样式裸 HTML 贴在页顶看不见。 */
 .game-start-overlay {
   position: fixed;
-  inset: 0;
-  /* 低于返回/主题，高于地图与站牌 */
-  z-index: 18;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  /* 低于返回/主题(20)，高于地图；站牌区在底部，中间按钮仍可见 */
+  z-index: 25;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2244,13 +2249,19 @@ body:has(.leaderboard-page) {
   gap: 14px;
   padding: 24px;
   padding-bottom: min(42vh, 320px);
-  background:
-    radial-gradient(
-      60% 50% at 50% 42%,
-      color-mix(in srgb, var(--surface) 55%, transparent) 0%,
-      color-mix(in srgb, var(--scene-bg, #0b1220) 72%, transparent) 70%
-    );
+  background: rgba(11, 18, 32, 0.45);
   pointer-events: auto;
+}
+
+@supports (background: color-mix(in srgb, white 50%, transparent)) {
+  .game-start-overlay {
+    background:
+      radial-gradient(
+        60% 50% at 50% 42%,
+        color-mix(in srgb, var(--surface) 55%, transparent) 0%,
+        color-mix(in srgb, var(--scene-bg) 72%, transparent) 70%
+      );
+  }
 }
 
 .game-start-btn {

@@ -91,6 +91,7 @@ OVERRIDES: dict[str, str] = {
     "骡马市": "luo ma shi",
     "宽窄巷子": "kuan zhai xiang zi",
     "中医大省医院": "zhong yi da sheng yi yuan",
+    "中医大·省医院": "zhong yi da sheng yi yuan",
     "省体育馆": "sheng ti yu guan",
     "省骨科医院": "sheng gu ke yi yuan",
     "军区总医院": "jun qu zong yi yuan",

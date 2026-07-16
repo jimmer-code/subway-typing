@@ -1,0 +1,620 @@
+#!/usr/bin/env python3
+"""Align project metro JSON station names/order to Amap subway maps.
+
+Usage:
+  /Users/jimmymacmini/anaconda3/bin/python data/align_metro_to_amap.py
+  /Users/jimmymacmini/anaconda3/bin/python data/align_metro_to_amap.py --city wuhan
+  /Users/jimmymacmini/anaconda3/bin/python data/align_metro_to_amap.py --dry-run
+
+Only Chinese cities with Amap coverage are processed. Existing line ids, colours
+and English names are preserved; station sequences follow Amap open stations
+(su != "0"). When several project lines share one Amap line (e.g. Beijing 4 +
+大兴, Guangzhou 3 + 北延), each keeps the Amap subsequence it already covers.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+import time
+import urllib.request
+from collections import defaultdict
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA_DIR = ROOT / "src" / "data"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+try:
+    import zhconv
+except ImportError:  # pragma: no cover
+    zhconv = None  # type: ignore
+
+from generate_city_metro import get_pinyin_pair  # noqa: E402
+
+UA = {"User-Agent": "subway-typing-amap-align/1.0"}
+
+AMAP_CITIES = {
+    "beijing": "1100",
+    "shanghai": "3100",
+    "guangzhou": "4401",
+    "shenzhen": "4403",
+    "chengdu": "5101",
+    "xian": "6101",
+    "chongqing": "5000",
+    "nanjing": "3201",
+    "hangzhou": "3301",
+    "changsha": "4301",
+    "qingdao": "3702",
+    "wuhan": "4201",
+}
+
+# Hard renames when fuzzy match would fail or pick the wrong target.
+# project_name -> amap_name (applied before matching within a city)
+MANUAL_RENAMES: dict[str, dict[str, str]] = {
+    "guangzhou": {
+        "螗岗": "礌岗",
+    },
+    "nanjing": {
+        "方洲广场": "方州广场",
+    },
+    "shanghai": {
+        "浦东国际机场": "浦东1号2号航站楼",
+        "徐泾东": "国家会展中心(2号线)",
+        "诸光路": "国家会展中心(17号线)",
+        "松江南站": "上海松江站",
+        "浦电路": "向城路",  # 4 号线站名；6 号线仍有另一座浦电路
+    },
+}
+
+
+def fetch_json(url: str, retries: int = 3):
+    last = None
+    for i in range(retries):
+        try:
+            req = urllib.request.Request(url, headers=UA)
+            with urllib.request.urlopen(req, timeout=40) as r:
+                return json.load(r)
+        except Exception as e:  # noqa: BLE001
+            last = e
+            time.sleep(1 + i)
+    raise RuntimeError(f"fetch failed {url}: {last}")
+
+
+def to_simplified(name: str) -> str:
+    if not name:
+        return name
+    if zhconv is None:
+        return name
+    return zhconv.convert(name, "zh-cn")
+
+
+def normalize_station(name: str) -> str:
+    if not name:
+        return ""
+    s = to_simplified(name.strip())
+    s = s.replace("（", "(").replace("）", ")")
+    s = s.replace("·", "").replace("・", "").replace("•", "")
+    s = re.sub(r"\s+", "", s)
+    s = re.sub(r"[^a-z0-9\u4e00-\u9fff()]", "", s.lower())
+    return s
+
+
+def station_aliases(name: str) -> set[str]:
+    forms: set[str] = set()
+    if not name:
+        return forms
+    forms.add(normalize_station(name))
+    no_paren = re.sub(r"[（(][^）)]*[）)]", "", name).strip()
+    forms.add(normalize_station(no_paren))
+    for m in re.finditer(r"[（(]([^）)]+)[）)]", name):
+        forms.add(normalize_station(m.group(1)))
+    forms.discard("")
+    return forms
+
+
+def names_match(a: str, b: str) -> bool:
+    aa, bb = station_aliases(a), station_aliases(b)
+    if aa & bb:
+        return True
+    for x in aa:
+        for y in bb:
+            if len(x) >= 2 and len(y) >= 2 and (x in y or y in x):
+                return True
+    return False
+
+
+def extract_line_number(name: str) -> str | None:
+    m = re.search(r"(\d+)\s*号线", name)
+    if m:
+        return m.group(1)
+    m = re.search(r"\b([Ss]\d+)\b", name)
+    if m:
+        return m.group(1).lower()
+    return None
+
+
+def fetch_amap(city_key: str) -> dict:
+    adcode = AMAP_CITIES[city_key]
+    url = f"https://map.amap.com/service/subway?srhdata={adcode}_drw_{city_key}.json"
+    return fetch_json(url)
+
+
+def amap_lines(data: dict) -> list[dict]:
+    out = []
+    for line in data.get("l", []):
+        stations = [st.get("n", "") for st in line.get("st", []) if st.get("su") != "0"]
+        out.append(
+            {
+                "id": line.get("ls", ""),
+                "name": line.get("ln") or line.get("kn") or "",
+                "name_alt": line.get("kn") or "",
+                "stations": stations,
+            }
+        )
+    return out
+
+
+def best_line_match(proj_line: dict, ref_lines: list[dict]) -> tuple[dict | None, float]:
+    pn = proj_line["name"]
+    pid = str(proj_line["id"]).lower()
+    pnum = extract_line_number(pn) or (pid if pid.isdigit() else None)
+
+    best = None
+    best_score = -1.0
+
+    for rl in ref_lines:
+        rn = rl["name"]
+        rnum = extract_line_number(rn) or extract_line_number(rl.get("name_alt", ""))
+
+        matched = sum(
+            1
+            for s in proj_line["stations"]
+            if any(names_match(s["name"], rs) for rs in rl["stations"])
+        )
+        coverage = matched / max(len(proj_line["stations"]), 1)
+        ref_matched = sum(
+            1
+            for rs in rl["stations"]
+            if any(names_match(rs, s["name"]) for s in proj_line["stations"])
+        )
+        ref_cov = ref_matched / max(len(rl["stations"]), 1)
+        jacc = matched / max(len(proj_line["stations"]) + len(rl["stations"]) - matched, 1)
+        score = coverage * 0.55 + ref_cov * 0.25 + jacc * 0.2
+
+        if pnum and rnum and pnum == rnum:
+            score += 0.25
+        if pn and rn and (pn in rn or rn in pn):
+            score += 0.15
+
+        special_pairs = [
+            ("昌平", "昌平"),
+            ("房山", "房山"),
+            ("亦庄", "亦庄"),
+            ("大兴", "大兴"),
+            ("蓝谷", "蓝谷"),
+            ("西海岸", "西海岸"),
+            ("广佛", "广佛"),
+            ("apm", "apm"),
+            ("阳逻", "阳逻"),
+            ("江跳", "江跳"),
+            ("壁铜", "壁铜"),
+            ("璧铜", "璧铜"),
+            ("国博", "国博"),
+            ("s1", "s1"),
+            ("s2", "s2"),
+            ("s3", "s3"),
+            ("s6", "s6"),
+            ("s7", "s7"),
+            ("s8", "s8"),
+            ("s9", "s9"),
+            ("环线", "环线"),
+            ("loop", "环"),
+            ("机场", "机场"),
+        ]
+        pl = (pn + " " + pid).lower()
+        rl_l = (rn + " " + rl.get("name_alt", "")).lower()
+        for a, b in special_pairs:
+            if a in pl and b in rl_l:
+                score += 0.2
+                break
+
+        if score > best_score:
+            best_score = score
+            best = rl
+
+    if best_score < 0.45:
+        return None, best_score
+    return best, best_score
+
+
+def find_amap_index(name: str, amap_stations: list[str], used: set[int]) -> int | None:
+    # Prefer exact simplified match, then fuzzy, skip used indices.
+    target = to_simplified(name)
+    for i, rs in enumerate(amap_stations):
+        if i in used:
+            continue
+        if to_simplified(rs) == target:
+            return i
+    for i, rs in enumerate(amap_stations):
+        if i in used:
+            continue
+        if names_match(name, rs):
+            return i
+    return None
+
+
+def _unit(dx: float, dy: float) -> tuple[float, float]:
+    length = (dx * dx + dy * dy) ** 0.5
+    if length <= 1e-9:
+        return 1.0, 0.0
+    return dx / length, dy / length
+
+
+def interpolate_xy(
+    amap_index: int,
+    amap_n: int,
+    known: dict[int, tuple[float, float]],
+    step: float = 80.0,
+) -> tuple[float, float]:
+    """Place unknown stations without stacking them on a neighbor.
+
+    Interior gaps are linearly interpolated. Terminal extensions beyond the
+    outermost known stations are extrapolated along the local line direction
+    with a fixed step so consecutive new stations do not share coordinates.
+    """
+    if not known:
+        return 7200.0, 4500.0
+    if amap_index in known:
+        return known[amap_index]
+
+    left = None
+    right = None
+    for i in range(amap_index, -1, -1):
+        if i in known:
+            left = i
+            break
+    for i in range(amap_index, amap_n):
+        if i in known:
+            right = i
+            break
+
+    if left is not None and right is not None and left != right:
+        t = (amap_index - left) / (right - left)
+        x0, y0 = known[left]
+        x1, y1 = known[right]
+        return round(x0 + (x1 - x0) * t, 1), round(y0 + (y1 - y0) * t, 1)
+
+    ordered = sorted(known.keys())
+    if left is not None:
+        # Past the rightmost known station: continue along prev→left.
+        prevs = [i for i in ordered if i < left]
+        x1, y1 = known[left]
+        if prevs:
+            x0, y0 = known[prevs[-1]]
+            ux, uy = _unit(x1 - x0, y1 - y0)
+        else:
+            ux, uy = 1.0, 0.0
+        dist = step * (amap_index - left)
+        return round(x1 + ux * dist, 1), round(y1 + uy * dist, 1)
+
+    if right is not None:
+        # Past the leftmost known station: continue along next→right reversed.
+        nexts = [i for i in ordered if i > right]
+        x0, y0 = known[right]
+        if nexts:
+            x1, y1 = known[nexts[0]]
+            ux, uy = _unit(x0 - x1, y0 - y1)
+        else:
+            ux, uy = -1.0, 0.0
+        dist = step * (right - amap_index)
+        return round(x0 + ux * dist, 1), round(y0 + uy * dist, 1)
+
+    xs = [v[0] for v in known.values()]
+    ys = [v[1] for v in known.values()]
+    return round(sum(xs) / len(xs), 1), round(sum(ys) / len(ys), 1)
+
+
+def make_station(name: str, x: float, y: float, template: dict | None = None) -> dict:
+    if template and to_simplified(template.get("name", "")) == to_simplified(name):
+        # keep existing pinyin when display name effectively same (after simplify)
+        pinyin = template.get("pinyin")
+        full = template.get("fullPinyin")
+        if pinyin and full and template.get("name") == name:
+            return {"name": name, "pinyin": pinyin, "fullPinyin": full, "x": x, "y": y}
+    condensed, full_py = get_pinyin_pair(name)
+    return {
+        "name": name,
+        "pinyin": condensed,
+        "fullPinyin": full_py,
+        "x": float(x),
+        "y": float(y),
+    }
+
+
+def apply_manual_renames(city: str, stations: list[dict]) -> list[dict]:
+    mapping = MANUAL_RENAMES.get(city, {})
+    if not mapping:
+        return stations
+    out = []
+    for st in stations:
+        new_name = mapping.get(st["name"], st["name"])
+        if new_name != st["name"]:
+            st = make_station(new_name, st["x"], st["y"])
+        out.append(st)
+    return out
+
+
+def rebuild_line_stations(
+    proj_stations: list[dict],
+    amap_stations: list[str],
+    exclusive: bool,
+    city: str,
+) -> tuple[list[dict], dict]:
+    """Return new station list and a change log dict."""
+    # Pre-apply manual renames for matching
+    renames = MANUAL_RENAMES.get(city, {})
+    working = []
+    for st in proj_stations:
+        name = renames.get(st["name"], st["name"])
+        if name != st["name"]:
+            working.append(make_station(name, st["x"], st["y"]))
+        else:
+            # simplify traditional forms for matching / final name preference to amap
+            working.append(st)
+
+    used: set[int] = set()
+    matches: list[tuple[int, dict]] = []  # (amap_idx, proj_station)
+    unmatched_proj: list[str] = []
+
+    for st in working:
+        idx = find_amap_index(st["name"], amap_stations, used)
+        if idx is None:
+            unmatched_proj.append(st["name"])
+            continue
+        used.add(idx)
+        matches.append((idx, st))
+
+    if not matches:
+        return list(proj_stations), {
+            "skipped": True,
+            "reason": "no station matches",
+            "unmatched_proj": unmatched_proj,
+        }
+
+    indices = [i for i, _ in matches]
+    if exclusive:
+        lo, hi = 0, len(amap_stations) - 1
+    else:
+        lo, hi = min(indices), max(indices)
+
+    known_xy: dict[int, tuple[float, float]] = {
+        i: (float(st["x"]), float(st["y"])) for i, st in matches
+    }
+    # also index by name for templates
+    by_amap_idx = {i: st for i, st in matches}
+
+    new_stations: list[dict] = []
+    renamed: list[str] = []
+    added: list[str] = []
+    removed = list(unmatched_proj)
+
+    for i in range(lo, hi + 1):
+        amap_name = amap_stations[i]
+        if i in by_amap_idx:
+            old = by_amap_idx[i]
+            x, y = float(old["x"]), float(old["y"])
+            if old["name"] != amap_name:
+                renamed.append(f"{old['name']}→{amap_name}")
+            new_stations.append(make_station(amap_name, x, y, template=old))
+        else:
+            x, y = interpolate_xy(i, len(amap_stations), known_xy)
+            new_stations.append(make_station(amap_name, x, y))
+            added.append(amap_name)
+            known_xy[i] = (x, y)
+
+    # Prefer project direction when it was reverse of Amap and exclusive=False
+    # with only partial coverage? User asked to follow Amap → keep Amap order.
+
+    return new_stations, {
+        "skipped": False,
+        "amap_range": [lo, hi],
+        "exclusive": exclusive,
+        "renamed": renamed,
+        "added": added,
+        "removed": removed,
+        "before": len(proj_stations),
+        "after": len(new_stations),
+    }
+
+
+def build_transfers(lines: list[dict]) -> list[dict]:
+    by_station: dict[str, list[str]] = defaultdict(list)
+    for line in lines:
+        lid = line["id"]
+        seen = set()
+        for st in line["stations"]:
+            name = st["name"]
+            if name in seen:
+                continue
+            seen.add(name)
+            by_station[name].append(lid)
+    transfers = []
+    for name in sorted(by_station.keys()):
+        lids = by_station[name]
+        if len(lids) >= 2:
+            transfers.append({"station": name, "lines": lids})
+    return transfers
+
+
+def align_city(city: str, dry_run: bool = False) -> dict:
+    path = DATA_DIR / f"{city}-metro.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    amap = amap_lines(fetch_amap(city))
+
+    # First pass: match lines
+    matches: list[tuple[dict, dict, float]] = []
+    unmatched_lines = []
+    for line in data["lines"]:
+        ref, score = best_line_match(line, amap)
+        if ref is None:
+            unmatched_lines.append(f"{line['id']}:{line['name']}")
+            continue
+        matches.append((line, ref, score))
+
+    # Count how many project lines map to each amap line id
+    amap_owners: dict[str, int] = defaultdict(int)
+    for _, ref, _ in matches:
+        amap_owners[ref["id"]] += 1
+
+    logs = []
+    new_lines = []
+    # preserve original order
+    match_by_id = {line["id"]: (ref, score) for line, ref, score in matches}
+
+    for line in data["lines"]:
+        if line["id"] not in match_by_id:
+            new_lines.append(line)
+            continue
+        ref, score = match_by_id[line["id"]]
+        exclusive = amap_owners[ref["id"]] == 1
+        # Shanghai line 6 keeps 浦电路 (different station); manual rename only for L4
+        stations_in = line["stations"]
+        if city == "shanghai" and line["id"] == "6":
+            # do not apply 浦电路→向城路
+            stations_in = list(stations_in)
+        elif city == "shanghai" and line["id"] != "4":
+            # 浦电路 rename is L4-only; strip from manual for other lines via local copy
+            pass
+
+        # special-case shanghai L4 rename only
+        city_for_rename = city
+        if city == "shanghai" and line["id"] != "4":
+            # temporarily ignore L4-only rename
+            city_for_rename = city  # handled inside with line-aware renames below
+
+        # Build line-aware renames
+        renames = dict(MANUAL_RENAMES.get(city, {}))
+        if city == "shanghai" and line["id"] != "4":
+            renames.pop("浦电路", None)
+        if city == "shanghai" and line["id"] != "2":
+            renames.pop("徐泾东", None)
+            renames.pop("浦东国际机场", None)
+        if city == "shanghai" and line["id"] != "17":
+            renames.pop("诸光路", None)
+        if city == "shanghai" and line["id"] != "9":
+            renames.pop("松江南站", None)
+
+        # inject temporary renames into working copy
+        working_stations = []
+        for st in stations_in:
+            nm = renames.get(st["name"], st["name"])
+            if nm != st["name"]:
+                working_stations.append(make_station(nm, st["x"], st["y"]))
+            else:
+                # simplify traditional display if amap will replace anyway
+                working_stations.append(st)
+
+        new_stations, log = rebuild_line_stations(
+            working_stations,
+            ref["stations"],
+            exclusive=exclusive,
+            city="",  # renames already applied
+        )
+        log["line"] = f"{line['id']}:{line['name']}"
+        log["amap"] = ref["name"]
+        log["score"] = round(score, 3)
+        logs.append(log)
+
+        new_line = dict(line)
+        new_line["stations"] = new_stations
+        new_lines.append(new_line)
+
+    # Global: ensure same station name uses consistent simplified form across lines
+    # (already amap names within each line)
+
+    transfers = build_transfers(new_lines)
+    out = {
+        "city": data["city"],
+        "cityPinyin": data["cityPinyin"],
+        "lines": new_lines,
+        "transfers": transfers,
+    }
+
+    summary = {
+        "city": city,
+        "unmatched_lines": unmatched_lines,
+        "lines": logs,
+        "transfers_before": len(data.get("transfers", [])),
+        "transfers_after": len(transfers),
+    }
+
+    if not dry_run:
+        path.write_text(
+            json.dumps(out, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+
+    return summary
+
+
+def print_summary(summary: dict) -> None:
+    print(f"\n=== {summary['city']} ===")
+    if summary["unmatched_lines"]:
+        print("  unmatched lines:", summary["unmatched_lines"])
+    for log in summary["lines"]:
+        if log.get("skipped"):
+            print(f"  SKIP {log.get('line')} ({log.get('reason')})")
+            continue
+        bits = []
+        if log["renamed"]:
+            bits.append(f"renamed={len(log['renamed'])}")
+        if log["added"]:
+            bits.append(f"added={len(log['added'])}")
+        if log["removed"]:
+            bits.append(f"removed={len(log['removed'])}")
+        bits.append(f"{log['before']}→{log['after']}")
+        flag = "OK" if not (log["renamed"] or log["added"] or log["removed"]) else "CHG"
+        print(
+            f"  {flag} {log['line']} ↔ {log['amap']}  "
+            f"[{', '.join(bits)}] exclusive={log['exclusive']}"
+        )
+        if log["renamed"][:8]:
+            print(f"      rename: {log['renamed'][:8]}")
+        if log["added"][:10]:
+            print(f"      add: {log['added'][:10]}")
+        if log["removed"][:10]:
+            print(f"      remove: {log['removed'][:10]}")
+    print(
+        f"  transfers {summary['transfers_before']}→{summary['transfers_after']}"
+    )
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--city", action="append", choices=sorted(AMAP_CITIES), help="City key; repeatable")
+    ap.add_argument("--dry-run", action="store_true")
+    args = ap.parse_args()
+    cities = args.city or list(AMAP_CITIES.keys())
+
+    all_sum = []
+    for city in cities:
+        print(f"aligning {city}...")
+        s = align_city(city, dry_run=args.dry_run)
+        print_summary(s)
+        all_sum.append(s)
+        time.sleep(0.25)
+
+    report = ROOT / "data" / ".amap-align-report.json"
+    if not args.dry_run:
+        report.write_text(json.dumps(all_sum, ensure_ascii=False, indent=2), encoding="utf-8")
+        print(f"\nWrote report {report}")
+    else:
+        print("\n(dry-run, no files written)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

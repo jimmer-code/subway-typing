@@ -624,9 +624,16 @@ def compact_points(points: list[tuple[float, float]]) -> list[tuple[float, float
 
 
 def path_from_points(points: list[tuple[float, float]]) -> str:
-    if len(points) < 2:
+    compact = compact_points(points)
+    # Zero-length or single-point legs produce invalid SVG path commands and
+    # fail scene validation. Nudge a 0.1 unit step so the segment stays
+    # renderable; callers that care about geometry should fix source coords.
+    if len(compact) == 1:
+        x, y = compact[0]
+        compact = [(x, y), (round(x + 0.1, 1), y)]
+    if len(compact) < 2:
         return ""
-    return "M " + " L ".join(f"{x:g} {y:g}" for x, y in compact_points(points))
+    return "M " + " L ".join(f"{x:g} {y:g}" for x, y in compact)
 
 
 def scene_line_identity(city: str, tags: dict) -> str:

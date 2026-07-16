@@ -112,10 +112,12 @@ Next.js 使用 `output: "export"`。新增需要服务端运行时的功能时�
 `data` 目录中的 Python 脚本是离线数据工具，不参与网站运行：
 
 - `generate_city_metro.py` 可从 OpenStreetMap Overpass 生成北京、上海、广州、成都、西安、重庆、南京、杭州、长沙和青岛数据；新城市通过运营线路白名单排除建设中线路、邻近城市线路和跨线快车，并把重庆支线拆成独立可玩路径；
+- `align_metro_to_amap.py` 用高德地铁图 JSON（`map.amap.com/service/subway`）对齐 12 座中国城市的站名与站序：只改现有可玩线路，不新增未收录线路；开通站以 `su != "0"` 为准；新增站坐标在相邻已知站之间插值/外推（端点外推用固定步长，避免多站叠在同一坐标）。需要 anaconda/pypinyin + zhconv：`/Users/jimmymacmini/anaconda3/bin/python data/align_metro_to_amap.py`；
+- **站名对齐后的推荐流水线**：`align_metro_to_amap.py` → 对各城 `correct_map_station_outliers.py --threshold 5`（把插值站吸到 OSM）→ `generate_city_map_scenes.py --all`（或按城）→ `npm run test:maps` 与 `--all --validate-only`。目标是 `fallbacks=0`、站段数 = Σ(站数−1)、gzip ≤ 60 KiB，避免游玩落到直线降级；
 - `build_cities_from_osm_nodes.py` 用静态站序和预先下载的 OSM 节点生成北京、上海和广州数据；
 - `generate_city_boundaries.py` 从公开行政区 GeoJSON 生成除深圳外的首页边界，保持北向和边界纵横比，再围绕各城市现有线网居中；
 - `generate_city_map_scenes.py --all --refresh` 从 Overpass 拉取 12 城运营线路的轨道 way 和每城精选水系/主干路，拟合到现有站点坐标并生成 `{city}-map-scene.json`；同时写出带内容哈希的 `public/map-scenes` 资源、预压缩 gzip 与 `map-scene-manifest.json`。可重复使用 `--city` 只生成一个批次，不加 `--refresh` 时复用 `.cache/osm`，`--all --validate-only` 可在无网络和无缓存时检查已提交场景与发布产物一致。生成和校验都会以最终 compact UTF-8 payload 执行每城 gzip 不超过 60 KiB 的硬门禁；其他质量校验包括正北朝上、逐线路回退比例、路径中段边界和绕行长度、投影残差、上下文与地标，并在 `quality` 中保留 relation ID、异常投影站点和安全降级统计；`generate_chengdu_map_scene.py` 保留为成都兼容入口；
-- `correct_map_station_outliers.py --city shanghai --threshold 120` 只在明确审查过旧插值坐标后使用：它复用已过滤的 relation 和本地 OSM 缓存，迭代校正超过阈值的站点，并在写入前支持 `--dry-run`；
+- `correct_map_station_outliers.py --city shanghai --threshold 120` 在审查过旧插值坐标后使用：它复用已过滤的 relation 和本地 OSM 缓存，迭代校正超过阈值的站点，并在写入前支持 `--dry-run`。高德对齐后若出现「多站同一坐标」或场景 straight fallback，优先用较低阈值（如 `5`）全城校正再重生成场景；
 - 深圳的站序与拼音主数据仍采用项目内既有数据源，但运行时 OSM 场景与其他十城共用上述生成器；
 - `pinyin_overrides.py` 是多音字和特殊地名读音的权威覆盖表。
 

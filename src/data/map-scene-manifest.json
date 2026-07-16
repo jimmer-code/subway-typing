@@ -3,76 +3,76 @@
   "gzipBudgetBytes": 61440,
   "scenes": {
     "shenzhen": {
-      "url": "/map-scenes/shenzhen.ea2946a66c43.json",
-      "sha256": "ea2946a66c43c1122b834a6e6644c31028b2ea8514b2585fabb6d3feafc9404b",
-      "bytes": 89881,
-      "gzipBytes": 31168
+      "url": "/map-scenes/shenzhen.be71a86fe244.json",
+      "sha256": "be71a86fe2445d3da85feb9c8c481005dbc810ec222bb5b74db8db215c448c01",
+      "bytes": 90221,
+      "gzipBytes": 31340
     },
     "beijing": {
-      "url": "/map-scenes/beijing.5bacbcdbc3a1.json",
-      "sha256": "5bacbcdbc3a17c645abf674c27a98babfa4cca5863a3a9ad98a9c259551005a3",
-      "bytes": 150606,
-      "gzipBytes": 48522
+      "url": "/map-scenes/beijing.f0c9152c8879.json",
+      "sha256": "f0c9152c8879ab64ecd5e7f1b821123a2e4a38511b1d7c9ee669e2b721c34f29",
+      "bytes": 150355,
+      "gzipBytes": 48435
     },
     "shanghai": {
-      "url": "/map-scenes/shanghai.1a3698cb77bb.json",
-      "sha256": "1a3698cb77bb2bb9b0f53916bda876971447f0b1c2025d2bdc39582a4e5d9b65",
-      "bytes": 102960,
-      "gzipBytes": 33292
+      "url": "/map-scenes/shanghai.213b97251229.json",
+      "sha256": "213b9725122990b0f4095ed03e63a2725e0c7bb3a92163d48f732be5c019ead6",
+      "bytes": 104136,
+      "gzipBytes": 33620
     },
     "guangzhou": {
-      "url": "/map-scenes/guangzhou.025cedcdab93.json",
-      "sha256": "025cedcdab93ee754ced41166a55378232a83310d3f9b1517317d219f0768d2a",
-      "bytes": 62810,
-      "gzipBytes": 20928
+      "url": "/map-scenes/guangzhou.cbc804753431.json",
+      "sha256": "cbc8047534318690606d9d0b05a5a5c321b11251100f537d50b6ac913e5a447a",
+      "bytes": 64676,
+      "gzipBytes": 21640
     },
     "chengdu": {
-      "url": "/map-scenes/chengdu.9cf886adb4eb.json",
-      "sha256": "9cf886adb4eb16889b68b126c2ce5af15b5e1c74c9c229e1f565cd11a603543b",
-      "bytes": 65873,
-      "gzipBytes": 22546
+      "url": "/map-scenes/chengdu.4a591ca95ca2.json",
+      "sha256": "4a591ca95ca2bf427bf3ef31776d8ee7730d9534506f05799435c66322646677",
+      "bytes": 66502,
+      "gzipBytes": 22668
     },
     "xian": {
-      "url": "/map-scenes/xian.e806799652f8.json",
-      "sha256": "e806799652f88d63c242148fffdfbb6384ab30a1a76a13597145466f9b70a835",
-      "bytes": 62130,
-      "gzipBytes": 21830
+      "url": "/map-scenes/xian.a6e5258bba28.json",
+      "sha256": "a6e5258bba287368d00878ed24da7d2ce227652ee219ba0875dac3b255b53b16",
+      "bytes": 62226,
+      "gzipBytes": 21875
     },
     "chongqing": {
-      "url": "/map-scenes/chongqing.48ec2b0e3a48.json",
-      "sha256": "48ec2b0e3a482338ca7b2d34617724fe1be1c582aa0fbf87267a4c841011dfcf",
-      "bytes": 88274,
-      "gzipBytes": 31341
+      "url": "/map-scenes/chongqing.e647f6ed65c4.json",
+      "sha256": "e647f6ed65c439e23f966c24086e903b0fd2b3d7f0e8bae9b1dea84752a0bd1c",
+      "bytes": 88004,
+      "gzipBytes": 31265
     },
     "nanjing": {
-      "url": "/map-scenes/nanjing.606031e9d7e4.json",
-      "sha256": "606031e9d7e4385135678422e2ca454e62dc5ec06ac972523f86be75907269f9",
-      "bytes": 51862,
-      "gzipBytes": 17259
+      "url": "/map-scenes/nanjing.d084888abeff.json",
+      "sha256": "d084888abeff2783177a802a6d4c01a99a669a15aed2df5b482172968c7e7e53",
+      "bytes": 52860,
+      "gzipBytes": 17599
     },
     "hangzhou": {
-      "url": "/map-scenes/hangzhou.2aaedbcd7765.json",
-      "sha256": "2aaedbcd77659b79dcee138d0a01a2dd5a807d15e90c90e8b12a0d96a236e4d2",
-      "bytes": 59919,
-      "gzipBytes": 21205
+      "url": "/map-scenes/hangzhou.1973f87deb59.json",
+      "sha256": "1973f87deb5961e7ea271c78fa8743b65d4d0818b4e179618565d3e7b2a8b50e",
+      "bytes": 59848,
+      "gzipBytes": 21181
     },
     "changsha": {
-      "url": "/map-scenes/changsha.cbb780f991d7.json",
-      "sha256": "cbb780f991d7b04e54a19cbb2e2f84cebeffe40f10fc738b0e1ce1575d0ec3c6",
-      "bytes": 45857,
-      "gzipBytes": 16906
+      "url": "/map-scenes/changsha.3c83f9327d0a.json",
+      "sha256": "3c83f9327d0a7536199ed968b2ba00c59d84a58894ba0925dcc8d51477cd0002",
+      "bytes": 45602,
+      "gzipBytes": 16767
     },
     "qingdao": {
-      "url": "/map-scenes/qingdao.2a9ae56285b7.json",
-      "sha256": "2a9ae56285b77ed413afad6defcc684c738e2cd0f63d5095fa01f312eeb66131",
+      "url": "/map-scenes/qingdao.d9988d8eecc2.json",
+      "sha256": "d9988d8eecc246cf3b7e45e21cb4937aa70cdf54dc60efbd4920d0500a2ba5c9",
       "bytes": 46008,
-      "gzipBytes": 15773
+      "gzipBytes": 15780
     },
     "wuhan": {
-      "url": "/map-scenes/wuhan.8b11aa9229aa.json",
-      "sha256": "8b11aa9229aaae4ba6d307be7b27c3848514876b3beebeb18881f7255bafc6b4",
-      "bytes": 89383,
-      "gzipBytes": 31249
+      "url": "/map-scenes/wuhan.8e6795caa14f.json",
+      "sha256": "8e6795caa14f8d39e73cb1949b6e01f0b52e721a72218754f814b2ba887c56f4",
+      "bytes": 89373,
+      "gzipBytes": 31275
     }
   }
 }

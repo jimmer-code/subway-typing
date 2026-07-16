@@ -9,277 +9,11 @@
       "color": "#F7B000",
       "stations": [
         {
-          "name": "王家港",
-          "pinyin": "wangjiagang",
-          "fullPinyin": "wang jia gang",
-          "x": 6572.8,
-          "y": 5859.0
-        },
-        {
-          "name": "石油大学",
-          "pinyin": "shiyoudaxue",
-          "fullPinyin": "shi you da xue",
-          "x": 6653.4,
-          "y": 5828.0
-        },
-        {
-          "name": "太行山路",
-          "pinyin": "taihangshanlu",
-          "fullPinyin": "tai hang shan lu",
-          "x": 6717.0,
-          "y": 5779.7
-        },
-        {
-          "name": "井冈山路",
-          "pinyin": "jinggangshanlu",
-          "fullPinyin": "jing gang shan lu",
-          "x": 6779.6,
-          "y": 5742.2
-        },
-        {
-          "name": "丁家河",
-          "pinyin": "dingjiahe",
-          "fullPinyin": "ding jia he",
-          "x": 6893.2,
-          "y": 5696.4
-        },
-        {
-          "name": "薛家岛",
-          "pinyin": "xuejiadao",
-          "fullPinyin": "xue jia dao",
-          "x": 7041.8,
-          "y": 5662.8
-        },
-        {
-          "name": "天目山路",
-          "pinyin": "tianmushanlu",
-          "fullPinyin": "tian mu shan lu",
-          "x": 7116.3,
-          "y": 5629.2
-        },
-        {
-          "name": "安子",
-          "pinyin": "anzi",
-          "fullPinyin": "an zi",
-          "x": 7163.7,
-          "y": 5559.1
-        },
-        {
-          "name": "新港山路",
-          "pinyin": "xingangshanlu",
-          "fullPinyin": "xin gang shan lu",
-          "x": 7247.9,
-          "y": 5544.0
-        },
-        {
-          "name": "南北屯",
-          "pinyin": "nanbeitun",
-          "fullPinyin": "nan bei tun",
-          "x": 7412.7,
-          "y": 5503.2
-        },
-        {
-          "name": "山里",
-          "pinyin": "shanli",
-          "fullPinyin": "shan li",
-          "x": 7609.2,
-          "y": 5416.4
-        },
-        {
-          "name": "凤凰岛",
-          "pinyin": "fenghuangdao",
-          "fullPinyin": "feng huang dao",
-          "x": 7655.9,
-          "y": 5277.4
-        },
-        {
-          "name": "团岛",
-          "pinyin": "tuandao",
-          "fullPinyin": "tuan dao",
-          "x": 7709.8,
-          "y": 4682.4
-        },
-        {
-          "name": "西镇",
-          "pinyin": "xizhen",
-          "fullPinyin": "xi zhen",
-          "x": 7767.9,
-          "y": 4642.5
-        },
-        {
-          "name": "青岛站",
-          "pinyin": "qingdaozhan",
-          "fullPinyin": "qing dao zhan",
-          "x": 7834.6,
-          "y": 4613.3
-        },
-        {
-          "name": "中山路",
-          "pinyin": "zhongshanlu",
-          "fullPinyin": "zhong shan lu",
-          "x": 7891.3,
-          "y": 4530.0
-        },
-        {
-          "name": "观象山（市立医院）",
-          "pinyin": "guanxiangshan",
-          "fullPinyin": "guan xiang shan",
-          "x": 7956.5,
-          "y": 4526.3
-        },
-        {
-          "name": "广饶路",
-          "pinyin": "guangraolu",
-          "fullPinyin": "guang rao lu",
-          "x": 8060.9,
-          "y": 4498.4
-        },
-        {
-          "name": "台东",
-          "pinyin": "taidong",
-          "fullPinyin": "tai dong",
-          "x": 8160.0,
-          "y": 4427.2
-        },
-        {
-          "name": "海泊桥（海慈医疗）",
-          "pinyin": "haipoqiao",
-          "fullPinyin": "hai po qiao",
-          "x": 8228.1,
-          "y": 4300.5
-        },
-        {
-          "name": "小村庄",
-          "pinyin": "xiaocunzhuang",
-          "fullPinyin": "xiao cun zhuang",
-          "x": 8218.4,
-          "y": 4188.8
-        },
-        {
-          "name": "北岭",
-          "pinyin": "beiling",
-          "fullPinyin": "bei ling",
-          "x": 8221.9,
-          "y": 4077.5
-        },
-        {
-          "name": "水清沟",
-          "pinyin": "shuiqinggou",
-          "fullPinyin": "shui qing gou",
-          "x": 8298.5,
-          "y": 3960.2
-        },
-        {
-          "name": "中心医院",
-          "pinyin": "zhongxinyiyuan",
-          "fullPinyin": "zhong xin yi yuan",
-          "x": 8331.1,
-          "y": 3822.0
-        },
-        {
-          "name": "胜利桥（纺织谷）",
-          "pinyin": "shengliqiao",
-          "fullPinyin": "sheng li qiao",
-          "x": 8393.0,
-          "y": 3750.3
-        },
-        {
-          "name": "安顺路",
-          "pinyin": "anshunlu",
-          "fullPinyin": "an shun lu",
-          "x": 8342.8,
-          "y": 3639.0
-        },
-        {
-          "name": "青岛北站",
-          "pinyin": "qingdaobeizhan",
-          "fullPinyin": "qing dao bei zhan",
-          "x": 8348.9,
-          "y": 3532.3
-        },
-        {
-          "name": "沧安路",
-          "pinyin": "canganlu",
-          "fullPinyin": "cang an lu",
-          "x": 8390.6,
-          "y": 3426.4
-        },
-        {
-          "name": "永年路",
-          "pinyin": "yongnianlu",
-          "fullPinyin": "yong nian lu",
-          "x": 8506.6,
-          "y": 3403.8
-        },
-        {
-          "name": "兴国路",
-          "pinyin": "xingguolu",
-          "fullPinyin": "xing guo lu",
-          "x": 8556.3,
-          "y": 3316.1
-        },
-        {
-          "name": "南岭",
-          "pinyin": "nanling",
-          "fullPinyin": "nan ling",
-          "x": 8537.9,
-          "y": 3206.2
-        },
-        {
-          "name": "遵义路",
-          "pinyin": "zunyilu",
-          "fullPinyin": "zun yi lu",
-          "x": 8518.0,
-          "y": 3072.9
-        },
-        {
-          "name": "瑞金路",
-          "pinyin": "ruijinlu",
-          "fullPinyin": "rui jin lu",
-          "x": 8498.4,
-          "y": 2942.8
-        },
-        {
-          "name": "仙家寨（汽车北站）",
-          "pinyin": "xianjiazhai",
-          "fullPinyin": "xian jia zhai",
-          "x": 8480.2,
-          "y": 2811.2
-        },
-        {
-          "name": "流亭",
-          "pinyin": "liuting",
-          "fullPinyin": "liu ting",
-          "x": 8453.4,
-          "y": 2525.8
-        },
-        {
-          "name": "凤岗路",
-          "pinyin": "fengganglu",
-          "fullPinyin": "feng gang lu",
-          "x": 8426.7,
-          "y": 2341.3
-        },
-        {
-          "name": "小寨子",
-          "pinyin": "xiaozhaizi",
-          "fullPinyin": "xiao zhai zi",
-          "x": 8460.9,
-          "y": 2227.3
-        },
-        {
-          "name": "正阳中路",
-          "pinyin": "zhengyangzhonglu",
-          "fullPinyin": "zheng yang zhong lu",
-          "x": 8464.1,
-          "y": 2134.7
-        },
-        {
-          "name": "农业大学",
-          "pinyin": "nongyedaxue",
-          "fullPinyin": "nong ye da xue",
-          "x": 8465.7,
-          "y": 2033.9
+          "name": "东郭庄",
+          "pinyin": "dongguozhuang",
+          "fullPinyin": "dong guo zhuang",
+          "x": 8639.2,
+          "y": 1839.7
         },
         {
           "name": "沟岔",
@@ -289,11 +23,277 @@
           "y": 1924.3
         },
         {
-          "name": "东郭庄",
-          "pinyin": "dongguozhuang",
-          "fullPinyin": "dong guo zhuang",
-          "x": 8639.2,
-          "y": 1839.7
+          "name": "农业大学",
+          "pinyin": "nongyedaxue",
+          "fullPinyin": "nong ye da xue",
+          "x": 8465.7,
+          "y": 2033.9
+        },
+        {
+          "name": "正阳中路",
+          "pinyin": "zhengyangzhonglu",
+          "fullPinyin": "zheng yang zhong lu",
+          "x": 8464.1,
+          "y": 2134.7
+        },
+        {
+          "name": "小寨子",
+          "pinyin": "xiaozhaizi",
+          "fullPinyin": "xiao zhai zi",
+          "x": 8460.9,
+          "y": 2227.3
+        },
+        {
+          "name": "凤岗路",
+          "pinyin": "fengganglu",
+          "fullPinyin": "feng gang lu",
+          "x": 8426.7,
+          "y": 2341.3
+        },
+        {
+          "name": "流亭",
+          "pinyin": "liuting",
+          "fullPinyin": "liu ting",
+          "x": 8453.4,
+          "y": 2525.8
+        },
+        {
+          "name": "仙家寨(汽车北站)",
+          "pinyin": "xianjiazhai",
+          "fullPinyin": "xian jia zhai",
+          "x": 8480.2,
+          "y": 2811.2
+        },
+        {
+          "name": "瑞金路",
+          "pinyin": "ruijinlu",
+          "fullPinyin": "rui jin lu",
+          "x": 8498.4,
+          "y": 2942.8
+        },
+        {
+          "name": "遵义路",
+          "pinyin": "zunyilu",
+          "fullPinyin": "zun yi lu",
+          "x": 8518.0,
+          "y": 3072.9
+        },
+        {
+          "name": "南岭",
+          "pinyin": "nanling",
+          "fullPinyin": "nan ling",
+          "x": 8537.9,
+          "y": 3206.2
+        },
+        {
+          "name": "兴国路",
+          "pinyin": "xingguolu",
+          "fullPinyin": "xing guo lu",
+          "x": 8556.3,
+          "y": 3316.1
+        },
+        {
+          "name": "永年路",
+          "pinyin": "yongnianlu",
+          "fullPinyin": "yong nian lu",
+          "x": 8506.6,
+          "y": 3403.8
+        },
+        {
+          "name": "沧安路",
+          "pinyin": "canganlu",
+          "fullPinyin": "cang an lu",
+          "x": 8390.6,
+          "y": 3426.4
+        },
+        {
+          "name": "青岛北站",
+          "pinyin": "qingdaobeizhan",
+          "fullPinyin": "qing dao bei zhan",
+          "x": 8348.9,
+          "y": 3532.3
+        },
+        {
+          "name": "安顺路",
+          "pinyin": "anshunlu",
+          "fullPinyin": "an shun lu",
+          "x": 8342.8,
+          "y": 3639.0
+        },
+        {
+          "name": "胜利桥(纺织谷)",
+          "pinyin": "shengliqiao",
+          "fullPinyin": "sheng li qiao",
+          "x": 8393.0,
+          "y": 3750.3
+        },
+        {
+          "name": "中心医院",
+          "pinyin": "zhongxinyiyuan",
+          "fullPinyin": "zhong xin yi yuan",
+          "x": 8331.1,
+          "y": 3822.0
+        },
+        {
+          "name": "水清沟",
+          "pinyin": "shuiqinggou",
+          "fullPinyin": "shui qing gou",
+          "x": 8298.5,
+          "y": 3960.2
+        },
+        {
+          "name": "北岭",
+          "pinyin": "beiling",
+          "fullPinyin": "bei ling",
+          "x": 8221.9,
+          "y": 4077.5
+        },
+        {
+          "name": "小村庄",
+          "pinyin": "xiaocunzhuang",
+          "fullPinyin": "xiao cun zhuang",
+          "x": 8218.4,
+          "y": 4188.8
+        },
+        {
+          "name": "海泊桥(海慈医疗)",
+          "pinyin": "haipoqiao",
+          "fullPinyin": "hai po qiao",
+          "x": 8228.1,
+          "y": 4300.5
+        },
+        {
+          "name": "台东",
+          "pinyin": "taidong",
+          "fullPinyin": "tai dong",
+          "x": 8160.0,
+          "y": 4427.2
+        },
+        {
+          "name": "广饶路",
+          "pinyin": "guangraolu",
+          "fullPinyin": "guang rao lu",
+          "x": 8060.9,
+          "y": 4498.4
+        },
+        {
+          "name": "观象山(市立医院)",
+          "pinyin": "guanxiangshan",
+          "fullPinyin": "guan xiang shan",
+          "x": 7956.5,
+          "y": 4526.3
+        },
+        {
+          "name": "中山路",
+          "pinyin": "zhongshanlu",
+          "fullPinyin": "zhong shan lu",
+          "x": 7891.3,
+          "y": 4530.0
+        },
+        {
+          "name": "青岛站",
+          "pinyin": "qingdaozhan",
+          "fullPinyin": "qing dao zhan",
+          "x": 7834.6,
+          "y": 4613.3
+        },
+        {
+          "name": "西镇",
+          "pinyin": "xizhen",
+          "fullPinyin": "xi zhen",
+          "x": 7767.9,
+          "y": 4642.5
+        },
+        {
+          "name": "团岛",
+          "pinyin": "tuandao",
+          "fullPinyin": "tuan dao",
+          "x": 7709.8,
+          "y": 4682.4
+        },
+        {
+          "name": "凤凰岛",
+          "pinyin": "fenghuangdao",
+          "fullPinyin": "feng huang dao",
+          "x": 7655.9,
+          "y": 5277.4
+        },
+        {
+          "name": "山里",
+          "pinyin": "shanli",
+          "fullPinyin": "shan li",
+          "x": 7609.2,
+          "y": 5416.4
+        },
+        {
+          "name": "南北屯",
+          "pinyin": "nanbeitun",
+          "fullPinyin": "nan bei tun",
+          "x": 7412.7,
+          "y": 5503.2
+        },
+        {
+          "name": "新港山路",
+          "pinyin": "xingangshanlu",
+          "fullPinyin": "xin gang shan lu",
+          "x": 7247.9,
+          "y": 5544.0
+        },
+        {
+          "name": "安子",
+          "pinyin": "anzi",
+          "fullPinyin": "an zi",
+          "x": 7163.7,
+          "y": 5559.1
+        },
+        {
+          "name": "天目山路",
+          "pinyin": "tianmushanlu",
+          "fullPinyin": "tian mu shan lu",
+          "x": 7116.3,
+          "y": 5629.2
+        },
+        {
+          "name": "薛家岛",
+          "pinyin": "xuejiadao",
+          "fullPinyin": "xue jia dao",
+          "x": 7041.8,
+          "y": 5662.8
+        },
+        {
+          "name": "丁家河",
+          "pinyin": "dingjiahe",
+          "fullPinyin": "ding jia he",
+          "x": 6893.2,
+          "y": 5696.4
+        },
+        {
+          "name": "井冈山路",
+          "pinyin": "jinggangshanlu",
+          "fullPinyin": "jing gang shan lu",
+          "x": 6779.6,
+          "y": 5742.2
+        },
+        {
+          "name": "太行山路",
+          "pinyin": "taihangshanlu",
+          "fullPinyin": "tai hang shan lu",
+          "x": 6717.0,
+          "y": 5779.7
+        },
+        {
+          "name": "石油大学",
+          "pinyin": "shiyoudaxue",
+          "fullPinyin": "shi you da xue",
+          "x": 6653.4,
+          "y": 5828.0
+        },
+        {
+          "name": "王家港",
+          "pinyin": "wangjiagang",
+          "fullPinyin": "wang jia gang",
+          "x": 6572.8,
+          "y": 5859.0
         }
       ]
     },
@@ -304,165 +304,11 @@
       "color": "#C42C05",
       "stations": [
         {
-          "name": "四川路",
-          "pinyin": "sichuanlu",
-          "fullPinyin": "si chuan lu",
-          "x": 7744.0,
-          "y": 4578.9
-        },
-        {
-          "name": "小港",
-          "pinyin": "xiaogang",
-          "fullPinyin": "xiao gang",
-          "x": 7870.8,
-          "y": 4472.8
-        },
-        {
-          "name": "国际邮轮港",
-          "pinyin": "guojiyoulungang",
-          "fullPinyin": "guo ji you lun gang",
-          "x": 7901.3,
-          "y": 4399.2
-        },
-        {
-          "name": "泰山路",
-          "pinyin": "taishanlu",
-          "fullPinyin": "tai shan lu",
-          "x": 7990.7,
-          "y": 4412.0
-        },
-        {
-          "name": "利津路",
-          "pinyin": "lijinlu",
-          "fullPinyin": "li jin lu",
-          "x": 8098.5,
-          "y": 4427.3
-        },
-        {
-          "name": "台东",
-          "pinyin": "taidong",
-          "fullPinyin": "tai dong",
-          "x": 8160.0,
-          "y": 4427.2
-        },
-        {
-          "name": "海信桥",
-          "pinyin": "haixinqiao",
-          "fullPinyin": "hai xin qiao",
-          "x": 8236.9,
-          "y": 4496.1
-        },
-        {
-          "name": "芝泉路",
-          "pinyin": "zhiquanlu",
-          "fullPinyin": "zhi quan lu",
-          "x": 8276.7,
-          "y": 4549.4
-        },
-        {
-          "name": "五四广场",
-          "pinyin": "wusiguangchang",
-          "fullPinyin": "wu si guang chang",
-          "x": 8379.4,
-          "y": 4607.2
-        },
-        {
-          "name": "浮山所",
-          "pinyin": "fushansuo",
-          "fullPinyin": "fu shan suo",
-          "x": 8463.5,
-          "y": 4596.9
-        },
-        {
-          "name": "燕儿岛路",
-          "pinyin": "yanerdaolu",
-          "fullPinyin": "yan er dao lu",
-          "x": 8561.2,
-          "y": 4604.1
-        },
-        {
-          "name": "高雄路",
-          "pinyin": "gaoxionglu",
-          "fullPinyin": "gao xiong lu",
-          "x": 8634.8,
-          "y": 4593.1
-        },
-        {
-          "name": "麦岛",
-          "pinyin": "maidao",
-          "fullPinyin": "mai dao",
-          "x": 8737.5,
-          "y": 4590.4
-        },
-        {
-          "name": "海游路",
-          "pinyin": "haiyoulu",
-          "fullPinyin": "hai you lu",
-          "x": 8830.1,
-          "y": 4534.5
-        },
-        {
-          "name": "海川路",
-          "pinyin": "haichuanlu",
-          "fullPinyin": "hai chuan lu",
-          "x": 8902.0,
-          "y": 4486.5
-        },
-        {
-          "name": "海安路",
-          "pinyin": "haianlu",
-          "fullPinyin": "hai an lu",
-          "x": 8962.7,
-          "y": 4392.1
-        },
-        {
-          "name": "石老人浴场",
-          "pinyin": "shilaorenyuchang",
-          "fullPinyin": "shi lao ren yu chang",
-          "x": 9078.2,
-          "y": 4312.9
-        },
-        {
-          "name": "苗岭路",
-          "pinyin": "miaolinglu",
-          "fullPinyin": "miao ling lu",
-          "x": 9079.6,
-          "y": 4240.0
-        },
-        {
-          "name": "同安路",
-          "pinyin": "tonganlu",
-          "fullPinyin": "tong an lu",
-          "x": 8998.0,
-          "y": 4127.6
-        },
-        {
-          "name": "辽阳东路",
-          "pinyin": "liaoyangdonglu",
-          "fullPinyin": "liao yang dong lu",
-          "x": 8956.1,
-          "y": 4067.1
-        },
-        {
-          "name": "东韩",
-          "pinyin": "donghan",
-          "fullPinyin": "dong han",
-          "x": 8887.8,
-          "y": 3958.4
-        },
-        {
-          "name": "华楼山路",
-          "pinyin": "hualoushanlu",
-          "fullPinyin": "hua lou shan lu",
-          "x": 8867.7,
-          "y": 3740.0
-        },
-        {
-          "name": "枣山路",
-          "pinyin": "zaoshanlu",
-          "fullPinyin": "zao shan lu",
-          "x": 8817.7,
-          "y": 3693.6
+          "name": "李村公园",
+          "pinyin": "licungongyuan",
+          "fullPinyin": "li cun gong yuan",
+          "x": 8756.8,
+          "y": 3551.1
         },
         {
           "name": "李村",
@@ -472,11 +318,165 @@
           "y": 3637.4
         },
         {
-          "name": "李村公园",
-          "pinyin": "licungongyuan",
-          "fullPinyin": "li cun gong yuan",
-          "x": 8756.8,
-          "y": 3551.1
+          "name": "枣山路",
+          "pinyin": "zaoshanlu",
+          "fullPinyin": "zao shan lu",
+          "x": 8817.7,
+          "y": 3693.6
+        },
+        {
+          "name": "华楼山路",
+          "pinyin": "hualoushanlu",
+          "fullPinyin": "hua lou shan lu",
+          "x": 8867.7,
+          "y": 3740.0
+        },
+        {
+          "name": "东韩",
+          "pinyin": "donghan",
+          "fullPinyin": "dong han",
+          "x": 8887.8,
+          "y": 3958.4
+        },
+        {
+          "name": "辽阳东路",
+          "pinyin": "liaoyangdonglu",
+          "fullPinyin": "liao yang dong lu",
+          "x": 8956.1,
+          "y": 4067.1
+        },
+        {
+          "name": "同安路",
+          "pinyin": "tonganlu",
+          "fullPinyin": "tong an lu",
+          "x": 8998.0,
+          "y": 4127.6
+        },
+        {
+          "name": "苗岭路",
+          "pinyin": "miaolinglu",
+          "fullPinyin": "miao ling lu",
+          "x": 9079.6,
+          "y": 4240.0
+        },
+        {
+          "name": "石老人浴场",
+          "pinyin": "shilaorenyuchang",
+          "fullPinyin": "shi lao ren yu chang",
+          "x": 9078.2,
+          "y": 4312.9
+        },
+        {
+          "name": "海安路",
+          "pinyin": "haianlu",
+          "fullPinyin": "hai an lu",
+          "x": 8962.7,
+          "y": 4392.1
+        },
+        {
+          "name": "海川路",
+          "pinyin": "haichuanlu",
+          "fullPinyin": "hai chuan lu",
+          "x": 8902.0,
+          "y": 4486.5
+        },
+        {
+          "name": "海游路",
+          "pinyin": "haiyoulu",
+          "fullPinyin": "hai you lu",
+          "x": 8830.1,
+          "y": 4534.5
+        },
+        {
+          "name": "麦岛",
+          "pinyin": "maidao",
+          "fullPinyin": "mai dao",
+          "x": 8737.5,
+          "y": 4590.4
+        },
+        {
+          "name": "高雄路",
+          "pinyin": "gaoxionglu",
+          "fullPinyin": "gao xiong lu",
+          "x": 8634.8,
+          "y": 4593.1
+        },
+        {
+          "name": "燕儿岛路",
+          "pinyin": "yanerdaolu",
+          "fullPinyin": "yan er dao lu",
+          "x": 8561.2,
+          "y": 4604.1
+        },
+        {
+          "name": "浮山所",
+          "pinyin": "fushansuo",
+          "fullPinyin": "fu shan suo",
+          "x": 8463.5,
+          "y": 4596.9
+        },
+        {
+          "name": "五四广场",
+          "pinyin": "wusiguangchang",
+          "fullPinyin": "wu si guang chang",
+          "x": 8379.4,
+          "y": 4607.2
+        },
+        {
+          "name": "芝泉路",
+          "pinyin": "zhiquanlu",
+          "fullPinyin": "zhi quan lu",
+          "x": 8276.7,
+          "y": 4549.4
+        },
+        {
+          "name": "海信桥",
+          "pinyin": "haixinqiao",
+          "fullPinyin": "hai xin qiao",
+          "x": 8236.9,
+          "y": 4496.1
+        },
+        {
+          "name": "台东",
+          "pinyin": "taidong",
+          "fullPinyin": "tai dong",
+          "x": 8160.0,
+          "y": 4427.2
+        },
+        {
+          "name": "利津路",
+          "pinyin": "lijinlu",
+          "fullPinyin": "li jin lu",
+          "x": 8098.5,
+          "y": 4427.3
+        },
+        {
+          "name": "泰山路",
+          "pinyin": "taishanlu",
+          "fullPinyin": "tai shan lu",
+          "x": 7990.7,
+          "y": 4412.0
+        },
+        {
+          "name": "国际邮轮港",
+          "pinyin": "guojiyoulungang",
+          "fullPinyin": "guo ji you lun gang",
+          "x": 7901.3,
+          "y": 4399.2
+        },
+        {
+          "name": "小港",
+          "pinyin": "xiaogang",
+          "fullPinyin": "xiao gang",
+          "x": 7870.8,
+          "y": 4472.8
+        },
+        {
+          "name": "四川路(轮渡)",
+          "pinyin": "sichuanlu",
+          "fullPinyin": "si chuan lu",
+          "x": 7744.0,
+          "y": 4578.9
         }
       ]
     },
@@ -487,144 +487,11 @@
       "color": "#006DBB",
       "stations": [
         {
-          "name": "青岛站",
-          "pinyin": "qingdaozhan",
-          "fullPinyin": "qing dao zhan",
-          "x": 7834.6,
-          "y": 4613.3
-        },
-        {
-          "name": "人民会堂",
-          "pinyin": "renminhuitang",
-          "fullPinyin": "ren min hui tang",
-          "x": 7955.0,
-          "y": 4653.0
-        },
-        {
-          "name": "汇泉广场",
-          "pinyin": "huiquanguangchang",
-          "fullPinyin": "hui quan guang chang",
-          "x": 8074.5,
-          "y": 4657.1
-        },
-        {
-          "name": "中山公园",
-          "pinyin": "zhongshangongyuan",
-          "fullPinyin": "zhong shan gong yuan",
-          "x": 8138.5,
-          "y": 4663.4
-        },
-        {
-          "name": "太平角公园",
-          "pinyin": "taipingjiaogongyuan",
-          "fullPinyin": "tai ping jiao gong yuan",
-          "x": 8207.2,
-          "y": 4719.8
-        },
-        {
-          "name": "延安三路",
-          "pinyin": "yanansanlu",
-          "fullPinyin": "yan an san lu",
-          "x": 8324.5,
-          "y": 4646.8
-        },
-        {
-          "name": "五四广场",
-          "pinyin": "wusiguangchang",
-          "fullPinyin": "wu si guang chang",
-          "x": 8379.4,
-          "y": 4607.2
-        },
-        {
-          "name": "江西路",
-          "pinyin": "jiangxilu",
-          "fullPinyin": "jiang xi lu",
-          "x": 8443.4,
-          "y": 4514.1
-        },
-        {
-          "name": "宁夏路",
-          "pinyin": "ningxialu",
-          "fullPinyin": "ning xia lu",
-          "x": 8422.1,
-          "y": 4433.5
-        },
-        {
-          "name": "敦化路",
-          "pinyin": "dunhualu",
-          "fullPinyin": "dun hua lu",
-          "x": 8419.7,
-          "y": 4357.8
-        },
-        {
-          "name": "错埠岭",
-          "pinyin": "cuobuling",
-          "fullPinyin": "cuo bu ling",
-          "x": 8423.6,
-          "y": 4288.7
-        },
-        {
-          "name": "清江路",
-          "pinyin": "qingjianglu",
-          "fullPinyin": "qing jiang lu",
-          "x": 8435.3,
-          "y": 4176.7
-        },
-        {
-          "name": "双山",
-          "pinyin": "shuangshan",
-          "fullPinyin": "shuang shan",
-          "x": 8515.9,
-          "y": 4101.6
-        },
-        {
-          "name": "长沙路",
-          "pinyin": "changshalu",
-          "fullPinyin": "chang sha lu",
-          "x": 8561.1,
-          "y": 4038.3
-        },
-        {
-          "name": "地铁大厦",
-          "pinyin": "ditiedasha",
-          "fullPinyin": "di tie da sha",
-          "x": 8661.1,
-          "y": 3928.6
-        },
-        {
-          "name": "海尔路",
-          "pinyin": "haierlu",
-          "fullPinyin": "hai er lu",
-          "x": 8733.7,
-          "y": 3866.3
-        },
-        {
-          "name": "万年泉路",
-          "pinyin": "wannianquanlu",
-          "fullPinyin": "wan nian quan lu",
-          "x": 8770.5,
-          "y": 3750.7
-        },
-        {
-          "name": "李村",
-          "pinyin": "licun",
-          "fullPinyin": "li cun",
-          "x": 8748.4,
-          "y": 3637.4
-        },
-        {
-          "name": "君峰路",
-          "pinyin": "junfenglu",
-          "fullPinyin": "jun feng lu",
-          "x": 8664.5,
-          "y": 3586.1
-        },
-        {
-          "name": "振华路",
-          "pinyin": "zhenhualu",
-          "fullPinyin": "zhen hua lu",
-          "x": 8589.1,
-          "y": 3537.9
+          "name": "青岛北站",
+          "pinyin": "qingdaobeizhan",
+          "fullPinyin": "qing dao bei zhan",
+          "x": 8348.9,
+          "y": 3532.3
         },
         {
           "name": "永平路",
@@ -634,11 +501,144 @@
           "y": 3507.7
         },
         {
-          "name": "青岛北站",
-          "pinyin": "qingdaobeizhan",
-          "fullPinyin": "qing dao bei zhan",
-          "x": 8348.9,
-          "y": 3532.3
+          "name": "振华路",
+          "pinyin": "zhenhualu",
+          "fullPinyin": "zhen hua lu",
+          "x": 8589.1,
+          "y": 3537.9
+        },
+        {
+          "name": "君峰路",
+          "pinyin": "junfenglu",
+          "fullPinyin": "jun feng lu",
+          "x": 8664.5,
+          "y": 3586.1
+        },
+        {
+          "name": "李村",
+          "pinyin": "licun",
+          "fullPinyin": "li cun",
+          "x": 8748.4,
+          "y": 3637.4
+        },
+        {
+          "name": "万年泉路",
+          "pinyin": "wannianquanlu",
+          "fullPinyin": "wan nian quan lu",
+          "x": 8770.5,
+          "y": 3750.7
+        },
+        {
+          "name": "海尔路",
+          "pinyin": "haierlu",
+          "fullPinyin": "hai er lu",
+          "x": 8733.7,
+          "y": 3866.3
+        },
+        {
+          "name": "地铁大厦",
+          "pinyin": "ditiedasha",
+          "fullPinyin": "di tie da sha",
+          "x": 8661.1,
+          "y": 3928.6
+        },
+        {
+          "name": "长沙路",
+          "pinyin": "changshalu",
+          "fullPinyin": "chang sha lu",
+          "x": 8561.1,
+          "y": 4038.3
+        },
+        {
+          "name": "双山",
+          "pinyin": "shuangshan",
+          "fullPinyin": "shuang shan",
+          "x": 8515.9,
+          "y": 4101.6
+        },
+        {
+          "name": "清江路",
+          "pinyin": "qingjianglu",
+          "fullPinyin": "qing jiang lu",
+          "x": 8435.3,
+          "y": 4176.7
+        },
+        {
+          "name": "错埠岭",
+          "pinyin": "cuobuling",
+          "fullPinyin": "cuo bu ling",
+          "x": 8423.6,
+          "y": 4288.7
+        },
+        {
+          "name": "敦化路",
+          "pinyin": "dunhualu",
+          "fullPinyin": "dun hua lu",
+          "x": 8419.7,
+          "y": 4357.8
+        },
+        {
+          "name": "宁夏路",
+          "pinyin": "ningxialu",
+          "fullPinyin": "ning xia lu",
+          "x": 8422.1,
+          "y": 4433.5
+        },
+        {
+          "name": "江西路",
+          "pinyin": "jiangxilu",
+          "fullPinyin": "jiang xi lu",
+          "x": 8443.4,
+          "y": 4514.1
+        },
+        {
+          "name": "五四广场",
+          "pinyin": "wusiguangchang",
+          "fullPinyin": "wu si guang chang",
+          "x": 8379.4,
+          "y": 4607.2
+        },
+        {
+          "name": "延安三路",
+          "pinyin": "yanansanlu",
+          "fullPinyin": "yan an san lu",
+          "x": 8324.5,
+          "y": 4646.8
+        },
+        {
+          "name": "太平角公园",
+          "pinyin": "taipingjiaogongyuan",
+          "fullPinyin": "tai ping jiao gong yuan",
+          "x": 8207.2,
+          "y": 4719.8
+        },
+        {
+          "name": "中山公园",
+          "pinyin": "zhongshangongyuan",
+          "fullPinyin": "zhong shan gong yuan",
+          "x": 8138.5,
+          "y": 4663.4
+        },
+        {
+          "name": "汇泉广场",
+          "pinyin": "huiquanguangchang",
+          "fullPinyin": "hui quan guang chang",
+          "x": 8074.5,
+          "y": 4657.1
+        },
+        {
+          "name": "人民会堂",
+          "pinyin": "renminhuitang",
+          "fullPinyin": "ren min hui tang",
+          "x": 7955.0,
+          "y": 4653.0
+        },
+        {
+          "name": "青岛站",
+          "pinyin": "qingdaozhan",
+          "fullPinyin": "qing dao zhan",
+          "x": 7834.6,
+          "y": 4613.3
         }
       ]
     },
@@ -649,151 +649,25 @@
       "color": "#007A33",
       "stations": [
         {
-          "name": "大河东",
-          "pinyin": "dahedong",
-          "fullPinyin": "da he dong",
-          "x": 10085.0,
-          "y": 3923.3
+          "name": "人民会堂",
+          "pinyin": "renminhuitang",
+          "fullPinyin": "ren min hui tang",
+          "x": 7955.0,
+          "y": 4653.0
         },
         {
-          "name": "登瀛",
-          "pinyin": "dengying",
-          "fullPinyin": "deng ying",
-          "x": 9983.9,
-          "y": 3903.3
+          "name": "信号山(青大附院)",
+          "pinyin": "xinhaoshan",
+          "fullPinyin": "xin hao shan",
+          "x": 7941.8,
+          "y": 4599.5
         },
         {
-          "name": "段家埠",
-          "pinyin": "duanjiabu",
-          "fullPinyin": "duan jia bu",
-          "x": 9841.6,
-          "y": 3992.7
-        },
-        {
-          "name": "沙子口",
-          "pinyin": "shazikou",
-          "fullPinyin": "sha zi kou",
-          "x": 9740.5,
-          "y": 4053.3
-        },
-        {
-          "name": "小崂山",
-          "pinyin": "xiaolaoshan",
-          "fullPinyin": "xiao lao shan",
-          "x": 9640.7,
-          "y": 4009.3
-        },
-        {
-          "name": "南宅科",
-          "pinyin": "nanzhaike",
-          "fullPinyin": "nan zhai ke",
-          "x": 9552.6,
-          "y": 3927.9
-        },
-        {
-          "name": "彭家庄",
-          "pinyin": "pengjiazhuang",
-          "fullPinyin": "peng jia zhuang",
-          "x": 9387.3,
-          "y": 3869.8
-        },
-        {
-          "name": "张村",
-          "pinyin": "zhangcun",
-          "fullPinyin": "zhang cun",
-          "x": 9252.7,
-          "y": 3828.2
-        },
-        {
-          "name": "科苑经七路",
-          "pinyin": "keyuanjingqilu",
-          "fullPinyin": "ke yuan jing qi lu",
-          "x": 9095.5,
-          "y": 3883.5
-        },
-        {
-          "name": "董家下庄",
-          "pinyin": "dongjiaxiazhuang",
-          "fullPinyin": "dong jia xia zhuang",
-          "x": 9052.6,
-          "y": 3981.0
-        },
-        {
-          "name": "辽阳东路",
-          "pinyin": "liaoyangdonglu",
-          "fullPinyin": "liao yang dong lu",
-          "x": 8956.1,
-          "y": 4067.1
-        },
-        {
-          "name": "大埠东",
-          "pinyin": "dabudong",
-          "fullPinyin": "da bu dong",
-          "x": 8848.1,
-          "y": 4123.1
-        },
-        {
-          "name": "埠西",
-          "pinyin": "buxi",
-          "fullPinyin": "bu xi",
-          "x": 8742.9,
-          "y": 4180.7
-        },
-        {
-          "name": "劲松三路",
-          "pinyin": "jingsongsanlu",
-          "fullPinyin": "jing song san lu",
-          "x": 8668.8,
-          "y": 4194.0
-        },
-        {
-          "name": "洪山坡（妇儿医院）",
-          "pinyin": "hongshanpo",
-          "fullPinyin": "hong shan po",
-          "x": 8567.3,
-          "y": 4255.0
-        },
-        {
-          "name": "福辽立交桥",
-          "pinyin": "fuliaolijiaoqiao",
-          "fullPinyin": "fu liao li jiao qiao",
-          "x": 8505.6,
-          "y": 4283.3
-        },
-        {
-          "name": "错埠岭",
-          "pinyin": "cuobuling",
-          "fullPinyin": "cuo bu ling",
-          "x": 8423.6,
-          "y": 4288.7
-        },
-        {
-          "name": "西吴家村",
-          "pinyin": "xiwujiacun",
-          "fullPinyin": "xi wu jia cun",
-          "x": 8309.5,
-          "y": 4294.6
-        },
-        {
-          "name": "海泊桥（海慈医疗）",
-          "pinyin": "haipoqiao",
-          "fullPinyin": "hai po qiao",
-          "x": 8228.1,
-          "y": 4300.5
-        },
-        {
-          "name": "海泊河公园",
-          "pinyin": "haipohegongyuan",
-          "fullPinyin": "hai po he gong yuan",
-          "x": 8138.5,
-          "y": 4280.9
-        },
-        {
-          "name": "昌乐路",
-          "pinyin": "changlelu",
-          "fullPinyin": "chang le lu",
-          "x": 8074.2,
-          "y": 4382.5
+          "name": "观象山(市立医院)",
+          "pinyin": "guanxiangshan",
+          "fullPinyin": "guan xiang shan",
+          "x": 7956.5,
+          "y": 4526.3
         },
         {
           "name": "泰山路",
@@ -803,25 +677,151 @@
           "y": 4412.0
         },
         {
-          "name": "观象山（市立医院）",
-          "pinyin": "guanxiangshan",
-          "fullPinyin": "guan xiang shan",
-          "x": 7956.5,
-          "y": 4526.3
+          "name": "昌乐路",
+          "pinyin": "changlelu",
+          "fullPinyin": "chang le lu",
+          "x": 8074.2,
+          "y": 4382.5
         },
         {
-          "name": "信号山（青大附院）",
-          "pinyin": "xinhaoshan",
-          "fullPinyin": "xin hao shan",
-          "x": 7941.8,
-          "y": 4599.5
+          "name": "海泊河公园",
+          "pinyin": "haipohegongyuan",
+          "fullPinyin": "hai po he gong yuan",
+          "x": 8138.5,
+          "y": 4280.9
         },
         {
-          "name": "人民会堂",
-          "pinyin": "renminhuitang",
-          "fullPinyin": "ren min hui tang",
-          "x": 7955.0,
-          "y": 4653.0
+          "name": "海泊桥(海慈医疗)",
+          "pinyin": "haipoqiao",
+          "fullPinyin": "hai po qiao",
+          "x": 8228.1,
+          "y": 4300.5
+        },
+        {
+          "name": "西吴家村",
+          "pinyin": "xiwujiacun",
+          "fullPinyin": "xi wu jia cun",
+          "x": 8309.5,
+          "y": 4294.6
+        },
+        {
+          "name": "错埠岭",
+          "pinyin": "cuobuling",
+          "fullPinyin": "cuo bu ling",
+          "x": 8423.6,
+          "y": 4288.7
+        },
+        {
+          "name": "福辽立交桥",
+          "pinyin": "fuliaolijiaoqiao",
+          "fullPinyin": "fu liao li jiao qiao",
+          "x": 8505.6,
+          "y": 4283.3
+        },
+        {
+          "name": "洪山坡(妇儿医院)",
+          "pinyin": "hongshanpo",
+          "fullPinyin": "hong shan po",
+          "x": 8567.3,
+          "y": 4255.0
+        },
+        {
+          "name": "劲松三路",
+          "pinyin": "jingsongsanlu",
+          "fullPinyin": "jing song san lu",
+          "x": 8668.8,
+          "y": 4194.0
+        },
+        {
+          "name": "埠西",
+          "pinyin": "buxi",
+          "fullPinyin": "bu xi",
+          "x": 8742.9,
+          "y": 4180.7
+        },
+        {
+          "name": "大埠东",
+          "pinyin": "dabudong",
+          "fullPinyin": "da bu dong",
+          "x": 8848.1,
+          "y": 4123.1
+        },
+        {
+          "name": "辽阳东路",
+          "pinyin": "liaoyangdonglu",
+          "fullPinyin": "liao yang dong lu",
+          "x": 8956.1,
+          "y": 4067.1
+        },
+        {
+          "name": "董家下庄",
+          "pinyin": "dongjiaxiazhuang",
+          "fullPinyin": "dong jia xia zhuang",
+          "x": 9052.6,
+          "y": 3981.0
+        },
+        {
+          "name": "科苑经七路",
+          "pinyin": "keyuanjingqilu",
+          "fullPinyin": "ke yuan jing qi lu",
+          "x": 9095.5,
+          "y": 3883.5
+        },
+        {
+          "name": "张村",
+          "pinyin": "zhangcun",
+          "fullPinyin": "zhang cun",
+          "x": 9252.7,
+          "y": 3828.2
+        },
+        {
+          "name": "彭家庄",
+          "pinyin": "pengjiazhuang",
+          "fullPinyin": "peng jia zhuang",
+          "x": 9387.3,
+          "y": 3869.8
+        },
+        {
+          "name": "南宅科",
+          "pinyin": "nanzhaike",
+          "fullPinyin": "nan zhai ke",
+          "x": 9552.6,
+          "y": 3927.9
+        },
+        {
+          "name": "小崂山",
+          "pinyin": "xiaolaoshan",
+          "fullPinyin": "xiao lao shan",
+          "x": 9640.7,
+          "y": 4009.3
+        },
+        {
+          "name": "沙子口",
+          "pinyin": "shazikou",
+          "fullPinyin": "sha zi kou",
+          "x": 9740.5,
+          "y": 4053.3
+        },
+        {
+          "name": "段家埠",
+          "pinyin": "duanjiabu",
+          "fullPinyin": "duan jia bu",
+          "x": 9841.6,
+          "y": 3992.7
+        },
+        {
+          "name": "登瀛",
+          "pinyin": "dengying",
+          "fullPinyin": "deng ying",
+          "x": 9983.9,
+          "y": 3903.3
+        },
+        {
+          "name": "大河东",
+          "pinyin": "dahedong",
+          "fullPinyin": "da he dong",
+          "x": 10085.0,
+          "y": 3923.3
         }
       ]
     },
@@ -832,137 +832,11 @@
       "color": "#6CACE4",
       "stations": [
         {
-          "name": "横云山路",
-          "pinyin": "hengyunshanlu",
-          "fullPinyin": "heng yun shan lu",
-          "x": 6035.9,
-          "y": 4592.1
-        },
-        {
-          "name": "山王河（福莱社区）",
-          "pinyin": "shanwanghe",
-          "fullPinyin": "shan wang he",
-          "x": 6162.7,
-          "y": 4624.2
-        },
-        {
-          "name": "河洛埠（中德生态园）",
-          "pinyin": "heluobu",
-          "fullPinyin": "he luo bu",
-          "x": 6259.1,
-          "y": 4639.0
-        },
-        {
-          "name": "青岛九中（幸福小镇）",
-          "pinyin": "qingdaojiuzhong",
-          "fullPinyin": "qing dao jiu zhong",
-          "x": 6422.1,
-          "y": 4679.8
-        },
-        {
-          "name": "抓马山",
-          "pinyin": "zhuamashan",
-          "fullPinyin": "zhua ma shan",
-          "x": 6491.5,
-          "y": 4780.3
-        },
-        {
-          "name": "马家楼",
-          "pinyin": "majialou",
-          "fullPinyin": "ma jia lou",
-          "x": 6571.6,
-          "y": 4897.6
-        },
-        {
-          "name": "薛家泊子",
-          "pinyin": "xuejiapozi",
-          "fullPinyin": "xue jia po zi",
-          "x": 6566.8,
-          "y": 5048.7
-        },
-        {
-          "name": "港头",
-          "pinyin": "gangtou",
-          "fullPinyin": "gang tou",
-          "x": 6594.0,
-          "y": 5209.8
-        },
-        {
-          "name": "青大附院西海岸院区",
-          "pinyin": "qingdafuyuanxihaianyuanqu",
-          "fullPinyin": "qing da fu yuan xi hai an yuan qu",
-          "x": 6535.0,
-          "y": 5389.5
-        },
-        {
-          "name": "扒山（滨海学院）",
-          "pinyin": "bashan",
-          "fullPinyin": "ba shan",
-          "x": 6550.6,
-          "y": 5469.7
-        },
-        {
-          "name": "钱塘江路（青职学院）",
-          "pinyin": "qiantangjianglu",
-          "fullPinyin": "qian tang jiang lu",
-          "x": 6578.8,
-          "y": 5595.7
-        },
-        {
-          "name": "九顶山",
-          "pinyin": "jiudingshan",
-          "fullPinyin": "jiu ding shan",
-          "x": 6600.6,
-          "y": 5736.6
-        },
-        {
-          "name": "王家港",
-          "pinyin": "wangjiagang",
-          "fullPinyin": "wang jia gang",
-          "x": 6572.8,
-          "y": 5859.0
-        },
-        {
-          "name": "北门外",
-          "pinyin": "beimenwai",
-          "fullPinyin": "bei men wai",
-          "x": 6356.0,
-          "y": 5910.3
-        },
-        {
-          "name": "西门外",
-          "pinyin": "ximenwai",
-          "fullPinyin": "xi men wai",
-          "x": 6258.9,
-          "y": 5940.8
-        },
-        {
-          "name": "毛家山（黄海学院）",
-          "pinyin": "maojiashan",
-          "fullPinyin": "mao jia shan",
-          "x": 6170.9,
-          "y": 6005.2
-        },
-        {
-          "name": "赵家庙（影视产业园）",
-          "pinyin": "zhaojiamiao",
-          "fullPinyin": "zhao jia miao",
-          "x": 6073.3,
-          "y": 6039.4
-        },
-        {
-          "name": "星海滩路",
-          "pinyin": "xinghaitanlu",
-          "fullPinyin": "xing hai tan lu",
-          "x": 5916.5,
-          "y": 6122.3
-        },
-        {
-          "name": "华山",
-          "pinyin": "huashan",
-          "fullPinyin": "hua shan",
-          "x": 5893.9,
-          "y": 6207.7
+          "name": "灵山湾",
+          "pinyin": "lingshanwan",
+          "fullPinyin": "ling shan wan",
+          "x": 5906.7,
+          "y": 6378.2
         },
         {
           "name": "辛屯",
@@ -972,11 +846,137 @@
           "y": 6295.5
         },
         {
-          "name": "灵山湾",
-          "pinyin": "lingshanwan",
-          "fullPinyin": "ling shan wan",
-          "x": 5906.7,
-          "y": 6378.2
+          "name": "华山",
+          "pinyin": "huashan",
+          "fullPinyin": "hua shan",
+          "x": 5893.9,
+          "y": 6207.7
+        },
+        {
+          "name": "星海滩路",
+          "pinyin": "xinghaitanlu",
+          "fullPinyin": "xing hai tan lu",
+          "x": 5916.5,
+          "y": 6122.3
+        },
+        {
+          "name": "赵家庙(影视产业园)",
+          "pinyin": "zhaojiamiao",
+          "fullPinyin": "zhao jia miao",
+          "x": 6073.3,
+          "y": 6039.4
+        },
+        {
+          "name": "毛家山(黄海学院)",
+          "pinyin": "maojiashan",
+          "fullPinyin": "mao jia shan",
+          "x": 6170.9,
+          "y": 6005.2
+        },
+        {
+          "name": "西门外",
+          "pinyin": "ximenwai",
+          "fullPinyin": "xi men wai",
+          "x": 6258.9,
+          "y": 5940.8
+        },
+        {
+          "name": "北门外",
+          "pinyin": "beimenwai",
+          "fullPinyin": "bei men wai",
+          "x": 6356.0,
+          "y": 5910.3
+        },
+        {
+          "name": "王家港",
+          "pinyin": "wangjiagang",
+          "fullPinyin": "wang jia gang",
+          "x": 6572.8,
+          "y": 5859.0
+        },
+        {
+          "name": "九顶山",
+          "pinyin": "jiudingshan",
+          "fullPinyin": "jiu ding shan",
+          "x": 6600.6,
+          "y": 5736.6
+        },
+        {
+          "name": "钱塘江路(青职学院)",
+          "pinyin": "qiantangjianglu",
+          "fullPinyin": "qian tang jiang lu",
+          "x": 6578.8,
+          "y": 5595.7
+        },
+        {
+          "name": "扒山(滨海学院)",
+          "pinyin": "bashan",
+          "fullPinyin": "ba shan",
+          "x": 6550.6,
+          "y": 5469.7
+        },
+        {
+          "name": "青大附院西海岸院区",
+          "pinyin": "qingdafuyuanxihaianyuanqu",
+          "fullPinyin": "qing da fu yuan xi hai an yuan qu",
+          "x": 6535.0,
+          "y": 5389.5
+        },
+        {
+          "name": "港头",
+          "pinyin": "gangtou",
+          "fullPinyin": "gang tou",
+          "x": 6594.0,
+          "y": 5209.8
+        },
+        {
+          "name": "薛家泊子",
+          "pinyin": "xuejiapozi",
+          "fullPinyin": "xue jia po zi",
+          "x": 6566.8,
+          "y": 5048.7
+        },
+        {
+          "name": "马家楼",
+          "pinyin": "majialou",
+          "fullPinyin": "ma jia lou",
+          "x": 6571.6,
+          "y": 4897.6
+        },
+        {
+          "name": "抓马山",
+          "pinyin": "zhuamashan",
+          "fullPinyin": "zhua ma shan",
+          "x": 6491.5,
+          "y": 4780.3
+        },
+        {
+          "name": "青岛九中(幸福小镇)",
+          "pinyin": "qingdaojiuzhong",
+          "fullPinyin": "qing dao jiu zhong",
+          "x": 6422.1,
+          "y": 4679.8
+        },
+        {
+          "name": "河洛埠(中德生态园)",
+          "pinyin": "heluobu",
+          "fullPinyin": "he luo bu",
+          "x": 6259.1,
+          "y": 4639.0
+        },
+        {
+          "name": "山王河(福莱社区)",
+          "pinyin": "shanwanghe",
+          "fullPinyin": "shan wang he",
+          "x": 6162.7,
+          "y": 4624.2
+        },
+        {
+          "name": "横云山路",
+          "pinyin": "hengyunshanlu",
+          "fullPinyin": "heng yun shan lu",
+          "x": 6035.9,
+          "y": 4592.1
         }
       ]
     },
@@ -1029,7 +1029,7 @@
           "y": 2904.8
         },
         {
-          "name": "健身中心（红岛会展）",
+          "name": "健身中心(红岛会展)",
           "pinyin": "jianshenzhongxin",
           "fullPinyin": "jian shen zhong xin",
           "x": 7017.1,
@@ -1043,7 +1043,7 @@
           "y": 3135.7
         },
         {
-          "name": "红岛科技馆（方特）",
+          "name": "红岛科技馆(方特)",
           "pinyin": "hongdaokejiguan",
           "fullPinyin": "hong dao ke ji guan",
           "x": 7488.9,
@@ -1072,137 +1072,11 @@
       "color": "#3850A2",
       "stations": [
         {
-          "name": "钱谷山",
-          "pinyin": "qiangushan",
-          "fullPinyin": "qian gu shan",
-          "x": 11528.2,
-          "y": 360.0
-        },
-        {
-          "name": "臧村",
-          "pinyin": "zangcun",
-          "fullPinyin": "zang cun",
-          "x": 11298.5,
-          "y": 474.1
-        },
-        {
-          "name": "皋虞",
-          "pinyin": "gaoyu",
-          "fullPinyin": "gao yu",
-          "x": 11118.0,
-          "y": 513.7
-        },
-        {
-          "name": "温泉东",
-          "pinyin": "wenquandong",
-          "fullPinyin": "wen quan dong",
-          "x": 11052.2,
-          "y": 716.1
-        },
-        {
-          "name": "博览中心",
-          "pinyin": "bolanzhongxin",
-          "fullPinyin": "bo lan zhong xin",
-          "x": 11064.9,
-          "y": 953.8
-        },
-        {
-          "name": "水泊",
-          "pinyin": "shuipo",
-          "fullPinyin": "shui po",
-          "x": 10860.8,
-          "y": 1115.8
-        },
-        {
-          "name": "蓝色硅谷",
-          "pinyin": "lanseguigu",
-          "fullPinyin": "lan se gui gu",
-          "x": 10856.8,
-          "y": 1321.9
-        },
-        {
-          "name": "山东大学",
-          "pinyin": "shandongdaxue",
-          "fullPinyin": "shan dong da xue",
-          "x": 10850.3,
-          "y": 1487.6
-        },
-        {
-          "name": "鳌山卫",
-          "pinyin": "aoshanwei",
-          "fullPinyin": "ao shan wei",
-          "x": 10703.9,
-          "y": 1691.7
-        },
-        {
-          "name": "浦里",
-          "pinyin": "puli",
-          "fullPinyin": "pu li",
-          "x": 10434.1,
-          "y": 2128.3
-        },
-        {
-          "name": "庙石",
-          "pinyin": "miaoshi",
-          "fullPinyin": "miao shi",
-          "x": 10254.3,
-          "y": 2353.0
-        },
-        {
-          "name": "北九水",
-          "pinyin": "beijiushui",
-          "fullPinyin": "bei jiu shui",
-          "x": 9859.5,
-          "y": 2824.2
-        },
-        {
-          "name": "北宅",
-          "pinyin": "beizhai",
-          "fullPinyin": "bei zhai",
-          "x": 9660.9,
-          "y": 3076.4
-        },
-        {
-          "name": "世博园",
-          "pinyin": "shiboyuan",
-          "fullPinyin": "shi bo yuan",
-          "x": 9466.2,
-          "y": 3367.5
-        },
-        {
-          "name": "海洋大学",
-          "pinyin": "haiyangdaxue",
-          "fullPinyin": "hai yang da xue",
-          "x": 9328.0,
-          "y": 3577.4
-        },
-        {
-          "name": "枯桃",
-          "pinyin": "kutao",
-          "fullPinyin": "ku tao",
-          "x": 9264.6,
-          "y": 3752.1
-        },
-        {
-          "name": "张村",
-          "pinyin": "zhangcun",
-          "fullPinyin": "zhang cun",
-          "x": 9252.7,
-          "y": 3828.2
-        },
-        {
-          "name": "青岛科大",
-          "pinyin": "qingdaokeda",
-          "fullPinyin": "qing dao ke da",
-          "x": 9248.2,
-          "y": 3995.1
-        },
-        {
-          "name": "青岛二中",
-          "pinyin": "qingdaoerzhong",
-          "fullPinyin": "qing dao er zhong",
-          "x": 9210.0,
-          "y": 4137.5
+          "name": "苗岭路",
+          "pinyin": "miaolinglu",
+          "fullPinyin": "miao ling lu",
+          "x": 9079.6,
+          "y": 4240.0
         },
         {
           "name": "会展中心",
@@ -1212,11 +1086,137 @@
           "y": 4213.7
         },
         {
-          "name": "苗岭路",
-          "pinyin": "miaolinglu",
-          "fullPinyin": "miao ling lu",
-          "x": 9079.6,
-          "y": 4240.0
+          "name": "青岛二中",
+          "pinyin": "qingdaoerzhong",
+          "fullPinyin": "qing dao er zhong",
+          "x": 9210.0,
+          "y": 4137.5
+        },
+        {
+          "name": "青岛科大",
+          "pinyin": "qingdaokeda",
+          "fullPinyin": "qing dao ke da",
+          "x": 9248.2,
+          "y": 3995.1
+        },
+        {
+          "name": "张村",
+          "pinyin": "zhangcun",
+          "fullPinyin": "zhang cun",
+          "x": 9252.7,
+          "y": 3828.2
+        },
+        {
+          "name": "枯桃",
+          "pinyin": "kutao",
+          "fullPinyin": "ku tao",
+          "x": 9264.6,
+          "y": 3752.1
+        },
+        {
+          "name": "海洋大学",
+          "pinyin": "haiyangdaxue",
+          "fullPinyin": "hai yang da xue",
+          "x": 9328.0,
+          "y": 3577.4
+        },
+        {
+          "name": "世博园",
+          "pinyin": "shiboyuan",
+          "fullPinyin": "shi bo yuan",
+          "x": 9466.2,
+          "y": 3367.5
+        },
+        {
+          "name": "北宅",
+          "pinyin": "beizhai",
+          "fullPinyin": "bei zhai",
+          "x": 9660.9,
+          "y": 3076.4
+        },
+        {
+          "name": "北九水",
+          "pinyin": "beijiushui",
+          "fullPinyin": "bei jiu shui",
+          "x": 9859.5,
+          "y": 2824.2
+        },
+        {
+          "name": "庙石",
+          "pinyin": "miaoshi",
+          "fullPinyin": "miao shi",
+          "x": 10254.3,
+          "y": 2353.0
+        },
+        {
+          "name": "浦里",
+          "pinyin": "puli",
+          "fullPinyin": "pu li",
+          "x": 10434.1,
+          "y": 2128.3
+        },
+        {
+          "name": "鳌山卫",
+          "pinyin": "aoshanwei",
+          "fullPinyin": "ao shan wei",
+          "x": 10703.9,
+          "y": 1691.7
+        },
+        {
+          "name": "山东大学",
+          "pinyin": "shandongdaxue",
+          "fullPinyin": "shan dong da xue",
+          "x": 10850.3,
+          "y": 1487.6
+        },
+        {
+          "name": "蓝色硅谷",
+          "pinyin": "lanseguigu",
+          "fullPinyin": "lan se gui gu",
+          "x": 10856.8,
+          "y": 1321.9
+        },
+        {
+          "name": "水泊",
+          "pinyin": "shuipo",
+          "fullPinyin": "shui po",
+          "x": 10860.8,
+          "y": 1115.8
+        },
+        {
+          "name": "博览中心",
+          "pinyin": "bolanzhongxin",
+          "fullPinyin": "bo lan zhong xin",
+          "x": 11064.9,
+          "y": 953.8
+        },
+        {
+          "name": "温泉东",
+          "pinyin": "wenquandong",
+          "fullPinyin": "wen quan dong",
+          "x": 11052.2,
+          "y": 716.1
+        },
+        {
+          "name": "皋虞",
+          "pinyin": "gaoyu",
+          "fullPinyin": "gao yu",
+          "x": 11118.0,
+          "y": 513.7
+        },
+        {
+          "name": "臧村",
+          "pinyin": "zangcun",
+          "fullPinyin": "zang cun",
+          "x": 11298.5,
+          "y": 474.1
+        },
+        {
+          "name": "钱谷山",
+          "pinyin": "qiangushan",
+          "fullPinyin": "qian gu shan",
+          "x": 11528.2,
+          "y": 360.0
         }
       ]
     },
@@ -1318,7 +1318,7 @@
           "y": 6809.6
         },
         {
-          "name": "盛海路（世博城）",
+          "name": "盛海路(世博城)",
           "pinyin": "shenghailu",
           "fullPinyin": "sheng hai lu",
           "x": 5250.6,
@@ -1422,8 +1422,8 @@
     {
       "station": "张村",
       "lines": [
-        "11",
-        "4"
+        "4",
+        "11"
       ]
     },
     {
@@ -1441,7 +1441,7 @@
       ]
     },
     {
-      "station": "海泊桥（海慈医疗）",
+      "station": "海泊桥(海慈医疗)",
       "lines": [
         "1",
         "4"
@@ -1457,12 +1457,12 @@
     {
       "station": "苗岭路",
       "lines": [
-        "11",
-        "2"
+        "2",
+        "11"
       ]
     },
     {
-      "station": "观象山（市立医院）",
+      "station": "观象山(市立医院)",
       "lines": [
         "1",
         "4"
@@ -1471,8 +1471,8 @@
     {
       "station": "辛屯",
       "lines": [
-        "13",
-        "6"
+        "6",
+        "13"
       ]
     },
     {
