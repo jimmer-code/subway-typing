@@ -13,9 +13,10 @@
 | 范围 | 已实现 |
 | --- | --- |
 | 城市 | 深圳、北京、上海、广州、成都、西安、重庆、南京、杭州、长沙、青岛、武汉 |
+| 站名数据 | 12 城站名/站序与高德地铁图交叉对齐（开通站）；轨道几何来自 OSM；详见[维护指南](docs/MAINTAINER_GUIDE.md) |
 | 输入方式 | 全拼、汉字、六套双拼方案：小鹤、自然码、搜狗、微软、拼音加加、智能 ABC；汉字目标串去掉间隔号/括号等装饰符，展示名仍保留原文 |
 | 游戏模式 | 自由模式（adventure）、60 秒限时挑战（loop）；进入对局后须点「开始」或按 Space 才计时 |
-| 地图反馈 | 按当前站段自适应缩放与跟随、列车动画（位置对齐「开往 · 当前输入站」）、到站反馈、通关线路点亮（首页官方色 + 自由模式准备页金色 ✦）、日夜主题；12 个城市的游玩地图均使用正北朝上的 OSM 真实轨道曲线、城市水系/主干路与地标标签；场景按城市独立、进入准备页时只预加载当前城市，失败时自动降级到内嵌曲线或直线地图 |
+| 地图反馈 | 按当前站段自适应缩放与跟随、列车动画（位置对齐「开往 · 当前输入站」）、到站反馈、通关线路点亮（首页官方色 + 自由模式准备页金色 ✦）、日夜主题；12 城游玩地图为正北朝上的 OSM 真实轨道（发布目标 `fallbacks=0`）、水系/主干路与地标；场景按城预加载，失败时可降级到内嵌曲线或直线 |
 | 本地记录 | 设置、当前城市、解锁站点、通关线路和历史成绩保存在浏览器 |
 | 排行榜 | 匿名、无需登录；环线 r1 与冒险 r2 分榜；本周榜与总榜分开；服务端重放 WPM > 600 进 AI 榜（≤ 600 可认领回人榜） |
 | 拼写反馈 | 游戏页站牌旁「拼写有误？」；建议写法必填；只写入 sidecar，不自动改站名数据 |
@@ -87,7 +88,7 @@ Caddy
 
 ## 本地开发
 
-需要 Node.js 20 或更高版本，以及 Python 3.10 或更高版本。常规构建中的地图校验只使用 Python 标准库，不需要联网或安装 `pypinyin`；重新生成城市站名数据时才需要完整的数据工具依赖。
+需要 Node.js 20 或更高版本，以及 Python 3.10 或更高版本。常规构建中的地图校验只使用 Python 标准库，不需要联网或安装 `pypinyin`。
 
 ```bash
 npm install
@@ -102,6 +103,21 @@ npm run dev:all
 
 只启动前端可运行 `npm run dev`，但排行榜不可用。只启动 API 可运行 `npm run dev:leaderboard`。
 
+重新生成或按高德对齐站名时，需要数据工具链（推荐 anaconda 的 `pypinyin`、`zhconv`），完整流水线见[维护指南](docs/MAINTAINER_GUIDE.md)：
+
+```bash
+/Users/jimmymacmini/anaconda3/bin/python data/align_metro_to_amap.py
+# 各城：python3 data/correct_map_station_outliers.py --city <city> --threshold 5
+python3 data/generate_city_map_scenes.py --all
+npm run test:maps && python3 data/generate_city_map_scenes.py --all --validate-only
+```
+
+正式上线（唯一入口）：
+
+```bash
+bash ~/ops-hub/deploy/subway-typing/deploy.sh
+```
+
 ## 验证
 
 ```bash
@@ -112,9 +128,10 @@ npx tsc --noEmit
 npm run lint
 npm run build
 npm run build:leaderboard
+rg -l "game-start-btn" out/_next/static/chunks/*.css
 ```
 
-地图测试覆盖路径采样、方向反转、单城请求、请求去重和失败缓存；全城校验会检查 canonical 场景、manifest、内容哈希、预压缩文件和 60 KiB 预算完全一致。排行榜测试覆盖服务端重放、防伪造分数、幂等提交、匿名昵称、冒险 r2 计分与历史回填、短路线门槛、路线校验和上海周榜。`npm run build` 会在 Next.js 构建前再次执行全城场景校验，不会在发布时联网重抓 OSM。
+地图测试覆盖路径采样、方向反转、单城请求、请求去重和失败缓存；全城校验会检查 canonical 场景、manifest、内容哈希、预压缩文件和 60 KiB 预算完全一致。排行榜测试覆盖服务端重放、防伪造分数、幂等提交、匿名昵称、冒险 r2 计分与历史回填、短路线门槛、路线校验和上海周榜。`npm run build` 会在 Next.js 构建前再次执行全城场景校验，不会在发布时联网重抓 OSM。构建产物 CSS 必须仍含 `game-start-btn`（防止 LightningCSS 丢开局按钮样式）。
 
 ## 生产发布
 
