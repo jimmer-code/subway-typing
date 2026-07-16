@@ -23,6 +23,19 @@ export interface MatchState {
   missAlreadyCountedHere: boolean;
 }
 
+/**
+ * 站名装饰符号（间隔号、括号、顿号等）几乎无法稳定输入。
+ * 显示名仍保留原文；输入目标串去掉这些符号，只保留汉字 / 数字 / 字母。
+ * 覆盖全库类似站：一大会址·黄陂南路、草场门·南艺·二师、机场西（T1、T2、T3）等。
+ */
+const STATION_NAME_SKIP_CHARS_RE =
+  /[·•・‧∙⋅．.、，,；;：:！!？?（）()\[\]【】「」『』〈〉《》—–\-_/／\\|~～\s]/g;
+
+export function stripStationNameForInput(name: string): string {
+  // 去掉装饰符；拉丁字母统一小写（机场 T5 → t5，避免大小写卡死）
+  return name.replace(STATION_NAME_SKIP_CHARS_RE, "").replace(/[A-Z]/g, (c) => c.toLowerCase());
+}
+
 /** 根据输入方式生成站点目标串 */
 export function getStationTarget(
   station: Station,
@@ -30,7 +43,9 @@ export function getStationTarget(
   scheme: ShuangpinScheme
 ): string {
   if (method === "hanzi") {
-    return station.name;
+    // 一大会址·黄陂南路 → 一大会址黄陂南路
+    // 西工程大·西科大（临潼校区） → 西工程大西科大临潼校区
+    return stripStationNameForInput(station.name);
   }
   if (method === "shuangpin") {
     // 优先用带空格的 fullPinyin 拆音节，双拼更准
@@ -66,9 +81,9 @@ export function getStationReading(
 }
 
 export function createMatchState(target: string, asHanzi = false): MatchState {
-  // 汉字模式保留原文；字母模式统一小写（分号保留）
+  // 汉字模式保留原文（间隔号已在 getStationTarget 去掉）；字母模式统一小写（分号保留）
   const t = asHanzi
-    ? target
+    ? stripStationNameForInput(target)
     : target.replace(/[A-Z]/g, (c) => c.toLowerCase());
   return {
     target: t,
@@ -142,24 +157,50 @@ export function matchInput(state: MatchState, char: string): MatchState {
   };
 }
 
+/** 若下一待敲字符是间隔号等不可打符号，自动跳过（兼容旧局/脏数据） */
+function skipUntypeableRemaining(state: MatchState): MatchState {
+  let typed = state.typed;
+  let remaining = state.remaining;
+  let changed = false;
+  while (remaining.length > 0) {
+    const next = [...remaining][0] ?? "";
+    if (!STATION_NAME_SKIP_CHARS_RE.test(next)) break;
+    typed += next;
+    remaining = [...remaining].slice(1).join("");
+    changed = true;
+  }
+  if (!changed) return state;
+  return {
+    ...state,
+    typed,
+    remaining,
+    isComplete: remaining.length === 0,
+    missFlash: false,
+    missAlreadyCountedHere: false,
+  };
+}
+
 /** 汉字模式：一次上屏可能多个字/数字，按序消费 */
 export function matchHanziChunk(state: MatchState, chunk: string): {
   state: MatchState;
   correctCount: number;
   wrongCount: number;
 } {
-  let s = state;
+  let s = skipUntypeableRemaining(state);
   let correctCount = 0;
   let wrongCount = 0;
   for (const ch of chunk) {
     const norm = normalizeInputChar(ch);
-    // 汉字，或站名里的数字（如 虹桥2号航站楼）
-    if (!norm || !/[\u4e00-\u9fff0-9]/.test(norm)) continue;
+    // 汉字 / 数字 / 字母（机场 T5）；间隔号括号等装饰符忽略
+    if (!norm || !/[\u4e00-\u9fffa-z0-9]/.test(norm)) continue;
+    if (s.isComplete) break;
+    s = skipUntypeableRemaining(s);
     if (s.isComplete) break;
     const before = s.typed.length;
     s = matchInput(s, norm);
     if (s.typed.length > before) correctCount++;
     else wrongCount++;
+    s = skipUntypeableRemaining(s);
   }
   return { state: s, correctCount, wrongCount };
 }
