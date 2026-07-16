@@ -198,6 +198,50 @@ body:has(.leaderboard-page) {
   color: var(--text);
 }
 
+/* 自由模式 · 通关点亮 */
+.adventure-cleared-meta {
+  margin: 0 0 14px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: 0.02em;
+}
+
+.adventure-line-star,
+.adventure-line-star-inline {
+  color: #d4a017;
+  font-weight: 900;
+  line-height: 1;
+  text-shadow: 0 0 10px color-mix(in srgb, #f0c14a 40%, transparent);
+}
+
+.adventure-line-star {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  font-size: 15px;
+}
+
+.adventure-line-star-inline {
+  font-size: 13px;
+  vertical-align: -1px;
+}
+
+:root[data-theme="night"] .adventure-line-star,
+:root[data-theme="night"] .adventure-line-star-inline {
+  color: #f0c14a;
+  text-shadow: 0 0 12px color-mix(in srgb, #f0c14a 45%, transparent);
+}
+
+.adventure-line-card.is-cleared {
+  /* 左侧一条官方线色，呼应首页通关点亮 */
+  box-shadow: inset 3px 0 0 var(--line-color, var(--accent));
+}
+
 .adventure-source-tabs {
   align-self: center;
   display: flex;

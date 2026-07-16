@@ -6,16 +6,19 @@ import {
   useEffect,
   useRef,
   useTransition,
+  useMemo,
   Suspense,
+  type CSSProperties,
   type FormEvent,
 } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { getCityData, searchStations } from "@/lib/metro-data";
+import { getCityData, searchStations, getSupportedInputMethods } from "@/lib/metro-data";
 import {
   unlockStation,
   recordPlayResult,
   clearLine,
   getSettings,
+  getClearedLineIds,
 } from "@/lib/storage";
 import {
   createRankedRun,
@@ -167,11 +170,14 @@ function PlayPageInner({ city }: { city: string }) {
 
   useEffect(() => {
     const settings = getSettings();
+    const supported = getSupportedInputMethods(city);
     setSetupInput({
-      method: settings.inputMethod,
+      method: supported.includes(settings.inputMethod)
+        ? settings.inputMethod
+        : "quanpin",
       scheme: settings.shuangpinScheme as ShuangpinScheme,
     });
-  }, []);
+  }, [city]);
 
   useEffect(() => {
     void preloadCityMapScene(city);
@@ -217,13 +223,17 @@ function PlayPageInner({ city }: { city: string }) {
 
     if ((gameMode === "loop" || gameMode === "adventure") && id) {
       const settings = getSettings();
+      const supported = getSupportedInputMethods(city);
+      const inputMethod = supported.includes(settings.inputMethod)
+        ? settings.inputMethod
+        : "quanpin";
       try {
         const run = await createRankedRun({
           mode: gameMode,
           arena: "human",
           city,
           lineId: id,
-          inputMethod: settings.inputMethod,
+          inputMethod,
           shuangpinScheme: settings.shuangpinScheme as ShuangpinScheme,
           stationNames:
             gameMode === "adventure"
@@ -231,7 +241,7 @@ function PlayPageInner({ city }: { city: string }) {
               : undefined,
         });
         setRankedRun(run);
-        setRankedInputMethod(settings.inputMethod);
+        setRankedInputMethod(inputMethod);
       } catch (error) {
         const message =
           error instanceof LeaderboardApiError
@@ -642,6 +652,21 @@ function AdventureSetup({
   const [query, setQuery] = useState("");
   const [picked, setPicked] = useState<PickedStation | null>(null);
   const [selectedLineId, setSelectedLineId] = useState<string | null>(null);
+  /** localStorage 通关线，仅客户端读取，避免 SSR 水合不一致 */
+  const [clearedLineIds, setClearedLineIds] = useState<string[]>([]);
+
+  useEffect(() => {
+    setClearedLineIds(getClearedLineIds(cityData.cityPinyin));
+  }, [cityData.cityPinyin]);
+
+  const clearedSet = useMemo(
+    () => new Set(clearedLineIds),
+    [clearedLineIds]
+  );
+  const clearedCount = cityData.lines.filter((line) =>
+    clearedSet.has(line.id)
+  ).length;
+  const totalLines = cityData.lines.length;
 
   const busiestTransfer = cityData.transfers.length > 0
     ? cityData.transfers.reduce((best, transfer) =>
@@ -893,6 +918,7 @@ function AdventureSetup({
                 justifyContent: "center",
                 gap: 10,
                 marginBottom: 8,
+                flexWrap: "wrap",
               }}
             >
               <span className="line-badge" style={{ background: selectedLine.color }}>
@@ -915,6 +941,14 @@ function AdventureSetup({
               }}
             >
               共 {selectedLine.stations.length} 站 · 从始发站或终点站出发
+              {clearedSet.has(selectedLine.id) ? (
+                <>
+                  {" · "}
+                  <span className="adventure-line-star-inline" aria-label="已点亮">
+                    ✦
+                  </span>
+                </>
+              ) : null}
             </p>
 
             {(() => {
@@ -1016,7 +1050,7 @@ function AdventureSetup({
             </h2>
             <p
               style={{
-                margin: "0 0 14px",
+                margin: "0 0 8px",
                 textAlign: "center",
                 fontSize: 12.5,
                 color: "var(--text-muted)",
@@ -1024,6 +1058,25 @@ function AdventureSetup({
               }}
             >
               选线路从始发/终点站开打，或搜索{cityData.city}任意站点
+            </p>
+            <p className="adventure-cleared-meta" aria-live="polite">
+              {clearedCount === 0 ? (
+                "通关整线后，首页地图会亮起官方线色"
+              ) : clearedCount === totalLines ? (
+                <>
+                  <span className="adventure-line-star-inline" aria-hidden="true">
+                    ✦
+                  </span>{" "}
+                  全城 {totalLines} 条线路已点亮
+                </>
+              ) : (
+                <>
+                  <span className="adventure-line-star-inline" aria-hidden="true">
+                    ✦
+                  </span>{" "}
+                  {clearedCount} / {totalLines} 条线路已点亮
+                </>
+              )}
             </p>
 
             {/* Tab */}
@@ -1070,28 +1123,53 @@ function AdventureSetup({
                 {cityData.lines.map((line) => {
                   const first = line.stations[0];
                   const last = line.stations[line.stations.length - 1];
+                  const lit = clearedSet.has(line.id);
                   return (
                     <button
                       key={line.id}
                       type="button"
                       onClick={() => setSelectedLineId(line.id)}
-                      className="mode-line-btn"
-                      style={{
-                        marginBottom: 0,
-                        flexDirection: "column",
-                        alignItems: "stretch",
-                        gap: 6,
-                        padding: "12px",
-                      }}
+                      className={`mode-line-btn adventure-line-card${lit ? " is-cleared" : ""}`}
+                      style={
+                        {
+                          marginBottom: 0,
+                          flexDirection: "column",
+                          alignItems: "stretch",
+                          gap: 6,
+                          padding: "12px",
+                          ["--line-color" as string]: line.color,
+                        } as CSSProperties
+                      }
                     >
-                      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 8,
+                        }}
+                      >
                         <span
                           className="line-badge"
-                          style={{ background: line.color, minWidth: 28 }}
+                          style={{
+                            background: line.color,
+                            minWidth: 28,
+                            opacity: lit ? 1 : 0.72,
+                          }}
                         >
                           {line.id}
                         </span>
-                        <span style={{ fontWeight: 900, fontSize: 14 }}>{line.name}</span>
+                        <span style={{ fontWeight: 900, fontSize: 14, flex: 1 }}>
+                          {line.name}
+                        </span>
+                        {lit ? (
+                          <span
+                            className="adventure-line-star"
+                            title="已点亮"
+                            aria-label="已点亮"
+                          >
+                            ✦
+                          </span>
+                        ) : null}
                       </div>
                       <div
                         style={{
