@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useState, type FormEvent } from "react";
+import { createPortal } from "react-dom";
 import {
   LeaderboardApiError,
   submitSpellingReport,
@@ -48,6 +49,11 @@ export default function SpellingReportDialog({
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     if (!open || !station) return;
@@ -64,14 +70,15 @@ export default function SpellingReportDialog({
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
+        event.stopPropagation();
         onClose();
       }
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
   }, [open, onClose]);
 
-  if (!open || !station) return null;
+  if (!mounted || !open || !station) return null;
 
   const currentValue = currentForField(station, field);
 
@@ -115,7 +122,7 @@ export default function SpellingReportDialog({
     }
   };
 
-  return (
+  return createPortal(
     <div
       className="spelling-report-backdrop"
       role="presentation"
@@ -129,6 +136,7 @@ export default function SpellingReportDialog({
         aria-modal="true"
         aria-labelledby={titleId}
         onSubmit={onSubmit}
+        onClick={(e) => e.stopPropagation()}
       >
         <div className="spelling-report-kicker" aria-hidden="true">
           SPELLING · 拼音纠错
@@ -231,6 +239,7 @@ export default function SpellingReportDialog({
           </>
         )}
       </form>
-    </div>
+    </div>,
+    document.body
   );
 }

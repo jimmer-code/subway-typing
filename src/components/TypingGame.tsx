@@ -477,6 +477,17 @@ export default function TypingGame({
     (e: KeyboardEvent) => {
       if (showResultRef.current) return;
       if (e.defaultPrevented) return;
+      // 弹窗/输入框内打字不要进游戏匹配
+      if (spellingReportOpenRef.current) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
       if (
         deadlineRef.current != null &&
         performance.now() >= deadlineRef.current
@@ -485,8 +496,6 @@ export default function TypingGame({
       }
 
       if (e.key === "Escape") {
-        // 拼写反馈弹窗打开时交给弹窗关，不退出对局
-        if (spellingReportOpenRef.current) return;
         onExit?.();
         return;
       }
@@ -1043,9 +1052,20 @@ export default function TypingGame({
       <div className="game-ticket-wrap">
         <div className="game-ticket">
           <div className="game-ticket-inner">
-            <span className="game-ticket-badge">
-              {timeLimit ? "环线挑战" : "冒险模式"}
-            </span>
+            <div className="game-ticket-badge-row">
+              <span className="game-ticket-badge">
+                {timeLimit ? "环线挑战" : "冒险模式"}
+              </span>
+              {cityPinyin && currentStation ? (
+                <button
+                  type="button"
+                  className="spelling-report-ticket-btn"
+                  onClick={() => setSpellingReportOpen(true)}
+                >
+                  拼写有误？
+                </button>
+              ) : null}
+            </div>
             <div className="game-ticket-station">
               {currentStation?.name}
               {nextStation ? (
