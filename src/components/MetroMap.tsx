@@ -435,7 +435,11 @@ function MetroMapInner({
         lastTypingChangeRef.current = now;
         zoomRetargetedForIdleRef.current = false;
       }
-      const journeyTarget = currIdx + progress;
+      // 语义对齐站牌「开往 · 当前站」：
+      // - 打第 0 站时列车停在起点（打完才出发）
+      // - 打第 k 站时在段 (k-1)→k 上驶向第 k 站
+      // 旧逻辑 journey = k + progress 会让车提前开向 k+1，和文案错一站
+      const journeyTarget = currIdx <= 0 ? 0 : currIdx - 1 + progress;
       if (reducedMotionRef.current) {
         visualJourneyRef.current = journeyTarget;
       } else {
@@ -460,9 +464,15 @@ function MetroMapInner({
       }
 
       const currStation = stations[currIdx];
+      const prevStation = currIdx > 0 ? stations[currIdx - 1] : undefined;
       const nextStation = stations[currIdx + 1];
       const routeSegments = routeSegmentsRef.current;
-      const activePath = routeSegments[currIdx]?.prepared;
+      // 驶向当前输入站的那一段（第一站无前段，停在本站）
+      const approachSegIdx = currIdx > 0 ? currIdx - 1 : -1;
+      const activePath =
+        approachSegIdx >= 0
+          ? routeSegments[approachSegIdx]?.prepared
+          : undefined;
       const pathSample = activePath
         ? sampleMapPath(activePath, progress)
         : undefined;
@@ -515,10 +525,16 @@ function MetroMapInner({
         if (pathSample) {
           targetX = pathSample.x;
           targetY = pathSample.y;
-        } else if (nextStation?.x != null && progress > 0) {
-          targetX = lerp(currStation.x, nextStation.x, progress);
-          targetY = lerp(currStation.y ?? 0, nextStation.y ?? 0, progress);
+        } else if (
+          prevStation?.x != null &&
+          approachSegIdx >= 0 &&
+          progress > 0
+        ) {
+          // 无 OSM 曲线时：在上站→当前站直线上插值
+          targetX = lerp(prevStation.x, currStation.x, progress);
+          targetY = lerp(prevStation.y ?? 0, currStation.y ?? 0, progress);
         } else {
+          // 第一站或 progress=0：停在当前输入站（尚未出发 / 刚到站）
           targetX = currStation.x;
           targetY = currStation.y ?? 0;
         }
