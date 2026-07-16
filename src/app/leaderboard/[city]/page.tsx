@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import useSWR from "swr";
 import { CITY_ORDER, getCityData } from "@/lib/metro-data";
 import {
+  claimHuman,
   fetchLeaderboard,
   fetchLeaderboardMe,
   leaderboardUrl,
@@ -67,6 +68,8 @@ function LeaderboardPageInner({ city }: { city: string }) {
   const [nickname, setNickname] = useState("");
   const [nicknameMessage, setNicknameMessage] = useState("");
   const [isSavingNickname, startSavingNickname] = useTransition();
+  const [claimingTag, setClaimingTag] = useState<string | null>(null);
+  const [isClaiming, startClaiming] = useTransition();
 
   useEffect(() => {
     if (me?.player.nickname) setNickname(me.player.nickname);
@@ -113,6 +116,25 @@ function LeaderboardPageInner({ city }: { city: string }) {
             ? saveError.message
             : "昵称更新失败"
         );
+      }
+    });
+  };
+
+  const handleClaimHuman = (entry: { playerTag: string; wpm: number }) => {
+    setClaimingTag(entry.playerTag);
+    startClaiming(async () => {
+      try {
+        await claimHuman({
+          mode,
+          city,
+          lineId: mode === "loop" ? lineId : undefined,
+          method,
+          period: "all",
+        });
+        await mutate();
+        setClaimingTag(null);
+      } catch {
+        setClaimingTag(null);
       }
     });
   };
@@ -228,19 +250,18 @@ function LeaderboardPageInner({ city }: { city: string }) {
           </div>
 
           {mode === "loop" ? (
-            <label>
-              <span>线路</span>
-              <select
-                value={lineId}
-                onChange={(event) => updateBoardQuery({ lineId: event.target.value })}
-              >
-                {cityData.lines.map((line) => (
-                  <option key={line.id} value={line.id}>
-                    {line.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <select
+              className="leaderboard-line-select"
+              value={lineId}
+              onChange={(event) => updateBoardQuery({ lineId: event.target.value })}
+              aria-label="线路"
+            >
+              {cityData.lines.map((line) => (
+                <option key={line.id} value={line.id}>
+                  {line.name}
+                </option>
+              ))}
+            </select>
           ) : null}
 
           <div className="leaderboard-segment" role="group" aria-label="输入方式">
@@ -333,6 +354,18 @@ function LeaderboardPageInner({ city }: { city: string }) {
                         </>
                       )}
                     </div>
+                    {arena === "ai" && isMe && entry.wpm <= 600 && (
+                      <button
+                        type="button"
+                        className="claim-human-btn"
+                        disabled={isClaiming && claimingTag === entry.playerTag}
+                        onClick={() => handleClaimHuman(entry)}
+                      >
+                        {isClaiming && claimingTag === entry.playerTag
+                          ? "移动中…"
+                          : "我不是 AI"}
+                      </button>
+                    )}
                   </li>
                 );
               })}

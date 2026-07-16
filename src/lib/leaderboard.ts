@@ -156,3 +156,17 @@ export function updateLeaderboardNickname(
     body: JSON.stringify({ nickname }),
   });
 }
+
+export function claimHuman(input: {
+  mode: RankedMode;
+  city: string;
+  lineId?: string;
+  method: InputMethod;
+  period?: LeaderboardPeriod;
+}): Promise<{ moved: number }> {
+  return apiFetch<{ moved: number }>("/me/claim-human", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+}

@@ -5,7 +5,7 @@
 --   New format: r{ruleset}|human|{mode}|{city}|{lineId}|{method}
 --   This preserves all existing entries in the human arena.
 --
--- Step 2: Move entries with WPM > 550 from human to AI arena.
+-- Step 2: Move entries with WPM > 600 from human to AI arena.
 --   Replace the "human" segment with "ai".
 --
 -- Run ONCE after deploying, then verify counts.
@@ -24,7 +24,7 @@ WHERE status = 'visible'
   AND board_key NOT LIKE '%|human|%'
   AND (length(board_key) - length(replace(board_key, '|', ''))) = 4;
 
--- Step 2: Move WPM > 550 entries from human to AI arena.
+-- Step 2: Move WPM > 600 entries from human to AI arena.
 UPDATE leaderboard_entries
 SET board_key =
   substr(board_key, 1, instr(board_key, '|')) ||  -- "r{ruleset}|"
@@ -32,7 +32,7 @@ SET board_key =
   substr(board_key, instr(board_key, '|') + instr(substr(board_key, instr(board_key, '|') + 1), '|') + 1),
   bot_name = COALESCE(bot_name, 'auto-redirected')
 WHERE status = 'visible'
-  AND wpm > 550
+  AND wpm > 600
   AND board_key LIKE '%|human|%';
 
 -- Step 1b: Same for ranked_runs board_keys.
@@ -46,7 +46,7 @@ WHERE arena = 'human'
   AND board_key NOT LIKE '%|human|%'
   AND (length(board_key) - length(replace(board_key, '|', ''))) = 4;
 
--- Step 2b: Move WPM > 550 runs from human to AI arena.
+-- Step 2b: Move WPM > 600 runs from human to AI arena.
 UPDATE ranked_runs
 SET arena = 'ai',
     board_key =
@@ -56,4 +56,4 @@ SET arena = 'ai',
     bot_name = COALESCE(bot_name, 'auto-redirected')
 WHERE arena = 'human'
   AND result_json LIKE '%"wpm":%'
-  AND CAST(json_extract(result_json, '$.wpm') AS INTEGER) > 550;
+  AND CAST(json_extract(result_json, '$.wpm') AS INTEGER) > 600;

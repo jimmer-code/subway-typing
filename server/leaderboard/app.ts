@@ -1074,6 +1074,262 @@ export function createLeaderboardApp(options: CreateLeaderboardAppOptions) {
     return c.json({ player: { nickname, tag: player.public_tag } });
   });
 
+  // Move the current player's AI-arena entries back to the human arena.
+  // Only allowed if WPM ≤ 600（与人榜超速改道阈值一致：>600 进 AI 榜）。
+  app.post(`${API_BASE}/me/claim-human`, async (c) => {
+    const player = findPlayer(c);
+    if (!player) {
+      return apiError(c, 401, "guest_required", "匿名玩家凭据已失效");
+    }
+
+    let body: unknown;
+    try {
+      body = await c.req.json();
+    } catch {
+      return apiError(c, 400, "invalid_json", "请求不是有效的 JSON");
+    }
+    const value = body as Record<string, unknown>;
+    const mode = typeof value.mode === "string" ? value.mode : "";
+    const city = typeof value.city === "string" ? value.city : "";
+    const lineId = typeof value.lineId === "string" ? value.lineId : "";
+    const method = typeof value.method === "string" ? value.method : "";
+    const period = typeof value.period === "string" ? value.period : "all";
+
+    if (mode !== "loop" && mode !== "adventure") {
+      return apiError(c, 422, "invalid_board", "参数不合法");
+    }
+
+    // Find AI-arena entries for this player on this board
+    const aiBoardKey = boardKey("ai", mode as RankedMode, city, lineId, method as InputMethod);
+    const humanBoardKey = boardKey("human", mode as RankedMode, city, lineId, method as InputMethod);
+
+    const periods = period === "week" ? ["week"] : ["week", "all"];
+    const tx = db.transaction(() => {
+      let moved = 0;
+      for (const p of periods) {
+        const periodKeyValue = p === "week" ? shanghaiWeekKey(now()) : "all";
+        const entry = db
+          .prepare(
+            `SELECT * FROM leaderboard_entries
+             WHERE board_key = ? AND period = ? AND period_key = ? AND player_id = ? AND status = 'visible'`
+          )
+          .get(aiBoardKey, p, periodKeyValue, player.id) as EntryRow | undefined;
+
+        if (!entry) continue;
+        if (entry.wpm > 600) continue;
+
+        // Check if there's already a human entry
+        const existingHuman = db
+          .prepare(
+            `SELECT * FROM leaderboard_entries
+             WHERE board_key = ? AND period = ? AND period_key = ? AND player_id = ?`
+          )
+          .get(humanBoardKey, p, periodKeyValue, player.id) as EntryRow | undefined;
+
+        if (existingHuman) {
+          // Only replace if AI entry is better
+          if (isBetter(mode as RankedMode, "2", entry, existingHuman)) {
+            db.prepare(
+              `UPDATE leaderboard_entries SET board_key = ? WHERE board_key = ? AND period = ? AND period_key = ? AND player_id = ?`
+            ).run(humanBoardKey, aiBoardKey, p, periodKeyValue, player.id);
+            moved++;
+          }
+        } else {
+          db.prepare(
+            `UPDATE leaderboard_entries SET board_key = ? WHERE board_key = ? AND period = ? AND period_key = ? AND player_id = ?`
+          ).run(humanBoardKey, aiBoardKey, p, periodKeyValue, player.id);
+          moved++;
+        }
+
+        // Also update the ranked_run
+        db.prepare(
+          `UPDATE ranked_runs SET arena = 'human', board_key = ? WHERE player_id = ? AND board_key = ? AND status = 'ranked'`
+        ).run(humanBoardKey, player.id, aiBoardKey);
+      }
+      return moved;
+    });
+
+    const moved = tx();
+    c.header("Cache-Control", "no-store");
+    return c.json({ moved });
+  });
+
+  // Local-only interactive fixture for "我不是 AI".
+  // Visit in a browser to plant a claimable AI-arena entry as the current guest.
+  app.get(`${API_BASE}/dev/claim-human-fixture`, (c) => {
+    const host = (c.req.header("host") ?? "").split(":")[0]?.toLowerCase() ?? "";
+    if (host !== "localhost" && host !== "127.0.0.1") {
+      return apiError(c, 404, "endpoint_not_found", "找不到这个排行榜接口");
+    }
+
+    const frontendBase = (
+      typeof c.req.query("frontend") === "string" && c.req.query("frontend")
+        ? c.req.query("frontend")!
+        : "http://localhost:3001"
+    ).replace(/\/$/, "");
+    const city = c.req.query("city") || "shenzhen";
+    const lineId = c.req.query("lineId") || "1";
+    const method = (c.req.query("method") || "quanpin") as InputMethod;
+    if (!INPUT_METHODS.has(method)) {
+      return apiError(c, 422, "invalid_board", "参数不合法");
+    }
+
+    const rawToken = "local-claim-human-test-token-v1";
+    const playerId = "local-claim-human-test-player";
+    const publicTag = "TESTME";
+    const nickname = "测试本人";
+    const timestamp = now();
+    const weekKey = shanghaiWeekKey(timestamp);
+    const aiBoardKey = boardKey("ai", "loop", city, lineId, method);
+    const botBoardKey = aiBoardKey;
+
+    const ensurePlayer = db.prepare(
+      `INSERT INTO players (id, token_hash, public_tag, nickname, created_at, last_seen_at)
+       VALUES (@id, @token_hash, @public_tag, @nickname, @created_at, @last_seen_at)
+       ON CONFLICT(id) DO UPDATE SET
+         token_hash = excluded.token_hash,
+         public_tag = excluded.public_tag,
+         nickname = excluded.nickname,
+         last_seen_at = excluded.last_seen_at`
+    );
+    const upsertEntry = db.prepare(
+      `INSERT INTO leaderboard_entries (
+         board_key, period, period_key, player_id, scheme, bot_name,
+         score, base_score, wpm, accuracy_x10, stations_completed, target_units,
+         elapsed_ms, achieved_at, status
+       ) VALUES (
+         @board_key, @period, @period_key, @player_id, @scheme, @bot_name,
+         @score, @base_score, @wpm, @accuracy_x10, @stations_completed, 0,
+         @elapsed_ms, @achieved_at, 'visible'
+       )
+       ON CONFLICT(board_key, period, period_key, player_id) DO UPDATE SET
+         scheme = excluded.scheme,
+         bot_name = excluded.bot_name,
+         score = excluded.score,
+         base_score = excluded.base_score,
+         wpm = excluded.wpm,
+         accuracy_x10 = excluded.accuracy_x10,
+         stations_completed = excluded.stations_completed,
+         elapsed_ms = excluded.elapsed_ms,
+         achieved_at = excluded.achieved_at,
+         status = 'visible'`
+    );
+
+    db.transaction(() => {
+      ensurePlayer.run({
+        id: playerId,
+        token_hash: sha256(rawToken),
+        public_tag: publicTag,
+        nickname,
+        created_at: timestamp,
+        last_seen_at: timestamp,
+      });
+
+      // Your claimable row (WPM 420 ≤ 600) — should show 「我不是 AI」.
+      for (const [period, period_key] of [
+        ["week", weekKey],
+        ["all", "all"],
+      ] as const) {
+        upsertEntry.run({
+          board_key: aiBoardKey,
+          period,
+          period_key,
+          player_id: playerId,
+          scheme: "none",
+          bot_name: "本地测试脚本",
+          score: 360,
+          base_score: 360,
+          wpm: 420,
+          accuracy_x10: 980,
+          stations_completed: 18,
+          elapsed_ms: 60_000,
+          achieved_at: timestamp,
+        });
+      }
+
+      // Filler AI rows so the board is not empty around you.
+      const fillers = [
+        {
+          id: "local-ai-filler-fast",
+          tag: "BOT001",
+          nickname: "演示·极速AI",
+          bot_name: "TurboTyper 9000",
+          wpm: 2400,
+          score: 2100,
+          stations: 42,
+        },
+        {
+          id: "local-ai-filler-mid",
+          tag: "BOT002",
+          nickname: "演示·中速AI",
+          bot_name: "MetroScript",
+          wpm: 980,
+          score: 820,
+          stations: 30,
+        },
+        {
+          id: "local-ai-filler-slow",
+          tag: "BOT003",
+          nickname: "演示·慢速AI",
+          bot_name: "sleepy-bot",
+          wpm: 310,
+          score: 250,
+          stations: 12,
+        },
+      ];
+      for (const filler of fillers) {
+        ensurePlayer.run({
+          id: filler.id,
+          token_hash: sha256(`local-filler:${filler.id}`),
+          public_tag: filler.tag,
+          nickname: filler.nickname,
+          created_at: timestamp,
+          last_seen_at: timestamp,
+        });
+        for (const [period, period_key] of [
+          ["week", weekKey],
+          ["all", "all"],
+        ] as const) {
+          upsertEntry.run({
+            board_key: botBoardKey,
+            period,
+            period_key,
+            player_id: filler.id,
+            scheme: "none",
+            bot_name: filler.bot_name,
+            score: filler.score,
+            base_score: filler.score,
+            wpm: filler.wpm,
+            accuracy_x10: 995,
+            stations_completed: filler.stations,
+            elapsed_ms: 60_000,
+            achieved_at: timestamp - 60_000,
+          });
+        }
+      }
+    })();
+
+    setCookie(c, GUEST_COOKIE, rawToken, {
+      httpOnly: true,
+      secure: false,
+      sameSite: "Lax",
+      path: "/",
+      maxAge: 365 * 24 * 60 * 60,
+    });
+
+    const target = new URL(
+      `${frontendBase}/leaderboard/${encodeURIComponent(city)}`
+    );
+    target.searchParams.set("arena", "ai");
+    target.searchParams.set("mode", "loop");
+    target.searchParams.set("method", method);
+    target.searchParams.set("period", "week");
+    target.searchParams.set("lineId", lineId);
+
+    c.header("Cache-Control", "no-store");
+    return c.redirect(target.toString(), 302);
+  });
+
   app.notFound((c) =>
     apiError(c, 404, "endpoint_not_found", "找不到这个排行榜接口")
   );

@@ -1239,6 +1239,16 @@ body:has(.leaderboard-page) {
   --active-route-visible: var(--active-route-color);
 }
 
+/* rAF 驱动的 transform：固定原点，避免默认中心原点导致镜头偏移 */
+.game-metro-map .map-world,
+.game-metro-map .player,
+.game-metro-map .player-body,
+.game-metro-map .map-screen-label {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
 .map-city-context,
 .map-screen-labels {
   pointer-events: none;
@@ -1256,7 +1266,7 @@ body:has(.leaderboard-page) {
   stroke-width: 1.35;
   stroke-linecap: round;
   stroke-linejoin: round;
-  stroke-dasharray: 4 5;
+  /* 虚线在长 path + 每帧相机变换下光栅化很贵；实线观感接近且更稳帧 */
 }
 
 .map-screen-label-bg {
@@ -2820,22 +2830,26 @@ body:has(.leaderboard-page) {
   /* no line select in adventure mode; nothing special needed with flex */
 }
 
-.leaderboard-controls label {
+/* Compact inline line picker — no label, no full-row stretch */
+.leaderboard-line-select {
+  flex: 0 0 auto;
+  width: auto;
   max-width: 220px;
-}
-
-.leaderboard-controls label > span {
-  display: block;
-  margin: 0 0 6px 2px;
-  color: var(--text-muted);
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-}
-
-.leaderboard-controls select {
-  width: 100%;
+  min-height: 40px;
   padding: 0 34px 0 12px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--surface-soft);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  outline: none;
+}
+
+.leaderboard-line-select:focus {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--surface-border) 80%, transparent);
 }
 
 .leaderboard-segment {
@@ -2957,7 +2971,7 @@ body:has(.leaderboard-page) {
 
 .leaderboard-list li {
   display: grid;
-  grid-template-columns: 54px minmax(0, 1fr) minmax(160px, auto);
+  grid-template-columns: 54px minmax(0, 1fr) minmax(160px, auto) auto;
   align-items: center;
   gap: 14px;
   min-height: 76px;
@@ -2978,6 +2992,40 @@ body:has(.leaderboard-page) {
 .leaderboard-list li.is-me {
   background: color-mix(in srgb, #ef7d3a 10%, var(--surface));
   box-shadow: inset 3px 0 #ef7d3a;
+}
+
+.claim-human-btn {
+  white-space: nowrap;
+  padding: 7px 14px;
+  border: 1.5px solid color-mix(in srgb, #2b4a6f 60%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: #2b4a6f;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color 0.14s ease-out, color 0.14s ease-out;
+}
+
+.claim-human-btn:hover:not(:disabled) {
+  background: #2b4a6f;
+  color: #fff;
+}
+
+.claim-human-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+:root[data-theme="night"] .claim-human-btn {
+  color: #6b9dd4;
+  border-color: color-mix(in srgb, #6b9dd4 60%, transparent);
+}
+
+:root[data-theme="night"] .claim-human-btn:hover:not(:disabled) {
+  background: #2b4a6f;
+  color: #fff;
 }
 
 .leaderboard-rank {
@@ -3136,13 +3184,12 @@ body:has(.leaderboard-page) {
     flex: 1 0 auto;
   }
 
-  .leaderboard-controls,
-  .leaderboard-controls.mode-adventure {
-    grid-template-columns: 1fr;
-  }
-
   .leaderboard-segment button {
     flex: 1;
+  }
+
+  .leaderboard-line-select {
+    max-width: none;
   }
 
   .leaderboard-list li {

@@ -64,6 +64,8 @@ const CAMERA_IDLE_MS = 1000;
 const CRUISE_LOOKAHEAD_LEGS = 3;
 const CRUISE_ANCHOR_Y_RATIO = 0.38;
 const INTRO_MS = 420;
+/** 打字超快时视觉旅程最多追赶的站数/秒，避免后半段镜头高速扫图导致 SVG 大面积重绘掉帧 */
+const MAX_JOURNEY_CATCHUP_PER_SEC = 2.8;
 
 function lerp(a: number, b: number, t: number) {
   return a + (b - a) * t;
@@ -434,14 +436,25 @@ function MetroMapInner({
         zoomRetargetedForIdleRef.current = false;
       }
       const journeyTarget = currIdx + progress;
-      visualJourneyRef.current = reducedMotionRef.current
-        ? journeyTarget
-        : expSmooth(
-            visualJourneyRef.current,
-            journeyTarget,
-            dtc,
-            CAM_LAMBDA
-          );
+      if (reducedMotionRef.current) {
+        visualJourneyRef.current = journeyTarget;
+      } else {
+        // 先指数平滑，再限制单帧最大追赶距离。
+        // 快速连打时 journeyTarget 会突然领先很多站；若不限速，镜头会沿整城 SVG
+        // 高速平移，后半段路径上节点密集时极易掉帧。
+        const smoothed = expSmooth(
+          visualJourneyRef.current,
+          journeyTarget,
+          dtc,
+          CAM_LAMBDA
+        );
+        const maxStep = MAX_JOURNEY_CATCHUP_PER_SEC * dtc;
+        const delta = smoothed - visualJourneyRef.current;
+        visualJourneyRef.current +=
+          Math.abs(delta) <= maxStep
+            ? delta
+            : Math.sign(delta) * maxStep;
+      }
       if (Math.abs(visualJourneyRef.current - journeyTarget) < 0.0001) {
         visualJourneyRef.current = journeyTarget;
       }
@@ -614,11 +627,9 @@ function MetroMapInner({
       const playerX = wx + z * visualTargetX;
       const playerY = wy + z * visualTargetY;
 
+      // CSS transform 走合成层，比每帧改 SVG transform 属性更省主线程样式计算
       if (worldRef.current) {
-        worldRef.current.setAttribute(
-          "transform",
-          `translate(${wx} ${wy}) scale(${z})`
-        );
+        worldRef.current.style.transform = `translate3d(${wx}px, ${wy}px, 0) scale(${z})`;
       }
 
       const placedLabels: {
@@ -667,18 +678,12 @@ function MetroMapInner({
         node.style.display = isVisible ? "block" : "none";
         if (isVisible) {
           placedLabels.push(box);
-          node.setAttribute(
-            "transform",
-            `translate(${screenX.toFixed(1)} ${screenY.toFixed(1)}) scale(${labelScale})`
-          );
+          node.style.transform = `translate3d(${screenX.toFixed(1)}px, ${screenY.toFixed(1)}px, 0) scale(${labelScale})`;
         }
       }
 
       if (playerRef.current) {
-        playerRef.current.setAttribute(
-          "transform",
-          `translate(${playerX} ${playerY}) scale(${screenScaleRef.current})`
-        );
+        playerRef.current.style.transform = `translate3d(${playerX}px, ${playerY}px, 0) scale(${screenScaleRef.current})`;
       }
 
       // 车头沿实际轨道切线转向；旧城市继续用站间直线。
@@ -692,7 +697,7 @@ function MetroMapInner({
             180) /
             Math.PI;
         if (playerBodyRef.current) {
-          playerBodyRef.current.setAttribute("transform", `rotate(${angle})`);
+          playerBodyRef.current.style.transform = `rotate(${angle}deg)`;
         }
       }
 
@@ -732,26 +737,11 @@ function MetroMapInner({
     onReady?.(handle);
   }, [onReady]);
 
-  return (
-    <svg
-      ref={svgRef}
-      viewBox={`0 0 ${VIEWPORT_W} ${VIEWPORT_H}`}
-      preserveAspectRatio="xMidYMid meet"
-      data-testid="metro-game-map"
-      className="game-metro-map"
-      style={
-        {
-          width: "100%",
-          height: "100%",
-          display: "block",
-          background: "var(--map-bg)",
-          "--active-route-color": lineColor,
-        } as CSSProperties
-      }
-      aria-hidden="true"
-    >
-      {/* world：禁止 CSS transition，transform 仅 rAF 驱动 */}
-      <g ref={worldRef} style={{ willChange: "transform" }}>
+  // 静态底图层：与 currentStationIndex 无关。useMemo 保持同一 React 元素引用，
+  // 站间推进时父组件 re-render 可跳过 ~400 段线网 + 水系道路 的 reconcile。
+  const staticWorld = useMemo(
+    () => (
+      <>
         {mapScene && (
           <g className="map-city-context">
             <g className="map-context-water">
@@ -800,6 +790,69 @@ function MetroMapInner({
           })}
         </g>
 
+        <g className="map-station-base">
+          {allStations.map((s, i) => {
+            if (routeIndexByName.has(s.name)) return null;
+            return (
+              <circle
+                key={`sta-${i}`}
+                cx={s.x}
+                cy={s.y}
+                r="1"
+                fill="var(--station-dot)"
+                opacity="0.6"
+                vectorEffect="non-scaling-stroke"
+                shapeRendering="optimizeSpeed"
+              />
+            );
+          })}
+        </g>
+      </>
+    ),
+    [allSegments, allStations, currentLineId, mapScene, routeIndexByName]
+  );
+
+  const routeStationDots = useMemo(
+    () =>
+      currentStations
+        .map((station, index) =>
+          station.x != null
+            ? {
+                index,
+                name: station.name,
+                x: station.x,
+                y: station.y ?? 0,
+              }
+            : null
+        )
+        .filter((station): station is NonNullable<typeof station> =>
+          Boolean(station)
+        ),
+    [currentStations]
+  );
+
+  return (
+    <svg
+      ref={svgRef}
+      viewBox={`0 0 ${VIEWPORT_W} ${VIEWPORT_H}`}
+      preserveAspectRatio="xMidYMid meet"
+      data-testid="metro-game-map"
+      className="game-metro-map"
+      style={
+        {
+          width: "100%",
+          height: "100%",
+          display: "block",
+          background: "var(--map-bg)",
+          "--active-route-color": lineColor,
+        } as CSSProperties
+      }
+      aria-hidden="true"
+    >
+      {/* world：禁止 CSS transition，transform 仅 rAF 驱动 */}
+      <g ref={worldRef} className="map-world">
+        {staticWorld}
+
         <g className="map-active-route">
           {routeSegments.map((segment) => {
             const isCompleted = segment.index < currentStationIndex;
@@ -835,28 +888,25 @@ function MetroMapInner({
           })}
         </g>
 
-        <g>
-          {allStations.map((s, i) => {
-            const routeIndex = routeIndexByName.get(s.name);
-            const isRoute = routeIndex !== undefined;
-            const isCompleted = isRoute && routeIndex < currentStationIndex;
-            const isNext = isRoute && routeIndex === currentStationIndex + 1;
+        <g className="map-route-stations">
+          {routeStationDots.map((s) => {
+            const isCompleted = s.index < currentStationIndex;
+            const isNext = s.index === currentStationIndex + 1;
+            const isRouteCurrent = s.index === currentStationIndex;
             return (
               <circle
-                key={`sta-${i}`}
+                key={`route-sta-${s.index}-${s.name}`}
                 cx={s.x}
                 cy={s.y}
-                r={isNext ? "2.8" : isRoute ? "2.2" : "1"}
+                r={isNext || isRouteCurrent ? "2.8" : "2.2"}
                 fill={
                   isCompleted
                     ? "var(--active-route-visible)"
-                    : isRoute
-                      ? "var(--surface)"
-                      : "var(--station-dot)"
+                    : "var(--surface)"
                 }
-                stroke={isRoute ? "var(--active-route-visible)" : "none"}
-                strokeWidth={isNext ? "1.2" : isRoute ? "0.8" : "0"}
-                opacity={isCompleted ? "0.58" : isRoute ? "1" : "0.6"}
+                stroke="var(--active-route-visible)"
+                strokeWidth={isNext || isRouteCurrent ? "1.2" : "0.8"}
+                opacity={isCompleted ? "0.58" : "1"}
                 vectorEffect="non-scaling-stroke"
                 shapeRendering="optimizeSpeed"
               />

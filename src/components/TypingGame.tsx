@@ -354,6 +354,26 @@ export default function TypingGame({
     }
   }, []);
 
+  const wpmFlushTimerRef = useRef<number | null>(null);
+  const scheduleWpmFlush = useCallback(() => {
+    // 快打时不要每个键都 setRecentWpm / setSession，合并到下一帧，减主线程抢 rAF
+    if (wpmFlushTimerRef.current != null) return;
+    wpmFlushTimerRef.current = window.setTimeout(() => {
+      wpmFlushTimerRef.current = null;
+      setSession(sessionRef.current);
+      updateRecentWpm();
+    }, 80);
+  }, [updateRecentWpm]);
+
+  useEffect(
+    () => () => {
+      if (wpmFlushTimerRef.current != null) {
+        window.clearTimeout(wpmFlushTimerRef.current);
+      }
+    },
+    []
+  );
+
   const applyMatchResult = useCallback(
     (newState: MatchState, isCorrect: boolean, isMiss: boolean) => {
       const now = Date.now();
@@ -362,9 +382,9 @@ export default function TypingGame({
       sessionRef.current = newSession;
 
       recentKeys.current.push({ time: now, correct: isCorrect });
-      setSession(newSession);
+      // 站牌字母必须即时更新；session / WPM 展示可合并刷新
       setMatchState(newState);
-      updateRecentWpm();
+      scheduleWpmFlush();
 
       const tLen = [...newState.target].length;
       const typedLen = [...newState.typed].length;
@@ -383,6 +403,12 @@ export default function TypingGame({
       }
 
       if (!newState.isComplete) return;
+
+      // 到站：立刻刷 session，避免 80ms 定时器与换站状态交错
+      if (wpmFlushTimerRef.current != null) {
+        window.clearTimeout(wpmFlushTimerRef.current);
+        wpmFlushTimerRef.current = null;
+      }
 
       const finalSession = recordStation(newSession);
       sessionRef.current = finalSession;
@@ -430,6 +456,7 @@ export default function TypingGame({
       setMatchState(newMatchState);
       setCurrentIndex(nextIndex);
       setSession(finalSession);
+      updateRecentWpm();
       setStationPhase("entering");
       stationPhaseRef.current = "idle";
       setTimeout(() => {
@@ -437,7 +464,7 @@ export default function TypingGame({
         stationPhaseRef.current = "idle";
       }, 200);
     },
-    [stations, updateRecentWpm, onComplete, makeMatchState]
+    [stations, updateRecentWpm, onComplete, makeMatchState, scheduleWpmFlush]
   );
 
   const handleKeyDown = useCallback(

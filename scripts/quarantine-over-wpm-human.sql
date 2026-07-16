@@ -1,4 +1,4 @@
--- One-time migration: quarantine human-arena entries with WPM > 550
+-- One-time migration: quarantine human-arena entries with WPM > 600
 -- These are almost certainly script/AI submissions that were allowed
 -- under the old 1500 WPM threshold.
 --
@@ -8,5 +8,5 @@
 UPDATE leaderboard_entries
 SET status = 'quarantined'
 WHERE status = 'visible'
-  AND wpm > 550
+  AND wpm > 600
   AND board_key NOT LIKE '%|ai|%';

@@ -229,8 +229,8 @@ export function replayRankedRun(input: ReplayRankedRunInput): ReplayedScore {
 
   let suspiciousReason: string | null = null;
   const arena: Arena = input.arena ?? "human";
-  // Human arena: 500 WPM cap. AI arena: no limit.
-  if (arena === "human" && wpm > 550) suspiciousReason = "impossible_speed";
+  // Human arena: WPM > 600 → auto-redirect to AI arena. AI arena: no limit.
+  if (arena === "human" && wpm > 600) suspiciousReason = "impossible_speed";
   if (completedLine && elapsedMs < 1_000 && correctKeys >= 20) {
     suspiciousReason = "impossible_completion_time";
   }
