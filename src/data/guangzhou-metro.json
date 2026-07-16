@@ -454,8 +454,8 @@
       "stations": [
         {
           "name": "机场北(T2)",
-          "pinyin": "jichangbei",
-          "fullPinyin": "ji chang bei",
+          "pinyin": "jichangbeit2",
+          "fullPinyin": "ji chang bei t2",
           "x": 5481.8,
           "y": 1403.6
         },

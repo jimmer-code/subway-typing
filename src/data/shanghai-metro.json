@@ -214,8 +214,8 @@
       "stations": [
         {
           "name": "浦东1号2号航站楼",
-          "pinyin": "pudonghaohaohangzhanlou",
-          "fullPinyin": "pu dong hao hao hang zhan lou",
+          "pinyin": "pudong1hao2haohangzhanlou",
+          "fullPinyin": "pu dong 1 hao 2 hao hang zhan lou",
           "x": 12153.2,
           "y": 4599.5
         },
@@ -2063,8 +2063,8 @@
         },
         {
           "name": "虹桥2号航站楼",
-          "pinyin": "hongqiaohaohangzhanlou",
-          "fullPinyin": "hong qiao hao hang zhan lou",
+          "pinyin": "hongqiao2haohangzhanlou",
+          "fullPinyin": "hong qiao 2 hao hang zhan lou",
           "x": 5179.7,
           "y": 3873.0
         },

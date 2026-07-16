@@ -215,13 +215,29 @@ MAP_W, MAP_H = 14400.0, 9000.0
 PAD = 0.04
 
 
+def _name_base_for_pinyin(name: str) -> str:
+    """Prepare display name for pinyin generation.
+
+    Keep terminal codes like (T2)/(T1/T2/T3) so quanpin targets include digits
+    (players type numbers). Drop other parenthetical aliases such as (2号线)
+    or (临潼校区).
+    """
+
+    def repl(match: re.Match[str]) -> str:
+        inner = match.group(1).strip()
+        if re.fullmatch(r"[Tt0-9/／、,，\s]+", inner):
+            return re.sub(r"[/／、,，\s]+", "", inner)
+        return ""
+
+    return re.sub(r"[（(]([^）)]*)[）)]", repl, name).strip() or name
+
+
 def get_pinyin_pair(name: str) -> tuple[str, str]:
     # Validation-only tools import this module for shared line helpers. Defer
     # the optional generation dependency until pinyin is actually requested.
     from pypinyin import Style, pinyin
 
-    # strip parenthetical suffixes for pinyin of display name base
-    base = re.sub(r"[（(].*?[）)]", "", name).strip() or name
+    base = _name_base_for_pinyin(name)
     try:
         from pinyin_overrides import apply_override
 
@@ -231,8 +247,34 @@ def get_pinyin_pair(name: str) -> tuple[str, str]:
         use_override = False
         apply_override = None  # type: ignore
 
-    py_list = pinyin(base, style=Style.NORMAL, errors="ignore")
-    syllables = [p[0] for p in py_list if p and p[0]]
+    # Tokenize so ASCII digits / T1 stay literal. pypinyin alone drops digits
+    # and turns "1号2号" into "hao hao", which breaks quanpin targets.
+    syllables: list[str] = []
+    i = 0
+    while i < len(base):
+        m = re.match(r"[Tt](\d+)", base[i:])
+        if m:
+            syllables.append(f"t{m.group(1)}")
+            i += m.end()
+            continue
+        m = re.match(r"\d+", base[i:])
+        if m:
+            syllables.append(m.group(0))
+            i += m.end()
+            continue
+        if re.match(r"[·•・‧∙⋅．.\s/／\-—–_]", base[i]):
+            i += 1
+            continue
+        j = i + 1
+        while j < len(base) and not re.match(
+            r"\d|[Tt]\d|[·•・‧∙⋅．.\s/／\-—–_]", base[j:]
+        ):
+            j += 1
+        chunk = base[i:j]
+        py_list = pinyin(chunk, style=Style.NORMAL, errors="ignore")
+        syllables.extend(p[0] for p in py_list if p and p[0])
+        i = j
+
     if not syllables:
         return "station", "station"
     full = " ".join(syllables)

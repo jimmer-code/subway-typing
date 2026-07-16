@@ -2224,15 +2224,15 @@
         },
         {
           "name": "双流机场1航站楼",
-          "pinyin": "shuangliujichanghangzhanlou",
-          "fullPinyin": "shuang liu ji chang hang zhan lou",
+          "pinyin": "shuangliujichang1hangzhanlou",
+          "fullPinyin": "shuang liu ji chang 1 hang zhan lou",
           "x": 5174.8,
           "y": 4096.0
         },
         {
           "name": "双流机场2航站楼",
-          "pinyin": "shuangliujichanghangzhanlou",
-          "fullPinyin": "shuang liu ji chang hang zhan lou",
+          "pinyin": "shuangliujichang2hangzhanlou",
+          "fullPinyin": "shuang liu ji chang 2 hang zhan lou",
           "x": 5133.6,
           "y": 4230.0
         },
@@ -2696,8 +2696,8 @@
         },
         {
           "name": "天府机场1号2号航站楼",
-          "pinyin": "tianfujichanghaohaohangzhanlou",
-          "fullPinyin": "tian fu ji chang hao hao hang zhan lou",
+          "pinyin": "tianfujichang1hao2haohangzhanlou",
+          "fullPinyin": "tian fu ji chang 1 hao 2 hao hang zhan lou",
           "x": 11364.6,
           "y": 8035.3
         },
@@ -2725,8 +2725,8 @@
         },
         {
           "name": "天府机场1号2号航站楼",
-          "pinyin": "tianfujichanghaohaohangzhanlou",
-          "fullPinyin": "tian fu ji chang hao hao hang zhan lou",
+          "pinyin": "tianfujichang1hao2haohangzhanlou",
+          "fullPinyin": "tian fu ji chang 1 hao 2 hao hang zhan lou",
           "x": 11364.6,
           "y": 8035.3
         },
@@ -2809,8 +2809,8 @@
         },
         {
           "name": "双流机场2航站楼东",
-          "pinyin": "shuangliujichanghangzhanloudong",
-          "fullPinyin": "shuang liu ji chang hang zhan lou dong",
+          "pinyin": "shuangliujichang2hangzhanloudong",
+          "fullPinyin": "shuang liu ji chang 2 hang zhan lou dong",
           "x": 5156.5,
           "y": 4238.8
         },
@@ -3042,8 +3042,8 @@
       "stations": [
         {
           "name": "双流机场2航站楼东",
-          "pinyin": "shuangliujichanghangzhanloudong",
-          "fullPinyin": "shuang liu ji chang hang zhan lou dong",
+          "pinyin": "shuangliujichang2hangzhanloudong",
+          "fullPinyin": "shuang liu ji chang 2 hang zhan lou dong",
           "x": 5156.5,
           "y": 4238.8
         },

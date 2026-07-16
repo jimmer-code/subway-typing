@@ -642,8 +642,8 @@
         },
         {
           "name": "江北机场T2航站楼",
-          "pinyin": "jiangbeijichanghangzhanlou",
-          "fullPinyin": "jiang bei ji chang hang zhan lou",
+          "pinyin": "jiangbeijichangt2hangzhanlou",
+          "fullPinyin": "jiang bei ji chang t2 hang zhan lou",
           "x": 9801.9,
           "y": 2314.9
         }
@@ -1748,15 +1748,15 @@
         },
         {
           "name": "江北机场T3航站楼",
-          "pinyin": "jiangbeijichanghangzhanlou",
-          "fullPinyin": "jiang bei ji chang hang zhan lou",
+          "pinyin": "jiangbeijichangt3hangzhanlou",
+          "fullPinyin": "jiang bei ji chang t3 hang zhan lou",
           "x": 10034.0,
           "y": 2464.9
         },
         {
           "name": "江北机场T2航站楼",
-          "pinyin": "jiangbeijichanghangzhanlou",
-          "fullPinyin": "jiang bei ji chang hang zhan lou",
+          "pinyin": "jiangbeijichangt2hangzhanlou",
+          "fullPinyin": "jiang bei ji chang t2 hang zhan lou",
           "x": 9801.9,
           "y": 2314.9
         },
