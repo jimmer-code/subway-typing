@@ -2187,6 +2187,75 @@ body:has(.leaderboard-page) {
   cursor: not-allowed;
 }
 
+/* 开局等待：不自动计时，点开始再开表 */
+.game-start-overlay {
+  position: fixed;
+  inset: 0;
+  /* 低于返回/主题，高于地图与站牌 */
+  z-index: 18;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+  padding-bottom: min(42vh, 320px);
+  background:
+    radial-gradient(
+      60% 50% at 50% 42%,
+      color-mix(in srgb, var(--surface) 55%, transparent) 0%,
+      color-mix(in srgb, var(--scene-bg, #0b1220) 72%, transparent) 70%
+    );
+  pointer-events: auto;
+}
+
+.game-start-btn {
+  min-width: 168px;
+  min-height: 56px;
+  padding: 0 36px;
+  border: 2px solid #111;
+  border-radius: 999px;
+  background: #ef7d3a;
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  box-shadow: 4px 4px 0 #111;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.game-start-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 #111;
+}
+
+.game-start-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 #111;
+}
+
+.game-start-hint {
+  margin: 0;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.55;
+}
+
+.game-start-hint span {
+  opacity: 0.8;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+:root[data-theme="night"] .game-start-btn {
+  border-color: rgba(255, 255, 255, 0.2);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45);
+}
+
 .game-play {
   z-index: 20;
   flex-direction: column;

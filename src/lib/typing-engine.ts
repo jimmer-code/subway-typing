@@ -256,9 +256,9 @@ export interface TypingSession {
   finished: boolean;
 }
 
-export function createTypingSession(): TypingSession {
+export function createTypingSession(startTime: number = Date.now()): TypingSession {
   return {
-    startTime: Date.now(),
+    startTime,
     endTime: null,
     totalKeys: 0,
     correctKeys: 0,

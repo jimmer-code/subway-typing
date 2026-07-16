@@ -112,8 +112,12 @@ export default function TypingGame({
     )
   );
   const [session, setSession] = useState<TypingSession>(() =>
-    createTypingSession()
+    createTypingSession(0)
   );
+  /** 点击「开始」后才计时 / 收键 */
+  const [gameStarted, setGameStarted] = useState(false);
+  const gameStartedRef = useRef(false);
+  const [elapsedDisplay, setElapsedDisplay] = useState(0);
   const [showResult, setShowResult] = useState(false);
   const [timeLeft, setTimeLeft] = useState(timeLimit ?? 0);
   const [shakeKey, setShakeKey] = useState(0);
@@ -195,12 +199,17 @@ export default function TypingGame({
     return () => clearTimeout(t);
   }, []);
 
+  // 换局时重置为待开始；真正开表在 beginGame
   useEffect(() => {
-    const startedAt = performance.now();
-    rankedStartedAtRef.current = startedAt;
+    rankedStartedAtRef.current = null;
     rankedEventsRef.current = [];
-    deadlineRef.current = timeLimit ? startedAt + timeLimit * 1_000 : null;
+    deadlineRef.current = null;
+    gameStartedRef.current = false;
+    setGameStarted(false);
     setTimeLeft(timeLimit ?? 0);
+    setElapsedDisplay(0);
+    setSession(createTypingSession(0));
+    sessionRef.current = createTypingSession(0);
   }, [rankedRunId, timeLimit]);
 
   const recordRankedEvent = useCallback(
@@ -254,11 +263,11 @@ export default function TypingGame({
   }, []);
 
   useEffect(() => {
-    // 桌面可自动聚焦；移动端必须用户点输入条才弹键盘
-    if (!needsSoftKeyboard) {
+    // 开局后再聚焦；未开始时不要抢走「开始」按钮焦点
+    if (!needsSoftKeyboard && gameStarted) {
       focusInput();
     }
-  }, [needsSoftKeyboard, focusInput]);
+  }, [needsSoftKeyboard, focusInput, gameStarted]);
 
   // 换站后只清空残留，不强制 re-focus（强制 focus 在安卓会闪关键盘）
   useEffect(() => {
@@ -272,6 +281,27 @@ export default function TypingGame({
     setThemeStore(next);
     setThemeState(next);
   };
+
+  const beginGame = useCallback(() => {
+    if (gameStartedRef.current || showResultRef.current) return;
+    const now = performance.now();
+    const wallNow = Date.now();
+    rankedStartedAtRef.current = now;
+    rankedEventsRef.current = [];
+    deadlineRef.current = timeLimit ? now + timeLimit * 1_000 : null;
+    const nextSession = createTypingSession(wallNow);
+    sessionRef.current = nextSession;
+    setSession(nextSession);
+    setTimeLeft(timeLimit ?? 0);
+    setElapsedDisplay(0);
+    recentKeys.current = [];
+    setRecentWpm(0);
+    gameStartedRef.current = true;
+    setGameStarted(true);
+    setStationPhase("idle");
+    // 下一帧再 focus，确保「开始」点击完成、移动端手势有效
+    window.requestAnimationFrame(() => focusInput());
+  }, [timeLimit, focusInput]);
 
   const updateRecentWpm = useCallback(() => {
     const now = Date.now();
@@ -486,6 +516,14 @@ export default function TypingGame({
           target.tagName === "TEXTAREA" ||
           target.isContentEditable)
       ) {
+        // 待开始时，输入框里按 Enter 也可开局
+        if (
+          !gameStartedRef.current &&
+          (e.key === "Enter" || e.key === " ")
+        ) {
+          e.preventDefault();
+          beginGame();
+        }
         return;
       }
       if (
@@ -497,6 +535,14 @@ export default function TypingGame({
 
       if (e.key === "Escape") {
         onExit?.();
+        return;
+      }
+
+      if (!gameStartedRef.current) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          beginGame();
+        }
         return;
       }
 
@@ -566,7 +612,7 @@ export default function TypingGame({
       const isCorrect = newState.typed.length > currentMatchState.typed.length;
       applyMatchResult(newState, isCorrect, !isCorrect);
     },
-    [onExit, toggleFullscreen, applyMatchResult, recordRankedEvent]
+    [onExit, toggleFullscreen, applyMatchResult, recordRankedEvent, beginGame]
   );
 
   useEffect(() => {
@@ -581,6 +627,10 @@ export default function TypingGame({
   const handleLatinInput = useCallback(
     (e: React.FormEvent<HTMLInputElement>) => {
       if (inputMethodRef.current === "hanzi") return;
+      if (!gameStartedRef.current) {
+        e.currentTarget.value = "";
+        return;
+      }
       if (showResultRef.current || matchStateRef.current.isComplete) return;
       if (composingRef.current) return;
       if (
@@ -622,6 +672,10 @@ export default function TypingGame({
   const handleHanziInput = useCallback(
     (e: React.FormEvent<HTMLInputElement>) => {
       if (inputMethodRef.current !== "hanzi") return;
+      if (!gameStartedRef.current) {
+        e.currentTarget.value = "";
+        return;
+      }
       if (showResultRef.current || matchStateRef.current.isComplete) return;
       if (composingRef.current) return;
       if (
@@ -745,7 +799,7 @@ export default function TypingGame({
   );
 
   useEffect(() => {
-    if (!timeLimit || showResult) return;
+    if (!timeLimit || showResult || !gameStarted) return;
     const tick = () => {
       const deadline = deadlineRef.current;
       if (deadline == null) return;
@@ -758,15 +812,17 @@ export default function TypingGame({
     tick();
     const timer = window.setInterval(tick, 100);
     return () => window.clearInterval(timer);
-  }, [rankedRunId, showResult, timeLimit]);
+  }, [rankedRunId, showResult, timeLimit, gameStarted]);
 
   useEffect(() => {
+    if (!gameStarted) return;
     if (timeLimit && timeLeft <= 5 && timeLeft > 0) {
       playSfx("countdown", 0.4);
     }
-  }, [timeLeft, timeLimit]);
+  }, [timeLeft, timeLimit, gameStarted]);
 
   useEffect(() => {
+    if (!gameStarted) return;
     if (timeLimit && timeLeft === 0 && !showResult) {
       const done = finishSession(
         session,
@@ -785,12 +841,11 @@ export default function TypingGame({
         rankedEventsRef.current.slice()
       );
     }
-  }, [timeLeft, timeLimit, showResult, session, onComplete]);
+  }, [timeLeft, timeLimit, showResult, session, onComplete, gameStarted]);
 
   // 冒险模式用时：墙钟自走，不依赖按键才 re-render
-  const [elapsedDisplay, setElapsedDisplay] = useState(0);
   useEffect(() => {
-    if (showResult) return;
+    if (showResult || !gameStarted) return;
     const tick = () => {
       setElapsedDisplay(getElapsedSeconds(sessionRef.current));
       // 顺带刷新瞬时/累计 WPM 的展示依赖（墙钟变了分数也会变）
@@ -799,7 +854,7 @@ export default function TypingGame({
     tick();
     const id = window.setInterval(tick, 1000);
     return () => window.clearInterval(id);
-  }, [showResult, updateRecentWpm, session.startTime]);
+  }, [showResult, gameStarted, updateRecentWpm, session.startTime]);
 
   const currentStation = stations[currentIndex];
   const nextStation = stations[currentIndex + 1];
@@ -817,25 +872,27 @@ export default function TypingGame({
       onRankedRetry();
       return;
     }
-    const restartedAt = performance.now();
-    rankedStartedAtRef.current = restartedAt;
+    rankedStartedAtRef.current = null;
     rankedEventsRef.current = [];
-    deadlineRef.current = timeLimit
-      ? restartedAt + timeLimit * 1_000
-      : null;
+    deadlineRef.current = null;
+    gameStartedRef.current = false;
+    setGameStarted(false);
     setCurrentIndex(0);
     setMatchState(makeMatchState(stations[0]));
-    setSession(createTypingSession());
+    const idleSession = createTypingSession(0);
+    sessionRef.current = idleSession;
+    setSession(idleSession);
     setShowResult(false);
     setStreak(0);
     setPerfectStations(0);
     setShakeKey(0);
     setPopKey(0);
     setTimeLeft(timeLimit ?? 0);
-    setStationPhase("entering");
+    setElapsedDisplay(0);
+    setRecentWpm(0);
+    setStationPhase("idle");
     recentKeys.current = [];
-    focusInput();
-    setTimeout(() => setStationPhase("idle"), 300);
+    typingProgressRef.current = 0;
   };
 
   if (showResult) {
@@ -1061,15 +1118,37 @@ export default function TypingGame({
         </div>
       </div>
 
+      {!gameStarted && !showResult ? (
+        <div className="game-start-overlay">
+          <button
+            type="button"
+            className="game-start-btn"
+            onClick={beginGame}
+            autoFocus
+          >
+            开始
+          </button>
+          <p className="game-start-hint">
+            {timeLimit
+              ? `准备好后开始 · ${timeLimit} 秒限时`
+              : "准备好后开始 · 不限时"}
+            <br />
+            <span>Enter / 空格 也可开始</span>
+          </p>
+        </div>
+      ) : null}
+
       {/* 底部：timebar + 站牌 */}
       <div className="game-play" style={{ ["--line" as string]: lineColor }}>
         <div
-          className={`game-timebar ${timeLimit && timeLeft <= 10 ? "danger" : ""}`}
+          className={`game-timebar ${timeLimit && gameStarted && timeLeft <= 10 ? "danger" : ""}`}
         >
           {timeLimit ? (
             <>
               <span className="t-label">剩余</span>
-              <span className="t-value">{timeLeft}</span>
+              <span className="t-value">
+                {gameStarted ? timeLeft : timeLimit}
+              </span>
               <span className="t-label" style={{ letterSpacing: "0.05em", marginLeft: -4 }}>
                 秒
               </span>
@@ -1078,15 +1157,18 @@ export default function TypingGame({
             <>
               <span className="t-label">用时</span>
               <span className="t-value">
-                {Math.floor(elapsed / 60)}:
-                {(elapsed % 60).toString().padStart(2, "0")}
+                {gameStarted
+                  ? `${Math.floor(elapsed / 60)}:${(elapsed % 60)
+                      .toString()
+                      .padStart(2, "0")}`
+                  : "0:00"}
               </span>
             </>
           )}
           <span className="t-meta" style={{ marginLeft: 4 }}>
             {session.stationsCompleted} 站到达
           </span>
-          <span className="t-wpm">{currentWpm} WPM</span>
+          <span className="t-wpm">{gameStarted ? currentWpm : 0} WPM</span>
         </div>
 
         <div
