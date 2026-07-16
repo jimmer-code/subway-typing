@@ -999,22 +999,11 @@ export default function TypingGame({
         />
       )}
 
-      {/* 音量控件暂时隐藏；昼夜顶到右上；拼写反馈在昼夜左侧 */}
+      {/* 音量控件暂时隐藏；昼夜顶到右上 */}
       <div
-        className="theme-toggle game-top-actions"
+        className="theme-toggle"
         style={{ opacity: mounted ? 1 : 0, top: 16 }}
       >
-        {cityPinyin && currentStation ? (
-          <button
-            type="button"
-            className="theme-btn spelling-report-trigger"
-            onClick={() => setSpellingReportOpen(true)}
-            aria-label="拼写有误"
-            title="拼写有误？"
-          >
-            拼写
-          </button>
-        ) : null}
         <button
           type="button"
           className={`theme-btn ${theme === "day" ? "active" : ""}`}
@@ -1052,20 +1041,9 @@ export default function TypingGame({
       <div className="game-ticket-wrap">
         <div className="game-ticket">
           <div className="game-ticket-inner">
-            <div className="game-ticket-badge-row">
-              <span className="game-ticket-badge">
-                {timeLimit ? "环线挑战" : "冒险模式"}
-              </span>
-              {cityPinyin && currentStation ? (
-                <button
-                  type="button"
-                  className="spelling-report-ticket-btn"
-                  onClick={() => setSpellingReportOpen(true)}
-                >
-                  拼写有误？
-                </button>
-              ) : null}
-            </div>
+            <span className="game-ticket-badge">
+              {timeLimit ? "环线挑战" : "冒险模式"}
+            </span>
             <div className="game-ticket-station">
               {currentStation?.name}
               {nextStation ? (
