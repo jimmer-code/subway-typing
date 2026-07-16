@@ -12,7 +12,7 @@ import {
   type FormEvent,
 } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { getCityData, searchStations, getSupportedInputMethods } from "@/lib/metro-data";
+import { getCityData, searchStations } from "@/lib/metro-data";
 import {
   unlockStation,
   recordPlayResult,
@@ -170,11 +170,8 @@ function PlayPageInner({ city }: { city: string }) {
 
   useEffect(() => {
     const settings = getSettings();
-    const supported = getSupportedInputMethods(city);
     setSetupInput({
-      method: supported.includes(settings.inputMethod)
-        ? settings.inputMethod
-        : "quanpin",
+      method: settings.inputMethod as InputMethod,
       scheme: settings.shuangpinScheme as ShuangpinScheme,
     });
   }, [city]);
@@ -223,10 +220,7 @@ function PlayPageInner({ city }: { city: string }) {
 
     if ((gameMode === "loop" || gameMode === "adventure") && id) {
       const settings = getSettings();
-      const supported = getSupportedInputMethods(city);
-      const inputMethod = supported.includes(settings.inputMethod)
-        ? settings.inputMethod
-        : "quanpin";
+      const inputMethod = settings.inputMethod as InputMethod;
       try {
         const run = await createRankedRun({
           mode: gameMode,
