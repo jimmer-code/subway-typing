@@ -61,6 +61,19 @@ CITY_META = {
 # Only passenger-carrying lines are emitted. This prevents nearby systems,
 # through-services and OSM construction relations from becoming game lines.
 CITY_ALLOWED_LINE_IDS = {
+    "beijing": {
+        "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13",
+        "14", "15", "16", "17", "18", "19", "changping", "daxing", "fangshan",
+        "yizhuang",
+    },
+    "shanghai": {
+        "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13",
+        "14", "15", "16", "17", "18",
+    },
+    "guangzhou": {
+        "1", "2", "3", "3b", "4", "5", "6", "7", "8", "9", "10", "11", "12",
+        "13", "14", "18", "21", "22", "apm", "gf",
+    },
     "xian": {"1", "2", "3", "4", "5", "6", "8", "9", "10", "14", "15", "16"},
     "chongqing": {
         "1", "2", "3", "3-airport", "4", "5", "6", "6-east", "9", "10", "18",
@@ -73,7 +86,9 @@ CITY_ALLOWED_LINE_IDS = {
     "hangzhou": {"1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "16", "19"},
     "changsha": {"1", "2", "3", "4", "5", "6"},
     "qingdao": {"1", "2", "3", "4", "6", "8", "11", "13"},
-    "wuhan": {"1", "2", "3", "4", "5", "6", "7", "8", "11", "16", "19", "21"},
+    "wuhan": {
+        "1", "2", "3", "4", "5", "6", "7", "8", "11", "12", "16", "19", "21",
+    },
 }
 
 # OSM occasionally extends a route relation before the extension carries

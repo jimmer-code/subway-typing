@@ -9,28 +9,28 @@
       "gzipBytes": 31340
     },
     "beijing": {
-      "url": "/map-scenes/beijing.f0c9152c8879.json",
-      "sha256": "f0c9152c8879ab64ecd5e7f1b821123a2e4a38511b1d7c9ee669e2b721c34f29",
-      "bytes": 150355,
-      "gzipBytes": 48435
+      "url": "/map-scenes/beijing.c5d2bb99cfe9.json",
+      "sha256": "c5d2bb99cfe9c17a238672c23566baea9194da72cc8e952e37d53fdacdaa856f",
+      "bytes": 155795,
+      "gzipBytes": 49881
     },
     "shanghai": {
-      "url": "/map-scenes/shanghai.213b97251229.json",
-      "sha256": "213b9725122990b0f4095ed03e63a2725e0c7bb3a92163d48f732be5c019ead6",
-      "bytes": 104136,
-      "gzipBytes": 33620
+      "url": "/map-scenes/shanghai.d97d0b8cb122.json",
+      "sha256": "d97d0b8cb122b8e695d8d2dd6fd8580798a1ce603a7b1dfd71dfdd6e93bf39e5",
+      "bytes": 109839,
+      "gzipBytes": 35312
     },
     "guangzhou": {
-      "url": "/map-scenes/guangzhou.cbc804753431.json",
-      "sha256": "cbc8047534318690606d9d0b05a5a5c321b11251100f537d50b6ac913e5a447a",
-      "bytes": 64676,
-      "gzipBytes": 21640
+      "url": "/map-scenes/guangzhou.e17cf51c09f0.json",
+      "sha256": "e17cf51c09f0424f287d79a43530e6bc47035bed152b3ec26fca13625ee91c5a",
+      "bytes": 69793,
+      "gzipBytes": 23195
     },
     "chengdu": {
-      "url": "/map-scenes/chengdu.4a591ca95ca2.json",
-      "sha256": "4a591ca95ca2bf427bf3ef31776d8ee7730d9534506f05799435c66322646677",
-      "bytes": 66502,
-      "gzipBytes": 22668
+      "url": "/map-scenes/chengdu.c60cb66f4147.json",
+      "sha256": "c60cb66f414719ec65b8c423d4df27ffca228620b120009085e8ac23533d3c8f",
+      "bytes": 66542,
+      "gzipBytes": 22672
     },
     "xian": {
       "url": "/map-scenes/xian.a6e5258bba28.json",
@@ -69,10 +69,10 @@
       "gzipBytes": 15780
     },
     "wuhan": {
-      "url": "/map-scenes/wuhan.8e6795caa14f.json",
-      "sha256": "8e6795caa14f8d39e73cb1949b6e01f0b52e721a72218754f814b2ba887c56f4",
-      "bytes": 89373,
-      "gzipBytes": 31275
+      "url": "/map-scenes/wuhan.630c030b5a56.json",
+      "sha256": "630c030b5a56f5c9c4bd33e0a2ec17e113788a723d452dab641a4dfe7895d297",
+      "bytes": 91432,
+      "gzipBytes": 31862
     }
   }
 }

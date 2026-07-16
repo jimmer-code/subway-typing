@@ -69,6 +69,47 @@ MANUAL_RENAMES: dict[str, dict[str, str]] = {
     },
 }
 
+# Skip non-metro / neighbour-city systems when auto-adding.
+# Keep 首都机场线 / 大兴机场线 / 燕房 / 西郊 etc.
+AMAP_SKIP_NAME_RE = re.compile(
+    r"磁浮|云巴|有轨|市域机场|杭海|绍兴|资阳线|S3\(资阳\)|佛山\d|"
+    r"宁马|宁和|宁句|宁溧|宁天|宁高"  # Nanjing S-line aliases already in project
+)
+
+# Preferred colours for newly added line ids (city-agnostic keys).
+NEW_LINE_COLORS: dict[str, str] = {
+    "3": "#DC143C",
+    "9": "#71CC98",
+    "10": "#0092BC",
+    "11": "#6E6B4C",
+    "12": "#2C7BB6",
+    "14": "#616020",
+    "15": "#BCA886",
+    "18": "#F2C12E",
+    "19": "#D6A461",
+    "22": "#A05EB5",
+    "s1": "#A45A2A",
+    "capital": "#A192B2",
+    "daxing-airport": "#004B87",
+    "yanfang": "#D86018",
+    "xijiao": "#D4A017",
+    "5-fengxian": "#A87B2D",
+    "11-huaqiao": "#871C2B",
+    "12b": "#5B8FA8",
+    "14b": "#8B7B4A",
+}
+
+PALETTE = [
+    "#E74C3C",
+    "#3498DB",
+    "#2ECC71",
+    "#9B59B6",
+    "#F39C12",
+    "#1ABC9C",
+    "#E67E22",
+    "#2980B9",
+]
+
 
 def fetch_json(url: str, retries: int = 3):
     last = None
@@ -449,7 +490,240 @@ def build_transfers(lines: list[dict]) -> list[dict]:
     return transfers
 
 
-def align_city(city: str, dry_run: bool = False) -> dict:
+def should_skip_amap_line(name: str) -> bool:
+    if not name:
+        return True
+    if AMAP_SKIP_NAME_RE.search(name):
+        return True
+    # Pure airport express names without 地铁/号线 (handled explicitly below)
+    return False
+
+
+def suggest_new_line_id(amap_name: str, stations: list[str], used: set[str]) -> str | None:
+    """Map an unused Amap open line to a stable project line id."""
+    n = amap_name.strip()
+    if should_skip_amap_line(n):
+        return None
+
+    # Named systems
+    named = [
+        ("首都机场", "capital"),
+        ("大兴机场", "daxing-airport"),
+        ("燕房", "yanfang"),
+        ("西郊", "xijiao"),
+        ("昌平", "changping"),
+        ("房山", "fangshan"),
+        ("亦庄", "yizhuang"),
+        ("大兴线", "daxing"),
+        ("蓝谷", "11"),
+        ("西海岸", "13"),
+        ("阳逻", "21"),
+        ("广佛", "gf"),
+        ("APM", "apm"),
+        ("江跳", "jiangtiao"),
+        ("璧铜", "bitong"),
+        ("国博", "guobo"),
+        ("环线", "loop"),
+    ]
+    for key, lid in named:
+        if key in n and lid not in used:
+            return lid
+
+    # Shanghai branches by terminus
+    if "5号线" in n and stations and stations[-1] == "奉贤新城" and "5-fengxian" not in used:
+        return "5-fengxian"
+    if "11号线" in n and stations and ("花桥" in stations[-1] or stations[0] == "花桥"):
+        if "11-huaqiao" not in used:
+            return "11-huaqiao"
+    if "14号线支线" in n or "知识城" in n:
+        return "14b" if "14b" not in used else None
+
+    # Guangzhou dual 12 segments
+    if "12号线" in n:
+        if "12" not in used:
+            return "12"
+        if "12b" not in used:
+            return "12b"
+
+    # S-lines
+    m = re.search(r"\bS(\d+)\b|S(\d+)号线|S(\d+)线", n, re.I)
+    if m:
+        num = next(g for g in m.groups() if g)
+        lid = f"s{num}"
+        return lid if lid not in used else None
+
+    # Numbered metro lines: "3号线", "12号线八通线" etc.
+    m = re.search(r"(\d+)\s*号线", n)
+    if m:
+        lid = m.group(1)
+        if lid not in used:
+            return lid
+        # already have this number — only add explicit branches above
+        return None
+
+    return None
+
+
+def name_en_for_line(line_id: str, amap_name: str) -> str:
+    if line_id.isdigit():
+        return f"Line {line_id}"
+    if line_id.startswith("s") and line_id[1:].isdigit():
+        return f"Line {line_id.upper()}"
+    mapping = {
+        "capital": "Capital Airport Express",
+        "daxing-airport": "Daxing Airport Express",
+        "yanfang": "Yanfang Line",
+        "xijiao": "Xijiao Line",
+        "5-fengxian": "Line 5 Fengxian",
+        "11-huaqiao": "Line 11 Huaqiao",
+        "12b": "Line 12 (segment B)",
+        "14b": "Line 14 Branch",
+        "gf": "Guangfo Line",
+        "apm": "APM",
+    }
+    return mapping.get(line_id, amap_name)
+
+
+def color_for_new_line(line_id: str, index: int) -> str:
+    if line_id in NEW_LINE_COLORS:
+        return NEW_LINE_COLORS[line_id]
+    return PALETTE[index % len(PALETTE)]
+
+
+def collect_known_coords(lines: list[dict]) -> dict[str, tuple[float, float]]:
+    known: dict[str, tuple[float, float]] = {}
+    for line in lines:
+        for st in line["stations"]:
+            known.setdefault(st["name"], (float(st["x"]), float(st["y"])))
+            # also simplified key
+            known.setdefault(to_simplified(st["name"]), (float(st["x"]), float(st["y"])))
+    return known
+
+
+def build_stations_for_new_line(
+    names: list[str],
+    known: dict[str, tuple[float, float]],
+) -> list[dict]:
+    known_idx: dict[int, tuple[float, float]] = {}
+    for i, name in enumerate(names):
+        if name in known:
+            known_idx[i] = known[name]
+        else:
+            simp = to_simplified(name)
+            if simp in known:
+                known_idx[i] = known[simp]
+            else:
+                # fuzzy: strip paren
+                base = re.sub(r"[（(][^）)]*[）)]", "", name).strip()
+                for k, xy in known.items():
+                    if names_match(name, k) or names_match(base, k):
+                        known_idx[i] = xy
+                        break
+
+    # If nothing known, place along a default diagonal
+    if not known_idx:
+        for i in range(len(names)):
+            known_idx[i] = (4000.0 + i * 120.0, 4500.0)
+
+    stations: list[dict] = []
+    for i, name in enumerate(names):
+        if i in known_idx:
+            x, y = known_idx[i]
+        else:
+            x, y = interpolate_xy(i, len(names), known_idx)
+            known_idx[i] = (x, y)
+        stations.append(make_station(name, x, y))
+    return stations
+
+
+def add_missing_amap_lines(
+    city: str,
+    project_lines: list[dict],
+    amap: list[dict],
+    used_amap_ids: set[str],
+) -> tuple[list[dict], list[str]]:
+    """Append project lines for open Amap lines not yet covered."""
+    used_ids = {str(l["id"]) for l in project_lines}
+    known = collect_known_coords(project_lines)
+    added_logs: list[str] = []
+    new_lines = list(project_lines)
+
+    # Prefer longer amap variants first when same display name family
+    candidates = sorted(amap, key=lambda r: -len(r["stations"]))
+
+    for ref in candidates:
+        if ref["id"] in used_amap_ids:
+            continue
+        if len(ref["stations"]) < 2:
+            continue
+        lid = suggest_new_line_id(ref["name"], ref["stations"], used_ids)
+        if not lid:
+            continue
+        # Skip maglev / ultra-short specialty (e.g. Changsha S2 磁浮)
+        if any("磁浮" in s for s in ref["stations"]):
+            continue
+        if len(ref["stations"]) < 4 and lid.startswith("s"):
+            continue
+        # Skip near-duplicate of an existing line (branch catalogued as full line)
+        new_set = set(ref["stations"])
+        dup = False
+        for pl in project_lines:
+            old_set = {s["name"] for s in pl["stations"]}
+            if not new_set:
+                break
+            overlap = len(old_set & new_set) / len(new_set)
+            if overlap >= 0.55 and str(pl["id"]).split("-")[0] == lid.split("-")[0]:
+                dup = True
+                break
+        if dup:
+            continue
+        stations = build_stations_for_new_line(ref["stations"], known)
+        # refresh known with new coords
+        for st in stations:
+            known.setdefault(st["name"], (st["x"], st["y"]))
+
+        line = {
+            "id": lid,
+            "name": ref["name"].replace("地铁", "").strip() or ref["name"],
+            "nameEn": name_en_for_line(lid, ref["name"]),
+            "color": color_for_new_line(lid, len(new_lines)),
+            "stations": stations,
+        }
+        # normalize display name: prefer "N号线" style
+        m = re.search(r"(\d+)\s*号线", ref["name"])
+        if m and lid == m.group(1):
+            line["name"] = f"{m.group(1)}号线"
+        if lid == "capital":
+            line["name"] = "首都机场线"
+        if lid == "daxing-airport":
+            line["name"] = "大兴机场线"
+        if lid == "yanfang":
+            line["name"] = "燕房线"
+        if lid == "xijiao":
+            line["name"] = "西郊线"
+        if lid == "5-fengxian":
+            line["name"] = "5号线奉贤段"
+        if lid == "11-huaqiao":
+            line["name"] = "11号线花桥段"
+        if lid == "12b":
+            line["name"] = "12号线"
+        if lid == "14b":
+            line["name"] = "14号线支线"
+        if lid.startswith("s") and lid[1:].isdigit():
+            line["name"] = f"S{lid[1:]}号线"
+
+        new_lines.append(line)
+        used_ids.add(lid)
+        used_amap_ids.add(ref["id"])
+        added_logs.append(
+            f"+{lid}:{line['name']} ← {ref['name']} ({len(stations)} stations)"
+        )
+
+    # Sort lines: keep original order for existing, append new at end
+    return new_lines, added_logs
+
+
+def align_city(city: str, dry_run: bool = False, add_missing: bool = True) -> dict:
     path = DATA_DIR / f"{city}-metro.json"
     data = json.loads(path.read_text(encoding="utf-8"))
     amap = amap_lines(fetch_amap(city))
@@ -532,6 +806,13 @@ def align_city(city: str, dry_run: bool = False) -> dict:
         new_line["stations"] = new_stations
         new_lines.append(new_line)
 
+    used_amap_ids = {ref["id"] for _, ref, _ in matches}
+    added_line_logs: list[str] = []
+    if add_missing:
+        new_lines, added_line_logs = add_missing_amap_lines(
+            city, new_lines, amap, used_amap_ids
+        )
+
     # Global: ensure same station name uses consistent simplified form across lines
     # (already amap names within each line)
 
@@ -547,8 +828,11 @@ def align_city(city: str, dry_run: bool = False) -> dict:
         "city": city,
         "unmatched_lines": unmatched_lines,
         "lines": logs,
+        "added_lines": added_line_logs,
         "transfers_before": len(data.get("transfers", [])),
         "transfers_after": len(transfers),
+        "line_count_before": len(data["lines"]),
+        "line_count_after": len(new_lines),
     }
 
     if not dry_run:
@@ -588,21 +872,30 @@ def print_summary(summary: dict) -> None:
         if log["removed"][:10]:
             print(f"      remove: {log['removed'][:10]}")
     print(
-        f"  transfers {summary['transfers_before']}→{summary['transfers_after']}"
+        f"  transfers {summary['transfers_before']}→{summary['transfers_after']}  "
+        f"lines {summary.get('line_count_before')}→{summary.get('line_count_after')}"
     )
+    for msg in summary.get("added_lines") or []:
+        print(f"  {msg}")
 
 
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--city", action="append", choices=sorted(AMAP_CITIES), help="City key; repeatable")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument(
+        "--no-add-missing",
+        action="store_true",
+        help="Only refresh existing project lines; do not add new Amap open lines",
+    )
     args = ap.parse_args()
     cities = args.city or list(AMAP_CITIES.keys())
+    add_missing = not args.no_add_missing
 
     all_sum = []
     for city in cities:
-        print(f"aligning {city}...")
-        s = align_city(city, dry_run=args.dry_run)
+        print(f"aligning {city} (add_missing={add_missing})...")
+        s = align_city(city, dry_run=args.dry_run, add_missing=add_missing)
         print_summary(s)
         all_sum.append(s)
         time.sleep(0.25)

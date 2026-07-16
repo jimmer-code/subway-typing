@@ -918,8 +918,8 @@
           "name": "园林路",
           "pinyin": "yuanlinlu",
           "fullPinyin": "yuan lin lu",
-          "x": 7792.2,
-          "y": 4183.3
+          "x": 7779.0,
+          "y": 4184.8
         },
         {
           "name": "仁和路",
@@ -989,8 +989,8 @@
           "name": "光霞",
           "pinyin": "guangxia",
           "fullPinyin": "guang xia",
-          "x": 6800.3,
-          "y": 5825.4
+          "x": 6784.0,
+          "y": 5830.5
         },
         {
           "name": "张家湾",
@@ -1347,8 +1347,8 @@
           "name": "国博中心南",
           "pinyin": "guobozhongxinnan",
           "fullPinyin": "guo bo zhong xin nan",
-          "x": 6134.9,
-          "y": 5470.6
+          "x": 6141.1,
+          "y": 5480.5
         },
         {
           "name": "老关村",
@@ -1713,8 +1713,8 @@
           "name": "汪家墩",
           "pinyin": "wangjiadun",
           "fullPinyin": "wang jia dun",
-          "x": 7471.1,
-          "y": 4402.9
+          "x": 7475.2,
+          "y": 4398.1
         },
         {
           "name": "岳家嘴",
@@ -1854,8 +1854,8 @@
           "name": "武昌站东广场",
           "pinyin": "wuchangzhandongguangchang",
           "fullPinyin": "wu chang zhan dong guang chang",
-          "x": 7136.1,
-          "y": 5144.5
+          "x": 7122.4,
+          "y": 5143.6
         },
         {
           "name": "丁字桥",
@@ -2000,6 +2000,175 @@
       ]
     },
     {
+      "id": "12",
+      "name": "12号线",
+      "nameEn": "Line 12",
+      "color": "#2C7BB6",
+      "stations": [
+        {
+          "name": "墨水湖公园",
+          "pinyin": "moshuihugongyuan",
+          "fullPinyin": "mo shui hu gong yuan",
+          "x": 5894.7,
+          "y": 4850.0
+        },
+        {
+          "name": "港口村",
+          "pinyin": "gangkoucun",
+          "fullPinyin": "gang kou cun",
+          "x": 5802.6,
+          "y": 5036.5
+        },
+        {
+          "name": "芳草路",
+          "pinyin": "fangcaolu",
+          "fullPinyin": "fang cao lu",
+          "x": 5750.3,
+          "y": 5142.5
+        },
+        {
+          "name": "四新中路",
+          "pinyin": "sixinzhonglu",
+          "fullPinyin": "si xin zhong lu",
+          "x": 5783.0,
+          "y": 5277.9
+        },
+        {
+          "name": "四新南路",
+          "pinyin": "sixinnanlu",
+          "fullPinyin": "si xin nan lu",
+          "x": 5900.9,
+          "y": 5367.4
+        },
+        {
+          "name": "国博新城",
+          "pinyin": "guoboxincheng",
+          "fullPinyin": "guo bo xin cheng",
+          "x": 6033.0,
+          "y": 5438.7
+        },
+        {
+          "name": "国博中心南",
+          "pinyin": "guobozhongxinnan",
+          "fullPinyin": "guo bo zhong xin nan",
+          "x": 6141.1,
+          "y": 5480.5
+        },
+        {
+          "name": "夹套河",
+          "pinyin": "jiataohe",
+          "fullPinyin": "jia tao he",
+          "x": 6521.4,
+          "y": 5754.5
+        },
+        {
+          "name": "市农科院",
+          "pinyin": "shinongkeyuan",
+          "fullPinyin": "shi nong ke yuan",
+          "x": 6612.8,
+          "y": 5813.6
+        },
+        {
+          "name": "光霞",
+          "pinyin": "guangxia",
+          "fullPinyin": "guang xia",
+          "x": 6784.0,
+          "y": 5830.5
+        },
+        {
+          "name": "省农科院南",
+          "pinyin": "shengnongkeyuannan",
+          "fullPinyin": "sheng nong ke yuan nan",
+          "x": 7073.9,
+          "y": 5788.4
+        },
+        {
+          "name": "楚祥大道",
+          "pinyin": "chuxiangdadao",
+          "fullPinyin": "chu xiang da dao",
+          "x": 7113.0,
+          "y": 5666.0
+        },
+        {
+          "name": "富安街",
+          "pinyin": "fuanjie",
+          "fullPinyin": "fu an jie",
+          "x": 7116.4,
+          "y": 5536.0
+        },
+        {
+          "name": "瑞安街东",
+          "pinyin": "ruianjiedong",
+          "fullPinyin": "rui an jie dong",
+          "x": 7105.9,
+          "y": 5364.5
+        },
+        {
+          "name": "武昌站东广场",
+          "pinyin": "wuchangzhandongguangchang",
+          "fullPinyin": "wu chang zhan dong guang chang",
+          "x": 7122.4,
+          "y": 5143.6
+        },
+        {
+          "name": "十五中",
+          "pinyin": "shiwuzhong",
+          "fullPinyin": "shi wu zhong",
+          "x": 7197.0,
+          "y": 5033.8
+        },
+        {
+          "name": "何家垅",
+          "pinyin": "hejialong",
+          "fullPinyin": "he jia long",
+          "x": 7245.2,
+          "y": 4888.8
+        },
+        {
+          "name": "公正路",
+          "pinyin": "gongzhenglu",
+          "fullPinyin": "gong zheng lu",
+          "x": 7310.6,
+          "y": 4776.3
+        },
+        {
+          "name": "秦园中路",
+          "pinyin": "qinyuanzhonglu",
+          "fullPinyin": "qin yuan zhong lu",
+          "x": 7373.1,
+          "y": 4481.8
+        },
+        {
+          "name": "汪家墩",
+          "pinyin": "wangjiadun",
+          "fullPinyin": "wang jia dun",
+          "x": 7475.2,
+          "y": 4398.1
+        },
+        {
+          "name": "团结大道",
+          "pinyin": "tuanjiedadao",
+          "fullPinyin": "tuan jie da dao",
+          "x": 7621.9,
+          "y": 4287.9
+        },
+        {
+          "name": "园林路",
+          "pinyin": "yuanlinlu",
+          "fullPinyin": "yuan lin lu",
+          "x": 7779.0,
+          "y": 4184.8
+        },
+        {
+          "name": "钢都花园",
+          "pinyin": "gangdouhuayuan",
+          "fullPinyin": "gang dou hua yuan",
+          "x": 7676.4,
+          "y": 4017.1
+        }
+      ]
+    },
+    {
       "id": "16",
       "name": "16号线",
       "nameEn": "Line 16",
@@ -2009,8 +2178,8 @@
           "name": "国博中心南",
           "pinyin": "guobozhongxinnan",
           "fullPinyin": "guo bo zhong xin nan",
-          "x": 6134.9,
-          "y": 5470.6
+          "x": 6141.1,
+          "y": 5480.5
         },
         {
           "name": "老关村",
@@ -2320,6 +2489,13 @@
       ]
     },
     {
+      "station": "光霞",
+      "lines": [
+        "5",
+        "12"
+      ]
+    },
+    {
       "station": "后湖大道",
       "lines": [
         "3",
@@ -2334,10 +2510,18 @@
       ]
     },
     {
+      "station": "园林路",
+      "lines": [
+        "4",
+        "12"
+      ]
+    },
+    {
       "station": "国博中心南",
       "lines": [
         "6",
-        "16"
+        "16",
+        "12"
       ]
     },
     {
@@ -2420,6 +2604,13 @@
       ]
     },
     {
+      "station": "武昌站东广场",
+      "lines": [
+        "11",
+        "12"
+      ]
+    },
+    {
       "station": "武汉东站",
       "lines": [
         "2",
@@ -2438,6 +2629,13 @@
       "lines": [
         "2",
         "6"
+      ]
+    },
+    {
+      "station": "汪家墩",
+      "lines": [
+        "8",
+        "12"
       ]
     },
     {

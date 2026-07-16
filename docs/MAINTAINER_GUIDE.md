@@ -122,8 +122,8 @@ Next.js 使用 `output: "export"`。新增需要服务端运行时的功能时�
 `data` 目录中的 Python 脚本是离线数据工具，不参与网站运行：
 
 - `generate_city_metro.py` 可从 OpenStreetMap Overpass 生成北京、上海、广州、成都、西安、重庆、南京、杭州、长沙和青岛数据；新城市通过运营线路白名单排除建设中线路、邻近城市线路和跨线快车，并把重庆支线拆成独立可玩路径；
-- `align_metro_to_amap.py` 用高德地铁图 JSON（`map.amap.com/service/subway`）对齐 12 座中国城市的站名与站序：只改现有可玩线路，不新增未收录线路；开通站以 `su != "0"` 为准；新增站坐标在相邻已知站之间插值/外推（端点外推用固定步长，避免多站叠在同一坐标）。需要 anaconda/pypinyin + zhconv：`/Users/jimmymacmini/anaconda3/bin/python data/align_metro_to_amap.py`；
-- **站名对齐后的推荐流水线**：`align_metro_to_amap.py` → 对各城 `correct_map_station_outliers.py --threshold 5`（把插值站吸到 OSM）→ `generate_city_map_scenes.py --all`（或按城）→ `npm run test:maps` 与 `--all --validate-only`。目标是 `fallbacks=0`、站段数 = Σ(站数−1)、gzip ≤ 60 KiB，避免游玩落到直线降级；
+- `align_metro_to_amap.py` 用高德地铁图 JSON（`map.amap.com/service/subway`）对齐 12 座中国城市：刷新既有线路站名/站序，并**自动补录**高德已开通、项目未收录的地铁线（跳过磁浮/城际/邻城系统；若新线 OSM 贴轨 fallback 过高则应手工剔除后再生成场景）。开通站 `su != "0"`。需要 anaconda/pypinyin + zhconv：`/Users/jimmymacmini/anaconda3/bin/python data/align_metro_to_amap.py`（`--no-add-missing` 可只刷新不扩线）；
+- **站名对齐后的推荐流水线**：`align_metro_to_amap.py` → 对各城 `correct_map_station_outliers.py --threshold 5` → `generate_city_map_scenes.py --all` → 若某线 `too many straight fallbacks` 则从 JSON 去掉该线或修 OSM 匹配 → `npm run test:maps` 与 `--all --validate-only`。目标是 `fallbacks=0`；
 - `build_cities_from_osm_nodes.py` 用静态站序和预先下载的 OSM 节点生成北京、上海和广州数据；
 - `generate_city_boundaries.py` 从公开行政区 GeoJSON 生成除深圳外的首页边界，保持北向和边界纵横比，再围绕各城市现有线网居中；
 - `generate_city_map_scenes.py --all --refresh` 从 Overpass 拉取 12 城运营线路的轨道 way 和每城精选水系/主干路，拟合到现有站点坐标并生成 `{city}-map-scene.json`；同时写出带内容哈希的 `public/map-scenes` 资源、预压缩 gzip 与 `map-scene-manifest.json`。可重复使用 `--city` 只生成一个批次，不加 `--refresh` 时复用 `.cache/osm`，`--all --validate-only` 可在无网络和无缓存时检查已提交场景与发布产物一致。生成和校验都会以最终 compact UTF-8 payload 执行每城 gzip 不超过 60 KiB 的硬门禁；其他质量校验包括正北朝上、逐线路回退比例、路径中段边界和绕行长度、投影残差、上下文与地标，并在 `quality` 中保留 relation ID、异常投影站点和安全降级统计；`generate_chengdu_map_scene.py` 保留为成都兼容入口；
@@ -161,20 +161,20 @@ npm run build
 
 站名/站序以高德开通图为准；**未收录**的高德新线（如北京 3/12/19、上海 14/15、武汉 12 等）仍故意不进游戏，除非产品决定加线并登记 `metro-data`。
 
-| 城市 | 可玩线路（约） | 唯一站 | 要点 |
+| 城市 | 可玩线路 | 唯一站 | 要点（相对高德开通图） |
 | --- | ---: | ---: | --- |
-| 深圳 | 17 | 351 | 含 6 支线、20 号线等现网运营线 |
-| 北京 | 18 | 359 | 含昌平/大兴/房山/亦庄；**不含**高德 `su=0` 的八角游乐园；6 号线东延至潞阳；16/昌平按高德站序 |
-| 上海 | 16 | 352 | 站名跟高德改名（如浦东1号2号航站楼、国家会展中心、上海松江站、向城路）；10/17/18 按高德补站 |
-| 广州 | 16 | 279 | 3 与 3b 分拆；礌岗等错字已修；5/7/11/13/14 按高德延伸与改名 |
-| 成都 | 16 | 350 | 副名/括号跟高德；2 号线去掉未运营段站；连续重复站名已去重 |
-| 西安 | 12 | 247 | 含 15 号线、西安东站；括号统一半角 |
-| 重庆 | 15 | 271 | 3 空港/6 东站/国博/江跳/璧铜/环线独立可玩；去掉高德未开通站 |
-| 南京 | 14 | 249 | 含 S2；S 线副名跟高德；**10 号线按高德全运营站序**（东麒路—雨山路） |
-| 杭州 | 12 | 253 | 1–10、16、19；**含**高德已标开通的独城生态公园；不含 11 与城际 |
-| 长沙 | 6 | 140 | 1–6；3 号线至湘潭北站；站名副称跟高德 |
-| 青岛 | 8 | 172 | 1–4/6/8 + 蓝谷/西海岸；括号半角化 |
-| 武汉 | 12 | 271 | 1–8/11/16/19/21；站名**简体**（修 OSM 繁体）；不含 12 号线环线 |
+| 深圳 | 17 | 351 | 与高德运营线一致；不含坪山云巴 |
+| 北京 | 23 | 387 | **新增** 3/11/12/18/19；含昌平/大兴/房山/亦庄；不含八角游乐园（`su=0`）；暂不含机场线/S1/西郊/燕房（OSM 几何匹配不足） |
+| 上海 | 18 | 392 | **新增** 14/15；站名跟高德；不含磁浮/浦江线/市域机场线；5 号线奉贤支线因 OSM 贴轨不足暂缓 |
+| 广州 | 20 | 305 | **新增** 9/10/12/22；3 与 3b 分拆；不含佛山独立线、知识城支线与 12 号线另一段（OSM 不足） |
+| 成都 | 16 | 350 | 与高德主体一致；不含 S3 资阳线 |
+| 西安 | 12 | 247 | 与高德一致 |
+| 重庆 | 15 | 271 | 与高德一致（支线独立可玩） |
+| 南京 | 14 | 249 | 与高德一致（含 S 线） |
+| 杭州 | 12 | 253 | 1–10/16/19；不含绍兴 1 号线、杭海城际 |
+| 长沙 | 6 | 140 | 1–6；不含磁浮 S2 |
+| 青岛 | 8 | 172 | 与高德一致 |
+| 武汉 | 13 | 289 | **新增 12 号线**（23 站）；1–8/11/16/19/21 |
 
 后续线路开通或高德改名时：
 

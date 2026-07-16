@@ -265,8 +265,8 @@
           "name": "积水潭",
           "pinyin": "jishuitan",
           "fullPinyin": "ji shui tan",
-          "x": 6648.0,
-          "y": 4624.5
+          "x": 6641.4,
+          "y": 4632.8
         },
         {
           "name": "鼓楼大街",
@@ -390,6 +390,84 @@
       ]
     },
     {
+      "id": "3",
+      "name": "3号线",
+      "nameEn": "Line 3",
+      "color": "#DC143C",
+      "stations": [
+        {
+          "name": "东四十条",
+          "pinyin": "dongsishitiao",
+          "fullPinyin": "dong si shi tiao",
+          "x": 7307.2,
+          "y": 4836.6
+        },
+        {
+          "name": "工人体育场",
+          "pinyin": "gongrentiyuchang",
+          "fullPinyin": "gong ren ti yu chang",
+          "x": 7485.8,
+          "y": 4835.4
+        },
+        {
+          "name": "团结湖",
+          "pinyin": "tuanjiehu",
+          "fullPinyin": "tuan jie hu",
+          "x": 7605.5,
+          "y": 4837.8
+        },
+        {
+          "name": "朝阳公园",
+          "pinyin": "chaoyanggongyuan",
+          "fullPinyin": "chao yang gong yuan",
+          "x": 7792.3,
+          "y": 4838.0
+        },
+        {
+          "name": "石佛营",
+          "pinyin": "shifuying",
+          "fullPinyin": "shi fu ying",
+          "x": 8014.2,
+          "y": 4810.0
+        },
+        {
+          "name": "朝阳站",
+          "pinyin": "zhaoyangzhan",
+          "fullPinyin": "zhao yang zhan",
+          "x": 7956.5,
+          "y": 4582.8
+        },
+        {
+          "name": "姚家园",
+          "pinyin": "yaojiayuan",
+          "fullPinyin": "yao jia yuan",
+          "x": 8315.4,
+          "y": 4634.7
+        },
+        {
+          "name": "东坝南",
+          "pinyin": "dongbanan",
+          "fullPinyin": "dong ba nan",
+          "x": 8529.8,
+          "y": 4575.7
+        },
+        {
+          "name": "东坝",
+          "pinyin": "dongba",
+          "fullPinyin": "dong ba",
+          "x": 8532.3,
+          "y": 4380.2
+        },
+        {
+          "name": "东坝北",
+          "pinyin": "dongbabei",
+          "fullPinyin": "dong ba bei",
+          "x": 8646.8,
+          "y": 4240.1
+        }
+      ]
+    },
+    {
       "id": "4",
       "name": "4号线",
       "nameEn": "Line 4",
@@ -469,7 +547,7 @@
           "name": "平安里",
           "pinyin": "pinganli",
           "fullPinyin": "ping an li",
-          "x": 6637.2,
+          "x": 6625.5,
           "y": 4841.1
         },
         {
@@ -667,7 +745,7 @@
           "pinyin": "hepingxiqiao",
           "fullPinyin": "he ping xi qiao",
           "x": 7131.7,
-          "y": 4351.5
+          "y": 4343.8
         },
         {
           "name": "惠新西街南口",
@@ -722,8 +800,8 @@
           "name": "天通苑",
           "pinyin": "tiantongyuan",
           "fullPinyin": "tian tong yuan",
-          "x": 7075.9,
-          "y": 2841.0
+          "x": 7087.2,
+          "y": 2849.0
         },
         {
           "name": "天通苑北",
@@ -898,7 +976,7 @@
           "name": "平安里",
           "pinyin": "pinganli",
           "fullPinyin": "ping an li",
-          "x": 6637.2,
+          "x": 6625.5,
           "y": 4841.1
         },
         {
@@ -989,8 +1067,8 @@
           "name": "金安桥",
           "pinyin": "jinanqiao",
           "fullPinyin": "jin an qiao",
-          "x": 4373.3,
-          "y": 4982.4
+          "x": 4365.7,
+          "y": 4989.9
         }
       ]
     },
@@ -1791,8 +1869,8 @@
           "name": "草桥",
           "pinyin": "caoqiao",
           "fullPinyin": "cao qiao",
-          "x": 6414.0,
-          "y": 6073.3
+          "x": 6400.2,
+          "y": 6062.8
         },
         {
           "name": "纪家庙",
@@ -1888,6 +1966,190 @@
       ]
     },
     {
+      "id": "11",
+      "name": "11号线",
+      "nameEn": "Line 11",
+      "color": "#6E6B4C",
+      "stations": [
+        {
+          "name": "模式口",
+          "pinyin": "moshikou",
+          "fullPinyin": "mo shi kou",
+          "x": 4299.6,
+          "y": 4835.9
+        },
+        {
+          "name": "金安桥",
+          "pinyin": "jinanqiao",
+          "fullPinyin": "jin an qiao",
+          "x": 4365.7,
+          "y": 4989.9
+        },
+        {
+          "name": "北辛安",
+          "pinyin": "beixinan",
+          "fullPinyin": "bei xin an",
+          "x": 4394.6,
+          "y": 5096.5
+        },
+        {
+          "name": "新首钢",
+          "pinyin": "xinshougang",
+          "fullPinyin": "xin shou gang",
+          "x": 4394.7,
+          "y": 5183.9
+        }
+      ]
+    },
+    {
+      "id": "12",
+      "name": "12号线",
+      "nameEn": "Line 12",
+      "color": "#2C7BB6",
+      "stations": [
+        {
+          "name": "东坝北",
+          "pinyin": "dongbabei",
+          "fullPinyin": "dong ba bei",
+          "x": 8646.8,
+          "y": 4240.1
+        },
+        {
+          "name": "东坝西",
+          "pinyin": "dongbaxi",
+          "fullPinyin": "dong ba xi",
+          "x": 8391.8,
+          "y": 4257.6
+        },
+        {
+          "name": "驼房营",
+          "pinyin": "tuofangying",
+          "fullPinyin": "tuo fang ying",
+          "x": 8079.6,
+          "y": 4174.8
+        },
+        {
+          "name": "高家园",
+          "pinyin": "gaojiayuan",
+          "fullPinyin": "gao jia yuan",
+          "x": 7923.5,
+          "y": 4176.0
+        },
+        {
+          "name": "将台西",
+          "pinyin": "jiangtaixi",
+          "fullPinyin": "jiang tai xi",
+          "x": 7803.7,
+          "y": 4285.1
+        },
+        {
+          "name": "三元桥",
+          "pinyin": "sanyuanqiao",
+          "fullPinyin": "san yuan qiao",
+          "x": 7560.9,
+          "y": 4449.9
+        },
+        {
+          "name": "西坝河",
+          "pinyin": "xibahe",
+          "fullPinyin": "xi ba he",
+          "x": 7378.9,
+          "y": 4389.1
+        },
+        {
+          "name": "光熙门",
+          "pinyin": "guangximen",
+          "fullPinyin": "guang xi men",
+          "x": 7273.9,
+          "y": 4339.6
+        },
+        {
+          "name": "和平西桥",
+          "pinyin": "hepingxiqiao",
+          "fullPinyin": "he ping xi qiao",
+          "x": 7131.7,
+          "y": 4343.8
+        },
+        {
+          "name": "安贞桥",
+          "pinyin": "anzhenqiao",
+          "fullPinyin": "an zhen qiao",
+          "x": 7014.9,
+          "y": 4340.0
+        },
+        {
+          "name": "安华桥",
+          "pinyin": "anhuaqiao",
+          "fullPinyin": "an hua qiao",
+          "x": 6879.0,
+          "y": 4345.4
+        },
+        {
+          "name": "马甸桥",
+          "pinyin": "madianqiao",
+          "fullPinyin": "ma dian qiao",
+          "x": 6742.9,
+          "y": 4349.3
+        },
+        {
+          "name": "北太平庄",
+          "pinyin": "beitaipingzhuang",
+          "fullPinyin": "bei tai ping zhuang",
+          "x": 6613.5,
+          "y": 4350.2
+        },
+        {
+          "name": "蓟门桥",
+          "pinyin": "jimenqiao",
+          "fullPinyin": "ji men qiao",
+          "x": 6451.2,
+          "y": 4356.7
+        },
+        {
+          "name": "大钟寺",
+          "pinyin": "dazhongsi",
+          "fullPinyin": "da zhong si",
+          "x": 6338.5,
+          "y": 4365.5
+        },
+        {
+          "name": "人民大学",
+          "pinyin": "renmindaxue",
+          "fullPinyin": "ren min da xue",
+          "x": 6093.3,
+          "y": 4364.7
+        },
+        {
+          "name": "苏州桥",
+          "pinyin": "suzhouqiao",
+          "fullPinyin": "su zhou qiao",
+          "x": 5939.4,
+          "y": 4426.8
+        },
+        {
+          "name": "长春桥",
+          "pinyin": "changchunqiao",
+          "fullPinyin": "chang chun qiao",
+          "x": 5794.0,
+          "y": 4482.2
+        },
+        {
+          "name": "蓝靛厂",
+          "pinyin": "landianchang",
+          "fullPinyin": "lan dian chang",
+          "x": 5671.3,
+          "y": 4504.2
+        },
+        {
+          "name": "四季青桥",
+          "pinyin": "sijiqingqiao",
+          "fullPinyin": "si ji qing qiao",
+          "x": 5580.4,
+          "y": 4692.2
+        }
+      ]
+    },
+    {
       "id": "13",
       "name": "13号线",
       "nameEn": "Line 13",
@@ -1904,8 +2166,8 @@
           "name": "大钟寺",
           "pinyin": "dazhongsi",
           "fullPinyin": "da zhong si",
-          "x": 6344.8,
-          "y": 4371.4
+          "x": 6338.5,
+          "y": 4365.5
         },
         {
           "name": "知春路",
@@ -1995,8 +2257,8 @@
           "name": "光熙门",
           "pinyin": "guangximen",
           "fullPinyin": "guang xi men",
-          "x": 7281.3,
-          "y": 4347.2
+          "x": 7273.9,
+          "y": 4339.6
         },
         {
           "name": "柳芳",
@@ -2087,8 +2349,8 @@
           "name": "朝阳公园",
           "pinyin": "chaoyanggongyuan",
           "fullPinyin": "chao yang gong yuan",
-          "x": 7786.9,
-          "y": 4841.4
+          "x": 7792.3,
+          "y": 4838.0
         },
         {
           "name": "金台路",
@@ -2171,8 +2433,8 @@
           "name": "景风门",
           "pinyin": "jingfengmen",
           "fullPinyin": "jing feng men",
-          "x": 6572.8,
-          "y": 5836.2
+          "x": 6561.9,
+          "y": 5827.9
         },
         {
           "name": "西铁营",
@@ -2460,8 +2722,8 @@
           "name": "马连洼",
           "pinyin": "malianwa",
           "fullPinyin": "ma lian wa",
-          "x": 5552.9,
-          "y": 3437.3
+          "x": 5567.3,
+          "y": 3438.1
         },
         {
           "name": "农大南路",
@@ -2495,8 +2757,8 @@
           "name": "苏州桥",
           "pinyin": "suzhouqiao",
           "fullPinyin": "su zhou qiao",
-          "x": 5938.3,
-          "y": 4418.3
+          "x": 5939.4,
+          "y": 4426.8
         },
         {
           "name": "万寿寺",
@@ -2713,8 +2975,8 @@
           "name": "西坝河",
           "pinyin": "xibahe",
           "fullPinyin": "xi ba he",
-          "x": 7363.8,
-          "y": 4394.5
+          "x": 7378.9,
+          "y": 4389.1
         },
         {
           "name": "太阳宫",
@@ -2748,8 +3010,8 @@
           "name": "天通苑东",
           "pinyin": "tiantongyuandong",
           "fullPinyin": "tian tong yuan dong",
-          "x": 7393.0,
-          "y": 2934.9
+          "x": 7403.0,
+          "y": 2935.4
         },
         {
           "name": "未来科学城",
@@ -2764,6 +3026,169 @@
           "fullPinyin": "wei lai ke xue cheng bei",
           "x": 7690.2,
           "y": 2052.2
+        }
+      ]
+    },
+    {
+      "id": "18",
+      "name": "18号线",
+      "nameEn": "Line 18",
+      "color": "#F2C12E",
+      "stations": [
+        {
+          "name": "马连洼",
+          "pinyin": "malianwa",
+          "fullPinyin": "ma lian wa",
+          "x": 5567.3,
+          "y": 3438.1
+        },
+        {
+          "name": "上地软件园",
+          "pinyin": "shangdiruanjianyuan",
+          "fullPinyin": "shang di ruan jian yuan",
+          "x": 5713.0,
+          "y": 3267.6
+        },
+        {
+          "name": "东北旺",
+          "pinyin": "dongbeiwang",
+          "fullPinyin": "dong bei wang",
+          "x": 5801.2,
+          "y": 3150.5
+        },
+        {
+          "name": "龙泽西",
+          "pinyin": "longzexi",
+          "fullPinyin": "long ze xi",
+          "x": 5966.8,
+          "y": 2873.5
+        },
+        {
+          "name": "回龙观西大街",
+          "pinyin": "huilongguanxidajie",
+          "fullPinyin": "hui long guan xi da jie",
+          "x": 6189.0,
+          "y": 2791.7
+        },
+        {
+          "name": "文华路",
+          "pinyin": "wenhualu",
+          "fullPinyin": "wen hua lu",
+          "x": 6308.6,
+          "y": 2769.7
+        },
+        {
+          "name": "回龙观东大街",
+          "pinyin": "huilongguandongdajie",
+          "fullPinyin": "hui long guan dong da jie",
+          "x": 6541.5,
+          "y": 2756.8
+        },
+        {
+          "name": "霍营东",
+          "pinyin": "huoyingdong",
+          "fullPinyin": "huo ying dong",
+          "x": 6677.7,
+          "y": 2745.3
+        },
+        {
+          "name": "天通苑",
+          "pinyin": "tiantongyuan",
+          "fullPinyin": "tian tong yuan",
+          "x": 7087.2,
+          "y": 2849.0
+        },
+        {
+          "name": "太平庄",
+          "pinyin": "taipingzhuang",
+          "fullPinyin": "tai ping zhuang",
+          "x": 7223.4,
+          "y": 2856.2
+        },
+        {
+          "name": "天通苑东",
+          "pinyin": "tiantongyuandong",
+          "fullPinyin": "tian tong yuan dong",
+          "x": 7403.0,
+          "y": 2935.4
+        }
+      ]
+    },
+    {
+      "id": "19",
+      "name": "19号线",
+      "nameEn": "Line 19",
+      "color": "#D6A461",
+      "stations": [
+        {
+          "name": "新宫",
+          "pinyin": "xingong",
+          "fullPinyin": "xin gong",
+          "x": 6569.2,
+          "y": 6546.5
+        },
+        {
+          "name": "新发地",
+          "pinyin": "xinfadi",
+          "fullPinyin": "xin fa di",
+          "x": 6358.2,
+          "y": 6384.2
+        },
+        {
+          "name": "草桥",
+          "pinyin": "caoqiao",
+          "fullPinyin": "cao qiao",
+          "x": 6400.2,
+          "y": 6062.8
+        },
+        {
+          "name": "景风门",
+          "pinyin": "jingfengmen",
+          "fullPinyin": "jing feng men",
+          "x": 6561.9,
+          "y": 5827.9
+        },
+        {
+          "name": "牛街",
+          "pinyin": "niujie",
+          "fullPinyin": "niu jie",
+          "x": 6543.1,
+          "y": 5438.3
+        },
+        {
+          "name": "太平桥",
+          "pinyin": "taipingqiao",
+          "fullPinyin": "tai ping qiao",
+          "x": 6541.0,
+          "y": 5168.3
+        },
+        {
+          "name": "平安里",
+          "pinyin": "pinganli",
+          "fullPinyin": "ping an li",
+          "x": 6625.5,
+          "y": 4841.1
+        },
+        {
+          "name": "积水潭",
+          "pinyin": "jishuitan",
+          "fullPinyin": "ji shui tan",
+          "x": 6641.4,
+          "y": 4632.8
+        },
+        {
+          "name": "北太平庄",
+          "pinyin": "beitaipingzhuang",
+          "fullPinyin": "bei tai ping zhuang",
+          "x": 6613.5,
+          "y": 4350.2
+        },
+        {
+          "name": "牡丹园",
+          "pinyin": "mudanyuan",
+          "fullPinyin": "mu dan yuan",
+          "x": 6608.1,
+          "y": 4234.2
         }
       ]
     },
@@ -3243,6 +3668,13 @@
       ]
     },
     {
+      "station": "三元桥",
+      "lines": [
+        "10",
+        "12"
+      ]
+    },
+    {
       "station": "东单",
       "lines": [
         "1",
@@ -3254,6 +3686,20 @@
       "lines": [
         "5",
         "6"
+      ]
+    },
+    {
+      "station": "东四十条",
+      "lines": [
+        "2",
+        "3"
+      ]
+    },
+    {
+      "station": "东坝北",
+      "lines": [
+        "12",
+        "3"
       ]
     },
     {
@@ -3310,6 +3756,20 @@
       "lines": [
         "6",
         "16"
+      ]
+    },
+    {
+      "station": "人民大学",
+      "lines": [
+        "4",
+        "12"
+      ]
+    },
+    {
+      "station": "光熙门",
+      "lines": [
+        "13",
+        "12"
       ]
     },
     {
@@ -3376,6 +3836,13 @@
       ]
     },
     {
+      "station": "北太平庄",
+      "lines": [
+        "12",
+        "19"
+      ]
+    },
+    {
       "station": "十里河",
       "lines": [
         "10",
@@ -3402,6 +3869,27 @@
       "lines": [
         "6",
         "10"
+      ]
+    },
+    {
+      "station": "和平西桥",
+      "lines": [
+        "5",
+        "12"
+      ]
+    },
+    {
+      "station": "回龙观东大街",
+      "lines": [
+        "8",
+        "18"
+      ]
+    },
+    {
+      "station": "团结湖",
+      "lines": [
+        "10",
+        "3"
       ]
     },
     {
@@ -3448,6 +3936,27 @@
       ]
     },
     {
+      "station": "大钟寺",
+      "lines": [
+        "13",
+        "12"
+      ]
+    },
+    {
+      "station": "天通苑",
+      "lines": [
+        "5",
+        "18"
+      ]
+    },
+    {
+      "station": "天通苑东",
+      "lines": [
+        "17",
+        "18"
+      ]
+    },
+    {
       "station": "太阳宫",
       "lines": [
         "10",
@@ -3459,6 +3968,13 @@
       "lines": [
         "8",
         "15"
+      ]
+    },
+    {
+      "station": "安华桥",
+      "lines": [
+        "8",
+        "12"
       ]
     },
     {
@@ -3484,10 +4000,18 @@
       ]
     },
     {
+      "station": "工人体育场",
+      "lines": [
+        "17",
+        "3"
+      ]
+    },
+    {
       "station": "平安里",
       "lines": [
         "4",
-        "6"
+        "6",
+        "19"
       ]
     },
     {
@@ -3512,6 +4036,20 @@
       ]
     },
     {
+      "station": "新宫",
+      "lines": [
+        "daxing",
+        "19"
+      ]
+    },
+    {
+      "station": "景风门",
+      "lines": [
+        "14",
+        "19"
+      ]
+    },
+    {
       "station": "望京",
       "lines": [
         "14",
@@ -3524,6 +4062,13 @@
         "13",
         "15",
         "17"
+      ]
+    },
+    {
+      "station": "朝阳公园",
+      "lines": [
+        "14",
+        "3"
       ]
     },
     {
@@ -3583,6 +4128,13 @@
       ]
     },
     {
+      "station": "牡丹园",
+      "lines": [
+        "10",
+        "19"
+      ]
+    },
+    {
       "station": "王府井",
       "lines": [
         "1",
@@ -3625,6 +4177,13 @@
       ]
     },
     {
+      "station": "积水潭",
+      "lines": [
+        "2",
+        "19"
+      ]
+    },
+    {
       "station": "立水桥",
       "lines": [
         "5",
@@ -3646,6 +4205,13 @@
       ]
     },
     {
+      "station": "苏州桥",
+      "lines": [
+        "16",
+        "12"
+      ]
+    },
+    {
       "station": "苏州街",
       "lines": [
         "10",
@@ -3660,6 +4226,13 @@
       ]
     },
     {
+      "station": "草桥",
+      "lines": [
+        "10",
+        "19"
+      ]
+    },
+    {
       "station": "菜市口",
       "lines": [
         "4",
@@ -3671,6 +4244,13 @@
       "lines": [
         "5",
         "14"
+      ]
+    },
+    {
+      "station": "蓟门桥",
+      "lines": [
+        "changping",
+        "12"
       ]
     },
     {
@@ -3692,6 +4272,13 @@
       "lines": [
         "10",
         "changping"
+      ]
+    },
+    {
+      "station": "西坝河",
+      "lines": [
+        "17",
+        "12"
       ]
     },
     {
@@ -3752,6 +4339,20 @@
       ]
     },
     {
+      "station": "金安桥",
+      "lines": [
+        "6",
+        "11"
+      ]
+    },
+    {
+      "station": "长春桥",
+      "lines": [
+        "10",
+        "12"
+      ]
+    },
+    {
       "station": "雍和宫",
       "lines": [
         "2",
@@ -3770,6 +4371,13 @@
       "lines": [
         "10",
         "fangshan"
+      ]
+    },
+    {
+      "station": "马连洼",
+      "lines": [
+        "16",
+        "18"
       ]
     },
     {
