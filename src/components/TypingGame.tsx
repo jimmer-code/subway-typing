@@ -1126,15 +1126,8 @@ export default function TypingGame({
             onClick={beginGame}
             autoFocus
           >
-            开始
+            开始 / Space
           </button>
-          <p className="game-start-hint">
-            {timeLimit
-              ? `准备好后开始 · ${timeLimit} 秒限时`
-              : "准备好后开始 · 不限时"}
-            <br />
-            <span>Enter / 空格 也可开始</span>
-          </p>
         </div>
       ) : null}
 
