@@ -33,6 +33,7 @@ import { CITY_ORDER, getCityData, getLineData } from "@/lib/metro-data";
 import { loadCityMapScene } from "@/lib/map-scene-loader";
 import {
   getSettings,
+  saveSettings,
   setSelectedCity,
   type GameSettings,
 } from "@/lib/storage";
@@ -41,6 +42,7 @@ import { schemeNames } from "@/lib/shuangpin";
 import {
   INPUT_METHOD_LABELS,
   normalizeInputMethodForCity,
+  preferredInputMethodForCitySelection,
 } from "@/lib/input-method";
 
 type PkPhase =
@@ -621,6 +623,15 @@ export default function PkCityPage({
 
   const changeCity = (nextCity: string) => {
     if (nextCity === createCity) return;
+    const inputMethod = preferredInputMethodForCitySelection(
+      nextCity,
+      settings.inputMethod
+    );
+    if (inputMethod !== settings.inputMethod) {
+      const nextSettings = { ...settings, inputMethod };
+      saveSettings(nextSettings);
+      setSettings(nextSettings);
+    }
     // 只切本地表单状态：跳转 /pk/{city} 会重挂页面并重置好友对战视图
     setSelectedCity(nextCity);
     setCreateCity(nextCity);

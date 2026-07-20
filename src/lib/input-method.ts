@@ -31,3 +31,12 @@ export function normalizeInputMethodForCity(
 ): InputMethod {
   return inputMethodIsAvailable(city, method) ? method : "quanpin";
 }
+
+export function preferredInputMethodForCitySelection(
+  city: string,
+  currentMethod: InputMethod
+): InputMethod {
+  return city === "hongkong"
+    ? "jyutping"
+    : normalizeInputMethodForCity(city, currentMethod);
+}

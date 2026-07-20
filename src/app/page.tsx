@@ -14,7 +14,10 @@ import {
   type GameSettings,
 } from "@/lib/storage";
 import { schemeNames } from "@/lib/shuangpin";
-import { normalizeInputMethodForCity } from "@/lib/input-method";
+import {
+  normalizeInputMethodForCity,
+  preferredInputMethodForCitySelection,
+} from "@/lib/input-method";
 import type { Theme } from "@/lib/types";
 import HomeCanvas from "@/components/HomeCanvas";
 
@@ -72,7 +75,10 @@ export default function Home() {
   };
 
   const selectCity = (id: string) => {
-    const inputMethod = normalizeInputMethodForCity(id, settings.inputMethod);
+    const inputMethod = preferredInputMethodForCitySelection(
+      id,
+      settings.inputMethod
+    );
     if (inputMethod !== settings.inputMethod) {
       updateSettings({ inputMethod });
     }

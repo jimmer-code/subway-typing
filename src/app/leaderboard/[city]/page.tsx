@@ -25,6 +25,7 @@ import {
   INPUT_METHODS,
   inputMethodsForCity,
   normalizeInputMethodForCity,
+  preferredInputMethodForCitySelection,
 } from "@/lib/input-method";
 
 const VALID_METHODS = new Set<InputMethod>(INPUT_METHODS);
@@ -36,7 +37,9 @@ function LeaderboardPageInner({ city }: { city: string }) {
   const requestedLineId = searchParams.get("lineId") ?? "";
   const requestedArena = searchParams.get("arena") ?? "human";
   const requestedMode = searchParams.get("mode") ?? "adventure";
-  const requestedMethod = searchParams.get("method") ?? "quanpin";
+  const requestedMethod =
+    searchParams.get("method") ??
+    preferredInputMethodForCitySelection(city, "quanpin");
   const requestedPeriod = searchParams.get("period") ?? "week";
   const lineId =
     cityData?.lines.some((line) => line.id === requestedLineId)
@@ -209,7 +212,7 @@ function LeaderboardPageInner({ city }: { city: string }) {
             <Link
               key={item.id}
               className={item.id === city ? "active" : ""}
-              href={`/leaderboard/${item.id}?arena=${arena}&mode=${mode}&method=${normalizeInputMethodForCity(item.id, method)}&period=${period}`}
+              href={`/leaderboard/${item.id}?arena=${arena}&mode=${mode}&method=${preferredInputMethodForCitySelection(item.id, method)}&period=${period}`}
             >
               {item.name}
             </Link>

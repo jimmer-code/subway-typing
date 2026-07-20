@@ -19,6 +19,7 @@ import {
   clearLine,
   getSettings,
   getClearedLineIds,
+  saveSettings,
   setSelectedCity,
 } from "@/lib/storage";
 import {
@@ -55,7 +56,10 @@ import {
   type RankedRun,
   type RankedSubmissionState,
 } from "@/lib/leaderboard-types";
-import { normalizeInputMethodForCity } from "@/lib/input-method";
+import {
+  normalizeInputMethodForCity,
+  preferredInputMethodForCitySelection,
+} from "@/lib/input-method";
 
 /** 本次站点序列是否覆盖整条线路（正序或逆序） */
 function isFullLineRun(line: MetroLine | undefined, stations: Station[]): boolean {
@@ -455,6 +459,14 @@ function PlayPageInner({ city }: { city: string }) {
       onBack={() => router.push("/")}
       onCityChange={(nextCity) => {
         if (nextCity === city) return;
+        const settings = getSettings();
+        const inputMethod = preferredInputMethodForCitySelection(
+          nextCity,
+          settings.inputMethod
+        );
+        if (inputMethod !== settings.inputMethod) {
+          saveSettings({ ...settings, inputMethod });
+        }
         setSelectedCity(nextCity);
         router.push(`/play/${nextCity}?mode=${gameMode}`);
       }}

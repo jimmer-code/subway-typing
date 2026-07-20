@@ -5,6 +5,7 @@ import {
   inputMethodIsAvailable,
   inputMethodsForCity,
   normalizeInputMethodForCity,
+  preferredInputMethodForCitySelection,
 } from "./input-method";
 
 describe("Hong Kong metro data", () => {
@@ -73,6 +74,14 @@ describe("Hong Kong metro data", () => {
     assert.equal(
       normalizeInputMethodForCity("shenzhen", "jyutping"),
       "quanpin"
+    );
+    assert.equal(
+      preferredInputMethodForCitySelection("hongkong", "quanpin"),
+      "jyutping"
+    );
+    assert.equal(
+      preferredInputMethodForCitySelection("shenzhen", "hanzi"),
+      "hanzi"
     );
   });
 });
