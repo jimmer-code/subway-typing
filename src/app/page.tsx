@@ -178,6 +178,23 @@ export default function Home() {
                 ))}
               </div>
             </div>
+            {settings.inputMethod === "shuangpin" && (
+              <div className="home-control-group">
+                <span className="im-label">双拼方案</span>
+                <select
+                  className="language-select"
+                  value={settings.shuangpinScheme}
+                  onChange={(e) => updateSettings({ shuangpinScheme: e.target.value })}
+                  title="双拼方案"
+                >
+                  {Object.entries(schemeNames).map(([key, name]) => (
+                    <option key={key} value={key}>
+                      {name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
             <div className="home-control-group">
               <span className="im-label">显示</span>
               <div className="home-theme-toggle" role="group" aria-label="昼夜显示">
@@ -222,23 +239,6 @@ export default function Home() {
                 </button>
               </div>
             </div>
-            {settings.inputMethod === "shuangpin" && (
-              <div className="home-control-group">
-                <span className="im-label">双拼方案</span>
-                <select
-                  className="language-select"
-                  value={settings.shuangpinScheme}
-                  onChange={(e) => updateSettings({ shuangpinScheme: e.target.value })}
-                  title="双拼方案"
-                >
-                  {Object.entries(schemeNames).map(([key, name]) => (
-                    <option key={key} value={key}>
-                      {name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
           </div>
 
           <div className="home-mode-choices" aria-label="选择游戏模式">
