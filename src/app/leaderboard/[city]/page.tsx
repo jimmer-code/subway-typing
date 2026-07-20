@@ -1,7 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense, use, useEffect, useState, useTransition } from "react";
+import {
+  Suspense,
+  use,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import useSWR from "swr";
 import { CITY_ORDER, getCityData } from "@/lib/metro-data";
@@ -76,10 +84,20 @@ function LeaderboardPageInner({ city }: { city: string }) {
   const [isSavingNickname, startSavingNickname] = useTransition();
   const [claimingTag, setClaimingTag] = useState<string | null>(null);
   const [isClaiming, startClaiming] = useTransition();
+  const cityTabsRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     if (me?.player.nickname) setNickname(me.player.nickname);
   }, [me?.player.nickname]);
+
+  useLayoutEffect(() => {
+    const tabs = cityTabsRef.current;
+    const activeTab = tabs?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!tabs || !activeTab) return;
+
+    tabs.scrollLeft =
+      activeTab.offsetLeft - (tabs.clientWidth - activeTab.clientWidth) / 2;
+  }, [city]);
 
   if (!cityData) {
     return (
@@ -207,11 +225,16 @@ function LeaderboardPageInner({ city }: { city: string }) {
           </div>
         </header>
 
-        <nav className="leaderboard-city-tabs" aria-label="城市排行榜">
+        <nav
+          ref={cityTabsRef}
+          className="leaderboard-city-tabs"
+          aria-label="城市排行榜"
+        >
           {CITY_ORDER.map((item) => (
             <Link
               key={item.id}
               className={item.id === city ? "active" : ""}
+              aria-current={item.id === city ? "page" : undefined}
               href={`/leaderboard/${item.id}?arena=${arena}&mode=${mode}&method=${preferredInputMethodForCitySelection(item.id, method)}&period=${period}`}
             >
               {item.name}
