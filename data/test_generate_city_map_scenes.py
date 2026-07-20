@@ -98,6 +98,29 @@ class RelationStationMatchTests(unittest.TestCase):
             scenes.city_bbox("shijiazhuang"),
         )
 
+    def test_hong_kong_scene_covers_the_mtr_network(self) -> None:
+        self.assertIn("hongkong", scenes.SUPPORTED_CITIES)
+        self.assertEqual(
+            (22.14, 113.80, 22.58, 114.45),
+            scenes.city_bbox("hongkong"),
+        )
+
+    def test_hong_kong_scene_ids_distinguish_branched_routes(self) -> None:
+        cases = [
+            ({"ref": "EAL", "to": "落馬洲 Lok Ma Chau"}, "eal-lokmachau"),
+            ({"ref": "EAL", "to": "羅湖 Lo Wu"}, "eal-lowu"),
+            ({"ref": "TKL", "from": "康城 LOHAS Park"}, "tkl-lohas"),
+            ({"ref": "TKL", "to": "寶琳 Po Lam"}, "tkl-polam"),
+            ({"ref": "ISL"}, "isl"),
+        ]
+
+        for tags, expected in cases:
+            with self.subTest(tags=tags):
+                self.assertEqual(
+                    expected,
+                    scenes.scene_line_identity("hongkong", tags),
+                )
+
     def test_relation_match_requires_two_runtime_station_names(self) -> None:
         self.assertTrue(
             scenes.relation_station_match(

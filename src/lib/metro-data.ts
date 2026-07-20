@@ -1,3 +1,4 @@
+import hongkongData from "@/data/hongkong-metro.json";
 import shenzhenData from "@/data/shenzhen-metro.json";
 import beijingData from "@/data/beijing-metro.json";
 import shanghaiData from "@/data/shanghai-metro.json";
@@ -20,6 +21,7 @@ import type {
 } from "./types";
 
 const cityMap: Record<string, CityData> = {
+  hongkong: hongkongData as CityData,
   shenzhen: shenzhenData as CityData,
   beijing: beijingData as CityData,
   shanghai: shanghaiData as CityData,
@@ -38,6 +40,7 @@ const cityMap: Record<string, CityData> = {
 
 /** 首页城市切换顺序（与 densyatyping 左上角一致） */
 export const CITY_ORDER = [
+  { id: "hongkong", name: "香港" },
   { id: "shenzhen", name: "深圳" },
   { id: "beijing", name: "北京" },
   { id: "shanghai", name: "上海" },

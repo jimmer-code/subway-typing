@@ -31,6 +31,30 @@ class AmapAlignmentPolicyTests(unittest.TestCase):
 
 
 class AmapCityBootstrapTests(unittest.TestCase):
+    def test_hong_kong_uses_the_xianggang_amap_source_key(self) -> None:
+        with mock.patch.object(align, "fetch_json", return_value={}) as fetch_json:
+            align.fetch_amap("hongkong")
+
+        fetch_json.assert_called_once_with(
+            "https://map.amap.com/service/subway?srhdata=8100_drw_xianggang.json"
+        )
+
+    def test_hong_kong_branches_receive_stable_playable_line_ids(self) -> None:
+        cases = [
+            ("东铁线", ["金钟", "落马洲"], "eal-lokmachau"),
+            ("东铁线", ["金钟", "罗湖"], "eal-lowu"),
+            ("将军澳线", ["康城", "北角"], "tkl-lohas"),
+            ("将军澳线", ["北角", "宝琳"], "tkl-polam"),
+            ("港岛线", ["坚尼地城", "柴湾"], "isl"),
+        ]
+
+        used: set[str] = set()
+        for line_name, stations, expected in cases:
+            with self.subTest(line_name=line_name, stations=stations):
+                actual = align.suggest_new_line_id(line_name, stations, used)
+                self.assertEqual(expected, actual)
+                used.add(actual or "")
+
     def test_shijiazhuang_uses_the_live_amap_city_key(self) -> None:
         self.assertEqual("1301", align.AMAP_CITIES["shijiazhuang"])
         self.assertEqual("石家庄", align.AMAP_CITY_NAMES["shijiazhuang"])

@@ -21,6 +21,7 @@ DATA_DIR = ROOT / "src" / "data"
 OUT_PATH = DATA_DIR / "city-boundaries.json"
 
 CITY_ADCODES = {
+    "hongkong": "810000",
     "beijing": "110000",
     "shanghai": "310000",
     "guangzhou": "440100",

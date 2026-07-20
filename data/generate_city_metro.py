@@ -469,7 +469,16 @@ def canonicalize_station_names(
     sequence: list[tuple[str, float, float]],
 ) -> list[tuple[str, float, float]]:
     aliases = CITY_STATION_NAME_ALIASES.get(city_key, {})
-    return [(aliases.get(name, name), lat, lon) for name, lat, lon in sequence]
+    canonical = [(aliases.get(name, name), lat, lon) for name, lat, lon in sequence]
+    if city_key != "hongkong":
+        return canonical
+    try:
+        from zhconv import convert
+    except ImportError as error:  # Generation already requires the optional data toolchain.
+        raise RuntimeError(
+            "Hong Kong scene generation requires zhconv for OSM station matching"
+        ) from error
+    return [(convert(name, "zh-cn"), lat, lon) for name, lat, lon in canonical]
 
 
 def extract_station_sequence(rel: dict, nodes: dict, ways: dict) -> list[tuple[str, float, float]]:

@@ -7,7 +7,10 @@ import {
   type PkServerMessage,
 } from "../../src/lib/pk-types";
 import { getStationTarget } from "../../src/lib/typing-engine";
-import { buildQuickRoutePool } from "./random-route";
+import {
+  buildQuickRoutePool,
+  QUICK_ROUTE_MIN_CHARS,
+} from "./random-route";
 import {
   PkRoomManager,
   type PkPeer,
@@ -417,7 +420,10 @@ describe("PK quick matchmaking", () => {
             total + getStationTarget(station, "quanpin", "xiaohe").length,
           0
         );
-        assert.ok(chars >= 240, `${entry.city}/${lineId} below threshold`);
+        assert.ok(
+          chars >= QUICK_ROUTE_MIN_CHARS,
+          `${entry.city}/${lineId} below threshold`
+        );
       }
     }
   });

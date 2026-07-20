@@ -2,6 +2,41 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { CITY_ORDER, getCityData } from "./metro-data";
 
+describe("Hong Kong metro data", () => {
+  it("registers Amap MTR routes first and keeps branch paths separate", () => {
+    const city = getCityData("hongkong");
+
+    assert.ok(city);
+    assert.equal(city.city, "香港");
+    assert.equal(CITY_ORDER[0]?.id, "hongkong");
+    assert.deepEqual(
+      city.lines.map((line) => line.id),
+      [
+        "drl",
+        "eal-lokmachau",
+        "eal-lowu",
+        "tcl",
+        "isl",
+        "ktl",
+        "ael",
+        "tkl-lohas",
+        "tkl-polam",
+        "sil",
+        "tml",
+        "twl",
+      ]
+    );
+    assert.equal(
+      new Set(
+        city.lines.flatMap((line) =>
+          line.stations.map((station) => station.name)
+        )
+      ).size,
+      97
+    );
+  });
+});
+
 describe("Jinan metro data", () => {
   it("registers the playable Amap metro lines without the Yunba network", () => {
     const city = getCityData("jinan");

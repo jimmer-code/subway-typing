@@ -8,6 +8,9 @@ import generate_city_boundaries as boundaries
 
 
 class TargetedBoundaryGenerationTests(unittest.TestCase):
+    def test_hong_kong_uses_the_sar_boundary(self) -> None:
+        self.assertEqual("810000", boundaries.CITY_ADCODES["hongkong"])
+
     def test_shijiazhuang_uses_the_prefecture_boundary(self) -> None:
         self.assertEqual("130100", boundaries.CITY_ADCODES["shijiazhuang"])
 

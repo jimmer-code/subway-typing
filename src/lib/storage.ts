@@ -6,12 +6,13 @@ const SETTINGS_KEY = "subway-typing:settings";
 const CITY_KEY = "subway-typing:city";
 
 export function getSelectedCity(): string {
-  if (typeof window === "undefined") return "shenzhen";
+  if (typeof window === "undefined") return "hongkong";
   try {
     const c = localStorage.getItem(CITY_KEY);
     if (
       c &&
       [
+        "hongkong",
         "shenzhen",
         "beijing",
         "shanghai",
@@ -33,7 +34,7 @@ export function getSelectedCity(): string {
   } catch {
     // ignore
   }
-  return "shenzhen";
+  return "hongkong";
 }
 
 export function setSelectedCity(city: string): void {

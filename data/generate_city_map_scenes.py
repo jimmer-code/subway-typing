@@ -48,6 +48,20 @@ OVERPASS_PREFERENCE_PATH = CACHE_DIR / "overpass-preferred.txt"
 DEFAULT_OVERPASS_REQUEST_TIMEOUT = 60.0
 
 CITY_SCENE_CONFIG = {
+    "hongkong": {
+        "bbox": (22.14, 113.80, 22.58, 114.45),
+        "water": "深圳河|城門河|山貝河|錦田河|啟德河|Sham Chun River|Shing Mun River|Shan Pui River|Kam Tin River|Kai Tak River",
+        "roads": "屯門公路|元朗公路|青朗公路|北大嶼山公路|西九龍公路|東區走廊|吐露港公路|大老山公路|粉嶺公路",
+        "landmarks": (
+            ("金钟", "金钟", "center"),
+            ("中环", "中环", "district"),
+            ("香港", "香港站", "rail"),
+            ("九龙", "九龙站", "rail"),
+            ("红磡", "红磡站", "rail"),
+            ("机场", "香港机场", "airport"),
+            ("迪士尼", "香港迪士尼", "district"),
+        ),
+    },
     "shenzhen": {
         "bbox": (22.35, 113.70, 22.90, 114.70),
         "water": "深圳河|茅洲河|观澜河|大沙河|龙岗河|坪山河",
@@ -712,8 +726,32 @@ def scene_line_identity(city: str, tags: dict) -> str:
     line_id, display, name_en = normalize_line_name(tags)
     line_id, _, _ = canonical_line_identity(city, tags, line_id, display, name_en)
     name = " ".join(
-        str(tags.get(key) or "") for key in ("name:zh", "name", "name:en", "ref")
+        str(tags.get(key) or "")
+        for key in ("name:zh", "name", "name:en", "ref", "from", "to")
     )
+
+    if city == "hongkong":
+        ref = str(tags.get("ref") or "").strip().upper()
+        if ref == "EAL":
+            if "落馬洲" in name or "Lok Ma Chau" in name:
+                return "eal-lokmachau"
+            if "羅湖" in name or "Lo Wu" in name:
+                return "eal-lowu"
+        if ref == "TKL":
+            if "康城" in name or "LOHAS Park" in name:
+                return "tkl-lohas"
+            if "寶琳" in name or "Po Lam" in name:
+                return "tkl-polam"
+        return {
+            "DRL": "drl",
+            "TCL": "tcl",
+            "ISL": "isl",
+            "KTL": "ktl",
+            "AEL": "ael",
+            "SIL": "sil",
+            "TML": "tml",
+            "TWL": "twl",
+        }.get(ref, line_id)
 
     if city == "beijing":
         named = {

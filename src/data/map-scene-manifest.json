@@ -2,6 +2,12 @@
   "version": 1,
   "gzipBudgetBytes": 61440,
   "scenes": {
+    "hongkong": {
+      "url": "/map-scenes/hongkong.21011e2e6e46.json",
+      "sha256": "21011e2e6e469c97f0d4516de5a50cdd591c708cc3d73b2ee780866c52855507",
+      "bytes": 75587,
+      "gzipBytes": 24904
+    },
     "shenzhen": {
       "url": "/map-scenes/shenzhen.be71a86fe244.json",
       "sha256": "be71a86fe2445d3da85feb9c8c481005dbc810ec222bb5b74db8db215c448c01",

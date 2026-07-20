@@ -25,7 +25,7 @@ export default function Home() {
     soundEnabled: false,
     volume: 0,
   });
-  const [selectedCity, setSelectedCityState] = useState("shenzhen");
+  const [selectedCity, setSelectedCityState] = useState("hongkong");
   const [clearedLineIds, setClearedLineIds] = useState<string[]>([]);
   const [mounted, setMounted] = useState(false);
 

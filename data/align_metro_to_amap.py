@@ -40,6 +40,7 @@ from generate_city_metro import get_pinyin_pair  # noqa: E402
 UA = {"User-Agent": "subway-typing-amap-align/1.0"}
 
 AMAP_CITIES = {
+    "hongkong": "8100",
     "beijing": "1100",
     "shanghai": "3100",
     "guangzhou": "4401",
@@ -57,8 +58,13 @@ AMAP_CITIES = {
 }
 
 AMAP_CITY_NAMES = {
+    "hongkong": "香港",
     "jinan": "济南",
     "shijiazhuang": "石家庄",
+}
+
+AMAP_SOURCE_KEYS = {
+    "hongkong": "xianggang",
 }
 
 # Hard renames when fuzzy match would fail or pick the wrong target.
@@ -197,7 +203,8 @@ def extract_line_number(name: str) -> str | None:
 
 def fetch_amap(city_key: str) -> dict:
     adcode = AMAP_CITIES[city_key]
-    url = f"https://map.amap.com/service/subway?srhdata={adcode}_drw_{city_key}.json"
+    source_key = AMAP_SOURCE_KEYS.get(city_key, city_key)
+    url = f"https://map.amap.com/service/subway?srhdata={adcode}_drw_{source_key}.json"
     return fetch_json(url)
 
 
@@ -527,8 +534,23 @@ def suggest_new_line_id(amap_name: str, stations: list[str], used: set[str]) -> 
     if should_skip_amap_line(n):
         return None
 
+    if n == "东铁线":
+        branch = "eal-lokmachau" if "落马洲" in stations else "eal-lowu"
+        return branch if branch not in used else None
+    if n == "将军澳线":
+        branch = "tkl-lohas" if "康城" in stations else "tkl-polam"
+        return branch if branch not in used else None
+
     # Named systems
     named = [
+        ("迪士尼", "drl"),
+        ("东涌", "tcl"),
+        ("港岛", "isl"),
+        ("观塘", "ktl"),
+        ("机场快", "ael"),
+        ("南港岛", "sil"),
+        ("屯马", "tml"),
+        ("荃湾", "twl"),
         ("首都机场", "capital"),
         ("大兴机场", "daxing-airport"),
         ("燕房", "yanfang"),
@@ -593,6 +615,18 @@ def name_en_for_line(line_id: str, amap_name: str) -> str:
     if line_id.startswith("s") and line_id[1:].isdigit():
         return f"Line {line_id.upper()}"
     mapping = {
+        "drl": "Disneyland Resort Line",
+        "eal-lokmachau": "East Rail Line (Lok Ma Chau)",
+        "eal-lowu": "East Rail Line (Lo Wu)",
+        "tcl": "Tung Chung Line",
+        "isl": "Island Line",
+        "ktl": "Kwun Tong Line",
+        "ael": "Airport Express",
+        "tkl-lohas": "Tseung Kwan O Line (LOHAS Park)",
+        "tkl-polam": "Tseung Kwan O Line (Po Lam)",
+        "sil": "South Island Line",
+        "tml": "Tuen Ma Line",
+        "twl": "Tsuen Wan Line",
         "capital": "Capital Airport Express",
         "daxing-airport": "Daxing Airport Express",
         "yanfang": "Yanfang Line",

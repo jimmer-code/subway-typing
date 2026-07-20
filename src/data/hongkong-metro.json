@@ -1,0 +1,1297 @@
+{
+  "city": "香港",
+  "cityPinyin": "hongkong",
+  "lines": [
+    {
+      "id": "drl",
+      "name": "迪士尼线",
+      "nameEn": "Disneyland Resort Line",
+      "color": "#EB81B9",
+      "stations": [
+        {
+          "name": "迪士尼",
+          "pinyin": "dishini",
+          "fullPinyin": "di shi ni",
+          "x": 4258.5,
+          "y": 7926.7
+        },
+        {
+          "name": "欣澳",
+          "pinyin": "xinao",
+          "fullPinyin": "xin ao",
+          "x": 3790.7,
+          "y": 7370.7
+        }
+      ]
+    },
+    {
+      "id": "eal-lokmachau",
+      "name": "东铁线",
+      "nameEn": "East Rail Line (Lok Ma Chau)",
+      "color": "#69C7F4",
+      "stations": [
+        {
+          "name": "金钟",
+          "pinyin": "jinzhong",
+          "fullPinyin": "jin zhong",
+          "x": 7885.5,
+          "y": 9115.3
+        },
+        {
+          "name": "会展",
+          "pinyin": "huizhan",
+          "fullPinyin": "hui zhan",
+          "x": 8183.8,
+          "y": 9035.8
+        },
+        {
+          "name": "红磡",
+          "pinyin": "hongkan",
+          "fullPinyin": "hong kan",
+          "x": 8372.6,
+          "y": 8345.9
+        },
+        {
+          "name": "旺角东",
+          "pinyin": "wangjiaodong",
+          "fullPinyin": "wang jiao dong",
+          "x": 8097.7,
+          "y": 7719.0
+        },
+        {
+          "name": "九龙塘",
+          "pinyin": "jiulongtang",
+          "fullPinyin": "jiu long tang",
+          "x": 8195.9,
+          "y": 7237.9
+        },
+        {
+          "name": "大围",
+          "pinyin": "dawei",
+          "fullPinyin": "da wei",
+          "x": 8274.7,
+          "y": 6070.1
+        },
+        {
+          "name": "沙田",
+          "pinyin": "shatian",
+          "fullPinyin": "sha tian",
+          "x": 8545.7,
+          "y": 5757.4
+        },
+        {
+          "name": "火炭",
+          "pinyin": "huotan",
+          "fullPinyin": "huo tan",
+          "x": 8866.2,
+          "y": 5345.3
+        },
+        {
+          "name": "大学",
+          "pinyin": "daxue",
+          "fullPinyin": "da xue",
+          "x": 9223.6,
+          "y": 4740.8
+        },
+        {
+          "name": "大埔墟",
+          "pinyin": "dabuxu",
+          "fullPinyin": "da bu xu",
+          "x": 8027.5,
+          "y": 3736.9
+        },
+        {
+          "name": "太和",
+          "pinyin": "taihe",
+          "fullPinyin": "tai he",
+          "x": 7756.2,
+          "y": 3531.4
+        },
+        {
+          "name": "粉岭",
+          "pinyin": "fenling",
+          "fullPinyin": "fen ling",
+          "x": 7078.3,
+          "y": 2191.2
+        },
+        {
+          "name": "上水",
+          "pinyin": "shangshui",
+          "fullPinyin": "shang shui",
+          "x": 6751.5,
+          "y": 1885.9
+        },
+        {
+          "name": "落马洲",
+          "pinyin": "luomazhou",
+          "fullPinyin": "luo ma zhou",
+          "x": 4890.8,
+          "y": 1463.4
+        }
+      ]
+    },
+    {
+      "id": "eal-lowu",
+      "name": "东铁线",
+      "nameEn": "East Rail Line (Lo Wu)",
+      "color": "#69C7F4",
+      "stations": [
+        {
+          "name": "金钟",
+          "pinyin": "jinzhong",
+          "fullPinyin": "jin zhong",
+          "x": 7885.5,
+          "y": 9115.3
+        },
+        {
+          "name": "会展",
+          "pinyin": "huizhan",
+          "fullPinyin": "hui zhan",
+          "x": 8183.8,
+          "y": 9035.8
+        },
+        {
+          "name": "红磡",
+          "pinyin": "hongkan",
+          "fullPinyin": "hong kan",
+          "x": 8372.6,
+          "y": 8345.9
+        },
+        {
+          "name": "旺角东",
+          "pinyin": "wangjiaodong",
+          "fullPinyin": "wang jiao dong",
+          "x": 8097.7,
+          "y": 7719.0
+        },
+        {
+          "name": "九龙塘",
+          "pinyin": "jiulongtang",
+          "fullPinyin": "jiu long tang",
+          "x": 8195.9,
+          "y": 7237.9
+        },
+        {
+          "name": "大围",
+          "pinyin": "dawei",
+          "fullPinyin": "da wei",
+          "x": 8274.7,
+          "y": 6070.1
+        },
+        {
+          "name": "沙田",
+          "pinyin": "shatian",
+          "fullPinyin": "sha tian",
+          "x": 8545.7,
+          "y": 5757.4
+        },
+        {
+          "name": "火炭",
+          "pinyin": "huotan",
+          "fullPinyin": "huo tan",
+          "x": 8866.2,
+          "y": 5345.3
+        },
+        {
+          "name": "大学",
+          "pinyin": "daxue",
+          "fullPinyin": "da xue",
+          "x": 9223.6,
+          "y": 4740.8
+        },
+        {
+          "name": "大埔墟",
+          "pinyin": "dabuxu",
+          "fullPinyin": "da bu xu",
+          "x": 8027.5,
+          "y": 3736.9
+        },
+        {
+          "name": "太和",
+          "pinyin": "taihe",
+          "fullPinyin": "tai he",
+          "x": 7756.2,
+          "y": 3531.4
+        },
+        {
+          "name": "粉岭",
+          "pinyin": "fenling",
+          "fullPinyin": "fen ling",
+          "x": 7078.3,
+          "y": 2191.2
+        },
+        {
+          "name": "上水",
+          "pinyin": "shangshui",
+          "fullPinyin": "shang shui",
+          "x": 6751.5,
+          "y": 1885.9
+        },
+        {
+          "name": "罗湖",
+          "pinyin": "luohu",
+          "fullPinyin": "luo hu",
+          "x": 6317.1,
+          "y": 1000.0
+        }
+      ]
+    },
+    {
+      "id": "tcl",
+      "name": "东涌线",
+      "nameEn": "Tung Chung Line",
+      "color": "#FFA500",
+      "stations": [
+        {
+          "name": "东涌",
+          "pinyin": "dongchong",
+          "fullPinyin": "dong chong",
+          "x": 1143.2,
+          "y": 8798.1
+        },
+        {
+          "name": "欣澳",
+          "pinyin": "xinao",
+          "fullPinyin": "xin ao",
+          "x": 3790.7,
+          "y": 7370.7
+        },
+        {
+          "name": "青衣",
+          "pinyin": "qingyi",
+          "fullPinyin": "qing yi",
+          "x": 6143.7,
+          "y": 6537.2
+        },
+        {
+          "name": "荔景",
+          "pinyin": "lijing",
+          "fullPinyin": "li jing",
+          "x": 6701.2,
+          "y": 6855.5
+        },
+        {
+          "name": "南昌",
+          "pinyin": "nanchang",
+          "fullPinyin": "nan chang",
+          "x": 7526.1,
+          "y": 7572.2
+        },
+        {
+          "name": "奥运",
+          "pinyin": "aoyun",
+          "fullPinyin": "ao yun",
+          "x": 7720.0,
+          "y": 7853.1
+        },
+        {
+          "name": "九龙",
+          "pinyin": "jiulong",
+          "fullPinyin": "jiu long",
+          "x": 7767.7,
+          "y": 8273.8
+        },
+        {
+          "name": "香港",
+          "pinyin": "xianggang",
+          "fullPinyin": "xiang gang",
+          "x": 7658.7,
+          "y": 8932.6
+        }
+      ]
+    },
+    {
+      "id": "isl",
+      "name": "港岛线",
+      "nameEn": "Island Line",
+      "color": "#3080B7",
+      "stations": [
+        {
+          "name": "坚尼地城",
+          "pinyin": "jiannidicheng",
+          "fullPinyin": "jian ni di cheng",
+          "x": 6784.3,
+          "y": 9046.4
+        },
+        {
+          "name": "香港大学",
+          "pinyin": "xianggangdaxue",
+          "fullPinyin": "xiang gang da xue",
+          "x": 6992.8,
+          "y": 8954.4
+        },
+        {
+          "name": "西营盘",
+          "pinyin": "xiyingpan",
+          "fullPinyin": "xi ying pan",
+          "x": 7196.3,
+          "y": 8913.2
+        },
+        {
+          "name": "上环",
+          "pinyin": "shanghuan",
+          "fullPinyin": "shang huan",
+          "x": 7501.9,
+          "y": 8881.0
+        },
+        {
+          "name": "中环",
+          "pinyin": "zhonghuan",
+          "fullPinyin": "zhong huan",
+          "x": 7692.1,
+          "y": 9033.3
+        },
+        {
+          "name": "金钟",
+          "pinyin": "jinzhong",
+          "fullPinyin": "jin zhong",
+          "x": 7885.5,
+          "y": 9115.3
+        },
+        {
+          "name": "湾仔",
+          "pinyin": "wanzai",
+          "fullPinyin": "wan zai",
+          "x": 8108.3,
+          "y": 9182.3
+        },
+        {
+          "name": "铜锣湾",
+          "pinyin": "tongluowan",
+          "fullPinyin": "tong luo wan",
+          "x": 8428.2,
+          "y": 9081.3
+        },
+        {
+          "name": "天后",
+          "pinyin": "tianhou",
+          "fullPinyin": "tian hou",
+          "x": 8675.4,
+          "y": 9000.3
+        },
+        {
+          "name": "炮台山",
+          "pinyin": "paotaishan",
+          "fullPinyin": "pao tai shan",
+          "x": 8741.0,
+          "y": 8814.9
+        },
+        {
+          "name": "北角",
+          "pinyin": "beijiao",
+          "fullPinyin": "bei jiao",
+          "x": 8937.0,
+          "y": 8732.7
+        },
+        {
+          "name": "鲗鱼涌",
+          "pinyin": "zeiyuyong",
+          "fullPinyin": "zei yu yong",
+          "x": 9213.9,
+          "y": 8837.5
+        },
+        {
+          "name": "太古",
+          "pinyin": "taigu",
+          "fullPinyin": "tai gu",
+          "x": 9403.8,
+          "y": 8941.1
+        },
+        {
+          "name": "西湾河",
+          "pinyin": "xiwanhe",
+          "fullPinyin": "xi wan he",
+          "x": 9591.1,
+          "y": 9022.8
+        },
+        {
+          "name": "筲箕湾",
+          "pinyin": "shaojiwan",
+          "fullPinyin": "shao ji wan",
+          "x": 9789.8,
+          "y": 9122.1
+        },
+        {
+          "name": "杏花邨",
+          "pinyin": "xinghuacun",
+          "fullPinyin": "xing hua cun",
+          "x": 10111.9,
+          "y": 9201.1
+        },
+        {
+          "name": "柴湾",
+          "pinyin": "chaiwan",
+          "fullPinyin": "chai wan",
+          "x": 10034.8,
+          "y": 9592.6
+        }
+      ]
+    },
+    {
+      "id": "ktl",
+      "name": "观塘线",
+      "nameEn": "Kwun Tong Line",
+      "color": "#00AB4F",
+      "stations": [
+        {
+          "name": "黄埔",
+          "pinyin": "huangpu",
+          "fullPinyin": "huang pu",
+          "x": 8611.0,
+          "y": 8278.3
+        },
+        {
+          "name": "何文田",
+          "pinyin": "hewentian",
+          "fullPinyin": "he wen tian",
+          "x": 8404.3,
+          "y": 8134.3
+        },
+        {
+          "name": "油麻地",
+          "pinyin": "youmadi",
+          "fullPinyin": "you ma di",
+          "x": 8040.7,
+          "y": 8016.1
+        },
+        {
+          "name": "旺角",
+          "pinyin": "wangjiao",
+          "fullPinyin": "wang jiao",
+          "x": 7999.3,
+          "y": 7802.3
+        },
+        {
+          "name": "太子",
+          "pinyin": "taizi",
+          "fullPinyin": "tai zi",
+          "x": 7967.4,
+          "y": 7636.7
+        },
+        {
+          "name": "石硖尾",
+          "pinyin": "shixiawei",
+          "fullPinyin": "shi xia wei",
+          "x": 7981.6,
+          "y": 7402.4
+        },
+        {
+          "name": "九龙塘",
+          "pinyin": "jiulongtang",
+          "fullPinyin": "jiu long tang",
+          "x": 8195.9,
+          "y": 7237.9
+        },
+        {
+          "name": "乐富",
+          "pinyin": "lefu",
+          "fullPinyin": "le fu",
+          "x": 8537.5,
+          "y": 7210.4
+        },
+        {
+          "name": "黄大仙",
+          "pinyin": "huangdaxian",
+          "fullPinyin": "huang da xian",
+          "x": 8740.9,
+          "y": 7085.3
+        },
+        {
+          "name": "钻石山",
+          "pinyin": "zuanshishan",
+          "fullPinyin": "zuan shi shan",
+          "x": 8959.6,
+          "y": 7134.6
+        },
+        {
+          "name": "彩虹",
+          "pinyin": "caihong",
+          "fullPinyin": "cai hong",
+          "x": 9189.3,
+          "y": 7313.1
+        },
+        {
+          "name": "九龙湾",
+          "pinyin": "jiulongwan",
+          "fullPinyin": "jiu long wan",
+          "x": 9340.2,
+          "y": 7673.7
+        },
+        {
+          "name": "牛头角",
+          "pinyin": "niutoujiao",
+          "fullPinyin": "niu tou jiao",
+          "x": 9494.7,
+          "y": 7939.2
+        },
+        {
+          "name": "观塘",
+          "pinyin": "guantang",
+          "fullPinyin": "guan tang",
+          "x": 9712.7,
+          "y": 8043.2
+        },
+        {
+          "name": "蓝田",
+          "pinyin": "lantian",
+          "fullPinyin": "lan tian",
+          "x": 9909.3,
+          "y": 8228.4
+        },
+        {
+          "name": "油塘",
+          "pinyin": "youtang",
+          "fullPinyin": "you tang",
+          "x": 10033.4,
+          "y": 8510.1
+        },
+        {
+          "name": "调景岭",
+          "pinyin": "diaojingling",
+          "fullPinyin": "diao jing ling",
+          "x": 10490.7,
+          "y": 8307.6
+        }
+      ]
+    },
+    {
+      "id": "ael",
+      "name": "机场快线",
+      "nameEn": "Airport Express",
+      "color": "#008187",
+      "stations": [
+        {
+          "name": "香港",
+          "pinyin": "xianggang",
+          "fullPinyin": "xiang gang",
+          "x": 7658.7,
+          "y": 8932.6
+        },
+        {
+          "name": "九龙",
+          "pinyin": "jiulong",
+          "fullPinyin": "jiu long",
+          "x": 7767.7,
+          "y": 8273.8
+        },
+        {
+          "name": "青衣",
+          "pinyin": "qingyi",
+          "fullPinyin": "qing yi",
+          "x": 6143.7,
+          "y": 6537.2
+        },
+        {
+          "name": "机场",
+          "pinyin": "jichang",
+          "fullPinyin": "ji chang",
+          "x": 1000.0,
+          "y": 7931.6
+        },
+        {
+          "name": "博览馆",
+          "pinyin": "bolanguan",
+          "fullPinyin": "bo lan guan",
+          "x": 1196.2,
+          "y": 7723.0
+        }
+      ]
+    },
+    {
+      "id": "tkl-lohas",
+      "name": "将军澳线",
+      "nameEn": "Tseung Kwan O Line (LOHAS Park)",
+      "color": "#793E8C",
+      "stations": [
+        {
+          "name": "康城",
+          "pinyin": "kangcheng",
+          "fullPinyin": "kang cheng",
+          "x": 11000.0,
+          "y": 8594.0
+        },
+        {
+          "name": "将军澳",
+          "pinyin": "jiangjunao",
+          "fullPinyin": "jiang jun ao",
+          "x": 10718.5,
+          "y": 8200.8
+        },
+        {
+          "name": "调景岭",
+          "pinyin": "diaojingling",
+          "fullPinyin": "diao jing ling",
+          "x": 10490.7,
+          "y": 8307.6
+        },
+        {
+          "name": "油塘",
+          "pinyin": "youtang",
+          "fullPinyin": "you tang",
+          "x": 10033.4,
+          "y": 8510.1
+        },
+        {
+          "name": "鲗鱼涌",
+          "pinyin": "zeiyuyong",
+          "fullPinyin": "zei yu yong",
+          "x": 9213.9,
+          "y": 8837.5
+        },
+        {
+          "name": "北角",
+          "pinyin": "beijiao",
+          "fullPinyin": "bei jiao",
+          "x": 8937.0,
+          "y": 8732.7
+        }
+      ]
+    },
+    {
+      "id": "tkl-polam",
+      "name": "将军澳线",
+      "nameEn": "Tseung Kwan O Line (Po Lam)",
+      "color": "#793E8C",
+      "stations": [
+        {
+          "name": "北角",
+          "pinyin": "beijiao",
+          "fullPinyin": "bei jiao",
+          "x": 8937.0,
+          "y": 8732.7
+        },
+        {
+          "name": "鲗鱼涌",
+          "pinyin": "zeiyuyong",
+          "fullPinyin": "zei yu yong",
+          "x": 9213.9,
+          "y": 8837.5
+        },
+        {
+          "name": "油塘",
+          "pinyin": "youtang",
+          "fullPinyin": "you tang",
+          "x": 10033.4,
+          "y": 8510.1
+        },
+        {
+          "name": "调景岭",
+          "pinyin": "diaojingling",
+          "fullPinyin": "diao jing ling",
+          "x": 10490.7,
+          "y": 8307.6
+        },
+        {
+          "name": "将军澳",
+          "pinyin": "jiangjunao",
+          "fullPinyin": "jiang jun ao",
+          "x": 10718.5,
+          "y": 8200.8
+        },
+        {
+          "name": "坑口",
+          "pinyin": "kengkou",
+          "fullPinyin": "keng kou",
+          "x": 10852.5,
+          "y": 7940.9
+        },
+        {
+          "name": "宝琳",
+          "pinyin": "baolin",
+          "fullPinyin": "bao lin",
+          "x": 10654.4,
+          "y": 7707.3
+        }
+      ]
+    },
+    {
+      "id": "sil",
+      "name": "南港岛线",
+      "nameEn": "South Island Line",
+      "color": "#B8D201",
+      "stations": [
+        {
+          "name": "金钟",
+          "pinyin": "jinzhong",
+          "fullPinyin": "jin zhong",
+          "x": 7885.5,
+          "y": 9115.3
+        },
+        {
+          "name": "海洋公园",
+          "pinyin": "haiyanggongyuan",
+          "fullPinyin": "hai yang gong yuan",
+          "x": 8154.5,
+          "y": 10105.3
+        },
+        {
+          "name": "黄竹坑",
+          "pinyin": "huangzhukeng",
+          "fullPinyin": "huang zhu keng",
+          "x": 7963.6,
+          "y": 10127.6
+        },
+        {
+          "name": "利东",
+          "pinyin": "lidong",
+          "fullPinyin": "li dong",
+          "x": 7616.1,
+          "y": 10301.4
+        },
+        {
+          "name": "海怡半岛",
+          "pinyin": "haiyibandao",
+          "fullPinyin": "hai yi ban dao",
+          "x": 7387.7,
+          "y": 10298.9
+        }
+      ]
+    },
+    {
+      "id": "tml",
+      "name": "屯马线",
+      "nameEn": "Tuen Ma Line",
+      "color": "#871C2A",
+      "stations": [
+        {
+          "name": "屯门",
+          "pinyin": "tunmen",
+          "fullPinyin": "tun men",
+          "x": 2102.0,
+          "y": 5350.4
+        },
+        {
+          "name": "兆康",
+          "pinyin": "zhaokang",
+          "fullPinyin": "zhao kang",
+          "x": 2274.4,
+          "y": 4804.4
+        },
+        {
+          "name": "天水围",
+          "pinyin": "tianshuiwei",
+          "fullPinyin": "tian shui wei",
+          "x": 3038.8,
+          "y": 3643.5
+        },
+        {
+          "name": "朗屏",
+          "pinyin": "langping",
+          "fullPinyin": "lang ping",
+          "x": 3671.6,
+          "y": 3643.3
+        },
+        {
+          "name": "元朗",
+          "pinyin": "yuanlang",
+          "fullPinyin": "yuan lang",
+          "x": 3974.4,
+          "y": 3690.1
+        },
+        {
+          "name": "锦上路",
+          "pinyin": "jinshanglu",
+          "fullPinyin": "jin shang lu",
+          "x": 4816.4,
+          "y": 4051.7
+        },
+        {
+          "name": "荃湾西",
+          "pinyin": "quanwanxi",
+          "fullPinyin": "quan wan xi",
+          "x": 6223.4,
+          "y": 6219.0
+        },
+        {
+          "name": "美孚",
+          "pinyin": "meifu",
+          "fullPinyin": "mei fu",
+          "x": 7053.3,
+          "y": 7206.1
+        },
+        {
+          "name": "南昌",
+          "pinyin": "nanchang",
+          "fullPinyin": "nan chang",
+          "x": 7526.1,
+          "y": 7572.2
+        },
+        {
+          "name": "柯士甸",
+          "pinyin": "keshidian",
+          "fullPinyin": "ke shi dian",
+          "x": 7914.4,
+          "y": 8283.6
+        },
+        {
+          "name": "尖东",
+          "pinyin": "jiandong",
+          "fullPinyin": "jian dong",
+          "x": 8166.7,
+          "y": 8587.4
+        },
+        {
+          "name": "红磡",
+          "pinyin": "hongkan",
+          "fullPinyin": "hong kan",
+          "x": 8372.6,
+          "y": 8345.9
+        },
+        {
+          "name": "何文田",
+          "pinyin": "hewentian",
+          "fullPinyin": "he wen tian",
+          "x": 8404.3,
+          "y": 8134.3
+        },
+        {
+          "name": "土瓜湾",
+          "pinyin": "tuguawan",
+          "fullPinyin": "tu gua wan",
+          "x": 8559.0,
+          "y": 7912.5
+        },
+        {
+          "name": "宋皇台",
+          "pinyin": "songhuangtai",
+          "fullPinyin": "song huang tai",
+          "x": 8651.0,
+          "y": 7602.9
+        },
+        {
+          "name": "启德",
+          "pinyin": "qide",
+          "fullPinyin": "qi de",
+          "x": 8901.8,
+          "y": 7449.8
+        },
+        {
+          "name": "钻石山",
+          "pinyin": "zuanshishan",
+          "fullPinyin": "zuan shi shan",
+          "x": 8959.6,
+          "y": 7134.6
+        },
+        {
+          "name": "显径",
+          "pinyin": "xianjing",
+          "fullPinyin": "xian jing",
+          "x": 8043.8,
+          "y": 6355.6
+        },
+        {
+          "name": "大围",
+          "pinyin": "dawei",
+          "fullPinyin": "da wei",
+          "x": 8274.7,
+          "y": 6070.1
+        },
+        {
+          "name": "车公庙",
+          "pinyin": "chegongmiao",
+          "fullPinyin": "che gong miao",
+          "x": 8512.7,
+          "y": 6009.5
+        },
+        {
+          "name": "沙田围",
+          "pinyin": "shatianwei",
+          "fullPinyin": "sha tian wei",
+          "x": 8767.4,
+          "y": 5937.0
+        },
+        {
+          "name": "第一城",
+          "pinyin": "diyicheng",
+          "fullPinyin": "di yi cheng",
+          "x": 9025.1,
+          "y": 5743.0
+        },
+        {
+          "name": "石门",
+          "pinyin": "shimen",
+          "fullPinyin": "shi men",
+          "x": 9172.8,
+          "y": 5588.6
+        },
+        {
+          "name": "大水坑",
+          "pinyin": "dashuikeng",
+          "fullPinyin": "da shui keng",
+          "x": 9602.0,
+          "y": 4916.3
+        },
+        {
+          "name": "恒安",
+          "pinyin": "hengan",
+          "fullPinyin": "heng an",
+          "x": 9698.5,
+          "y": 4603.2
+        },
+        {
+          "name": "马鞍山",
+          "pinyin": "maanshan",
+          "fullPinyin": "ma an shan",
+          "x": 9873.8,
+          "y": 4383.6
+        },
+        {
+          "name": "乌溪沙",
+          "pinyin": "wuxisha",
+          "fullPinyin": "wu xi sha",
+          "x": 10233.5,
+          "y": 4245.8
+        }
+      ]
+    },
+    {
+      "id": "twl",
+      "name": "荃湾线",
+      "nameEn": "Tsuen Wan Line",
+      "color": "#FC0601",
+      "stations": [
+        {
+          "name": "荃湾",
+          "pinyin": "quanwan",
+          "fullPinyin": "quan wan",
+          "x": 6449.7,
+          "y": 6039.2
+        },
+        {
+          "name": "大窝口",
+          "pinyin": "dawokou",
+          "fullPinyin": "da wo kou",
+          "x": 6668.0,
+          "y": 6131.2
+        },
+        {
+          "name": "葵兴",
+          "pinyin": "kuixing",
+          "fullPinyin": "kui xing",
+          "x": 6856.4,
+          "y": 6380.4
+        },
+        {
+          "name": "葵芳",
+          "pinyin": "kuifang",
+          "fullPinyin": "kui fang",
+          "x": 6759.7,
+          "y": 6584.2
+        },
+        {
+          "name": "荔景",
+          "pinyin": "lijing",
+          "fullPinyin": "li jing",
+          "x": 6701.2,
+          "y": 6855.5
+        },
+        {
+          "name": "美孚",
+          "pinyin": "meifu",
+          "fullPinyin": "mei fu",
+          "x": 7011.2,
+          "y": 7176.9
+        },
+        {
+          "name": "荔枝角",
+          "pinyin": "lizhijiao",
+          "fullPinyin": "li zhi jiao",
+          "x": 7366.5,
+          "y": 7223.3
+        },
+        {
+          "name": "长沙湾",
+          "pinyin": "changshawan",
+          "fullPinyin": "chang sha wan",
+          "x": 7609.8,
+          "y": 7287.7
+        },
+        {
+          "name": "深水埗",
+          "pinyin": "shenshuibu",
+          "fullPinyin": "shen shui bu",
+          "x": 7790.7,
+          "y": 7437.3
+        },
+        {
+          "name": "太子",
+          "pinyin": "taizi",
+          "fullPinyin": "tai zi",
+          "x": 7967.4,
+          "y": 7636.7
+        },
+        {
+          "name": "旺角",
+          "pinyin": "wangjiao",
+          "fullPinyin": "wang jiao",
+          "x": 7999.3,
+          "y": 7802.3
+        },
+        {
+          "name": "油麻地",
+          "pinyin": "youmadi",
+          "fullPinyin": "you ma di",
+          "x": 8040.7,
+          "y": 8016.1
+        },
+        {
+          "name": "佐敦",
+          "pinyin": "zuodun",
+          "fullPinyin": "zuo dun",
+          "x": 8069.9,
+          "y": 8280.7
+        },
+        {
+          "name": "尖沙咀",
+          "pinyin": "jianshaju",
+          "fullPinyin": "jian sha ju",
+          "x": 8086.8,
+          "y": 8522.7
+        },
+        {
+          "name": "金钟",
+          "pinyin": "jinzhong",
+          "fullPinyin": "jin zhong",
+          "x": 7885.5,
+          "y": 9115.3
+        },
+        {
+          "name": "中环",
+          "pinyin": "zhonghuan",
+          "fullPinyin": "zhong huan",
+          "x": 7692.1,
+          "y": 9033.3
+        }
+      ]
+    }
+  ],
+  "transfers": [
+    {
+      "station": "上水",
+      "lines": [
+        "eal-lokmachau",
+        "eal-lowu"
+      ]
+    },
+    {
+      "station": "中环",
+      "lines": [
+        "isl",
+        "twl"
+      ]
+    },
+    {
+      "station": "九龙",
+      "lines": [
+        "tcl",
+        "ael"
+      ]
+    },
+    {
+      "station": "九龙塘",
+      "lines": [
+        "eal-lokmachau",
+        "eal-lowu",
+        "ktl"
+      ]
+    },
+    {
+      "station": "会展",
+      "lines": [
+        "eal-lokmachau",
+        "eal-lowu"
+      ]
+    },
+    {
+      "station": "何文田",
+      "lines": [
+        "ktl",
+        "tml"
+      ]
+    },
+    {
+      "station": "北角",
+      "lines": [
+        "isl",
+        "tkl-lohas",
+        "tkl-polam"
+      ]
+    },
+    {
+      "station": "南昌",
+      "lines": [
+        "tcl",
+        "tml"
+      ]
+    },
+    {
+      "station": "大围",
+      "lines": [
+        "eal-lokmachau",
+        "eal-lowu",
+        "tml"
+      ]
+    },
+    {
+      "station": "大埔墟",
+      "lines": [
+        "eal-lokmachau",
+        "eal-lowu"
+      ]
+    },
+    {
+      "station": "大学",
+      "lines": [
+        "eal-lokmachau",
+        "eal-lowu"
+      ]
+    },
+    {
+      "station": "太和",
+      "lines": [
+        "eal-lokmachau",
+        "eal-lowu"
+      ]
+    },
+    {
+      "station": "太子",
+      "lines": [
+        "ktl",
+        "twl"
+      ]
+    },
+    {
+      "station": "将军澳",
+      "lines": [
+        "tkl-lohas",
+        "tkl-polam"
+      ]
+    },
+    {
+      "station": "旺角",
+      "lines": [
+        "ktl",
+        "twl"
+      ]
+    },
+    {
+      "station": "旺角东",
+      "lines": [
+        "eal-lokmachau",
+        "eal-lowu"
+      ]
+    },
+    {
+      "station": "欣澳",
+      "lines": [
+        "drl",
+        "tcl"
+      ]
+    },
+    {
+      "station": "沙田",
+      "lines": [
+        "eal-lokmachau",
+        "eal-lowu"
+      ]
+    },
+    {
+      "station": "油塘",
+      "lines": [
+        "ktl",
+        "tkl-lohas",
+        "tkl-polam"
+      ]
+    },
+    {
+      "station": "油麻地",
+      "lines": [
+        "ktl",
+        "twl"
+      ]
+    },
+    {
+      "station": "火炭",
+      "lines": [
+        "eal-lokmachau",
+        "eal-lowu"
+      ]
+    },
+    {
+      "station": "粉岭",
+      "lines": [
+        "eal-lokmachau",
+        "eal-lowu"
+      ]
+    },
+    {
+      "station": "红磡",
+      "lines": [
+        "eal-lokmachau",
+        "eal-lowu",
+        "tml"
+      ]
+    },
+    {
+      "station": "美孚",
+      "lines": [
+        "tml",
+        "twl"
+      ]
+    },
+    {
+      "station": "荔景",
+      "lines": [
+        "tcl",
+        "twl"
+      ]
+    },
+    {
+      "station": "调景岭",
+      "lines": [
+        "ktl",
+        "tkl-lohas",
+        "tkl-polam"
+      ]
+    },
+    {
+      "station": "金钟",
+      "lines": [
+        "eal-lokmachau",
+        "eal-lowu",
+        "isl",
+        "sil",
+        "twl"
+      ]
+    },
+    {
+      "station": "钻石山",
+      "lines": [
+        "ktl",
+        "tml"
+      ]
+    },
+    {
+      "station": "青衣",
+      "lines": [
+        "tcl",
+        "ael"
+      ]
+    },
+    {
+      "station": "香港",
+      "lines": [
+        "tcl",
+        "ael"
+      ]
+    },
+    {
+      "station": "鲗鱼涌",
+      "lines": [
+        "isl",
+        "tkl-lohas",
+        "tkl-polam"
+      ]
+    }
+  ]
+}

@@ -6,7 +6,7 @@ import {
 } from "../../src/lib/pk-types";
 import { getStationTarget } from "../../src/lib/typing-engine";
 
-export const QUICK_ROUTE_MIN_CHARS = 240;
+export const QUICK_ROUTE_MIN_CHARS = 220;
 
 export interface QuickRoutePoolEntry {
   city: string;
