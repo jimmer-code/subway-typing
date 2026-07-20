@@ -39,10 +39,17 @@ function setup() {
   };
 }
 
-async function createRun(app: ReturnType<typeof createLeaderboardApp>) {
+async function createRun(
+  app: ReturnType<typeof createLeaderboardApp>,
+  existingCookie?: string
+) {
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+  };
+  if (existingCookie) headers.Cookie = existingCookie;
   const response = await app.request("/api/leaderboard/v1/runs", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers,
     body: JSON.stringify({
       city: "shenzhen",
       lineId: "1",
@@ -51,7 +58,8 @@ async function createRun(app: ReturnType<typeof createLeaderboardApp>) {
     }),
   });
   assert.equal(response.status, 201);
-  const cookie = response.headers.get("set-cookie")?.split(";")[0];
+  const cookie =
+    response.headers.get("set-cookie")?.split(";")[0] ?? existingCookie;
   assert.ok(cookie);
   return {
     cookie,
@@ -92,15 +100,38 @@ function solvePow(challenge: string): string {
   }
 }
 
-function firstStationEvents(): RankedInputEvent[] {
+function stationEvents(stationCount: number): RankedInputEvent[] {
   const line = getLineData("shenzhen", "1");
   assert.ok(line);
-  const target = getStationTarget(line.stations[0], "quanpin", "xiaohe");
-  return [...target].map((value, index) => ({
-    atMs: 1_000 + index * 100,
-    type: "key" as const,
-    value,
-  }));
+  let atMs = 1_000;
+  const events: RankedInputEvent[] = [];
+  for (const station of line.stations.slice(0, stationCount)) {
+    const target = getStationTarget(station, "quanpin", "xiaohe");
+    for (const value of target) {
+      events.push({ atMs, type: "key", value });
+      atMs += 100;
+    }
+  }
+  return events;
+}
+
+function firstStationEvents(): RankedInputEvent[] {
+  return stationEvents(1);
+}
+
+function fullLineEvents(intervalMs: number, startMs = 1_000): RankedInputEvent[] {
+  const line = getLineData("shenzhen", "1");
+  assert.ok(line);
+  let atMs = startMs;
+  const events: RankedInputEvent[] = [];
+  for (const station of line.stations) {
+    const target = getStationTarget(station, "quanpin", "xiaohe");
+    for (const value of target) {
+      events.push({ atMs, type: "key", value });
+      atMs += intervalMs;
+    }
+  }
+  return events;
 }
 
 function adventureEvents(
@@ -142,6 +173,204 @@ function qualifyingAdventureRoute(extraStations = 0): string[] {
 }
 
 describe("leaderboard API", () => {
+  it("protects a result that switches from the human arena to AI with proof of work", async () => {
+    const { app, advance } = setup();
+    const { cookie, run } = await createRun(app);
+    assert.ok(run.powChallenge);
+    advance(60_100);
+
+    const finish = await app.request(
+      `/api/leaderboard/v1/runs/${run.runId}/finish`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Cookie: cookie,
+          "Idempotency-Key": "finish-ai-pow-0001",
+        },
+        body: JSON.stringify({ events: firstStationEvents(), arena: "ai" }),
+      }
+    );
+
+    assert.equal(finish.status, 422);
+    assert.equal(
+      ((await finish.json()) as { error: { code: string } }).error.code,
+      "pow_failed"
+    );
+  });
+
+  it("persists the bot name when a result is submitted to the AI board", async () => {
+    const { app, advance } = setup();
+    const { cookie, run } = await createRun(app);
+    assert.ok(run.powChallenge);
+    advance(60_100);
+
+    const finish = await app.request(
+      `/api/leaderboard/v1/runs/${run.runId}/finish`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Cookie: cookie,
+          "Idempotency-Key": "finish-ai-name-0001",
+        },
+        body: JSON.stringify({
+          events: firstStationEvents(),
+          arena: "ai",
+          botName: "测试机器人",
+          powSolution: solvePow(run.powChallenge),
+        }),
+      }
+    );
+
+    assert.equal(finish.status, 200);
+    const board = await app.request(
+      "/api/leaderboard/v1/entries?arena=ai&city=shenzhen&lineId=1&method=quanpin&period=week&limit=50"
+    );
+    const leaderboard = (await board.json()) as LeaderboardResponse;
+    assert.equal(leaderboard.items[0].botName, "测试机器人");
+  });
+
+  it("claims a better AI result when the player already has a human entry", async () => {
+    const { app, advance } = setup();
+    const first = await createRun(app);
+    advance(60_100);
+    const humanFinish = await app.request(
+      `/api/leaderboard/v1/runs/${first.run.runId}/finish`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Cookie: first.cookie,
+          "Idempotency-Key": "claim-human-old-0001",
+        },
+        body: JSON.stringify({ events: firstStationEvents() }),
+      }
+    );
+    assert.equal(humanFinish.status, 200);
+
+    const second = await createRun(app, first.cookie);
+    assert.ok(second.run.powChallenge);
+    const aiEvents = stationEvents(2);
+    advance(60_100);
+    const aiFinish = await app.request(
+      `/api/leaderboard/v1/runs/${second.run.runId}/finish`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Cookie: second.cookie,
+          "Idempotency-Key": "claim-human-new-0002",
+        },
+        body: JSON.stringify({
+          events: aiEvents,
+          arena: "ai",
+          botName: "误选AI",
+          powSolution: solvePow(second.run.powChallenge),
+        }),
+      }
+    );
+    assert.equal(aiFinish.status, 200);
+
+    const claim = await app.request("/api/leaderboard/v1/me/claim-human", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Cookie: first.cookie,
+      },
+      body: JSON.stringify({
+        mode: "loop",
+        city: "shenzhen",
+        lineId: "1",
+        method: "quanpin",
+        period: "all",
+      }),
+    });
+
+    assert.equal(claim.status, 200);
+    assert.deepEqual(await claim.json(), { moved: 2 });
+
+    const aiBoard = await app.request(
+      "/api/leaderboard/v1/entries?arena=ai&city=shenzhen&lineId=1&method=quanpin&period=week&limit=50"
+    );
+    const humanBoard = await app.request(
+      "/api/leaderboard/v1/entries?city=shenzhen&lineId=1&method=quanpin&period=week&limit=50"
+    );
+    assert.equal(
+      ((await aiBoard.json()) as LeaderboardResponse).totalPlayers,
+      0
+    );
+    assert.equal(
+      ((await humanBoard.json()) as LeaderboardResponse).items[0].score,
+      aiEvents.length
+    );
+  });
+
+  it("redirects an impossible-speed human result to the AI board", async () => {
+    const { app, advance } = setup();
+    const { cookie, run } = await createRun(app);
+    const events = fullLineEvents(10);
+    advance(events.at(-1)!.atMs + 100);
+
+    const finish = await app.request(
+      `/api/leaderboard/v1/runs/${run.runId}/finish`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Cookie: cookie,
+          "Idempotency-Key": "auto-redirect-0001",
+        },
+        body: JSON.stringify({ events }),
+      }
+    );
+
+    assert.equal(finish.status, 200);
+    const result = (await finish.json()) as RankedFinishResult;
+    assert.equal(result.status, "ranked");
+    assert.equal(result.arena, "ai");
+    assert.deepEqual(result.ranks, { week: 1, allTime: 1 });
+
+    const board = await app.request(
+      "/api/leaderboard/v1/entries?arena=ai&city=shenzhen&lineId=1&method=quanpin&period=week&limit=50"
+    );
+    assert.equal(board.status, 200);
+    const leaderboard = (await board.json()) as LeaderboardResponse;
+    assert.equal(leaderboard.totalPlayers, 1);
+  });
+
+  it("quarantines an impossibly fast completion instead of publishing it to AI", async () => {
+    const { app, advance } = setup();
+    const { cookie, run } = await createRun(app);
+    const events = fullLineEvents(1, 1);
+    advance(1_000);
+
+    const finish = await app.request(
+      `/api/leaderboard/v1/runs/${run.runId}/finish`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Cookie: cookie,
+          "Idempotency-Key": "quarantine-fast-0001",
+        },
+        body: JSON.stringify({ events }),
+      }
+    );
+
+    assert.equal(finish.status, 200);
+    const result = (await finish.json()) as RankedFinishResult;
+    assert.equal(result.status, "quarantined");
+    assert.equal(result.arena, "human");
+    assert.deepEqual(result.ranks, { week: null, allTime: null });
+
+    const board = await app.request(
+      "/api/leaderboard/v1/entries?arena=ai&city=shenzhen&lineId=1&method=quanpin&period=week&limit=50"
+    );
+    const leaderboard = (await board.json()) as LeaderboardResponse;
+    assert.equal(leaderboard.totalPlayers, 0);
+  });
+
   it("replays events server-side, ranks the result, and ignores forged score fields", async () => {
     const { app, advance } = setup();
     const { cookie, run } = await createRun(app);

@@ -597,7 +597,7 @@ export function quanpinToShuangpin(
     : splitSyllables(pinyin);
   return parts
     .map((s) => {
-      if (/^\d+$/.test(s)) return s;
+      if (/^(?:\d+|[a-z]\d+)$/.test(s)) return s;
       // 地铁罗马字特例：管庄 Guaanzhuang 多一个 a，双拼仍按 guan
       if (s === "guaan") return syllableToShuangpin("guan", scheme);
       return syllableToShuangpin(s, scheme);

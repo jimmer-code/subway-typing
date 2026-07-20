@@ -61,6 +61,15 @@ export type RankedSubmissionState =
   | { status: "accepted"; result: RankedFinishResult }
   | { status: "error"; message: string };
 
+export function leaderboardArena(
+  selectedArena: Arena,
+  submission?: RankedSubmissionState
+): Arena {
+  return submission?.status === "accepted"
+    ? submission.result.arena
+    : selectedArena;
+}
+
 export interface LeaderboardEntry {
   rank: number;
   nickname: string;

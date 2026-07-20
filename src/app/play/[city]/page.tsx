@@ -12,13 +12,14 @@ import {
   type FormEvent,
 } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { getCityData, searchStations } from "@/lib/metro-data";
+import { CITY_ORDER, getCityData, searchStations } from "@/lib/metro-data";
 import {
   unlockStation,
   recordPlayResult,
   clearLine,
   getSettings,
   getClearedLineIds,
+  setSelectedCity,
 } from "@/lib/storage";
 import {
   createRankedRun,
@@ -46,11 +47,12 @@ import type {
   ShuangpinScheme,
   CityMapScene,
 } from "@/lib/types";
-import type {
-  Arena,
-  RankedInputEvent,
-  RankedRun,
-  RankedSubmissionState,
+import {
+  leaderboardArena,
+  type Arena,
+  type RankedInputEvent,
+  type RankedRun,
+  type RankedSubmissionState,
 } from "@/lib/leaderboard-types";
 
 /** 本次站点序列是否覆盖整条线路（正序或逆序） */
@@ -323,7 +325,10 @@ function PlayPageInner({ city }: { city: string }) {
       );
       setRankedSubmission({ status: "accepted", result });
       const leaderboardQuery = new URLSearchParams({
-        arena: selectedArena,
+        arena: leaderboardArena(selectedArena, {
+          status: "accepted",
+          result,
+        }),
         mode: rankedRun.mode,
         method: rankedInputMethod ?? getSettings().inputMethod,
         period: "week",
@@ -441,6 +446,11 @@ function PlayPageInner({ city }: { city: string }) {
       mode={gameMode}
       onStart={startGame}
       onBack={() => router.push("/")}
+      onCityChange={(nextCity) => {
+        if (nextCity === city) return;
+        setSelectedCity(nextCity);
+        router.push(`/play/${nextCity}?mode=${gameMode}`);
+      }}
       startingLineId={startingLineId}
       inputMethod={setupInput.method}
       shuangpinScheme={setupInput.scheme}
@@ -467,11 +477,37 @@ export default function PlayPage({
   );
 }
 
+function RouteCityPicker({
+  city,
+  onCityChange,
+}: {
+  city: string;
+  onCityChange: (city: string) => void;
+}) {
+  return (
+    <label className="route-city-picker">
+      <span>城市</span>
+      <select
+        value={city}
+        onChange={(event) => onCityChange(event.target.value)}
+        aria-label="选择城市"
+      >
+        {CITY_ORDER.map((item) => (
+          <option key={item.id} value={item.id}>
+            {item.name}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
 function ModeSetup({
   cityData,
   mode,
   onStart,
   onBack,
+  onCityChange,
   startingLineId,
   inputMethod,
   shuangpinScheme,
@@ -485,6 +521,7 @@ function ModeSetup({
     lineId?: string
   ) => void | Promise<void>;
   onBack: () => void;
+  onCityChange: (city: string) => void;
   startingLineId: string | null;
   inputMethod: InputMethod;
   shuangpinScheme: ShuangpinScheme;
@@ -512,6 +549,7 @@ function ModeSetup({
         cityData={cityData}
         onStart={onStart}
         onBack={onBack}
+        onCityChange={onCityChange}
         inputMethod={inputMethod}
         shuangpinScheme={shuangpinScheme}
       />
@@ -520,13 +558,29 @@ function ModeSetup({
 
   if (mode === "loop") {
     return (
-      <div className="mode-setup-page flex flex-col items-center justify-center">
-        <div className="mode-setup-card">
-          <h2 className="text-2xl font-bold mb-2 text-center">{modeTitles[mode]}</h2>
-          <p className="text-sm text-[var(--muted)] text-center mb-6">{modeDescs[mode]}</p>
+      <div className="mode-setup-page route-setup-page">
+        <section className="route-setup-shell animate-fade-in">
+          <header className="route-setup-topbar">
+            <button type="button" className="auth-btn" onClick={onBack}>
+              ← 返回首页
+            </button>
+            <strong>{modeTitles[mode]}</strong>
+            <RouteCityPicker
+              city={cityData.cityPinyin}
+              onCityChange={onCityChange}
+            />
+          </header>
 
-          <div className="space-y-2">
-            <p className="text-sm font-bold text-[var(--fg)] mb-2">选择线路</p>
+          <div className="route-setup-content">
+            <div className="route-setup-intro">
+              <h2>选择城市与线路</h2>
+              <p>
+                {cityData.city}共 {cityData.lines.length} 条可玩线路，
+                {modeDescs[mode]}
+              </p>
+            </div>
+
+            <div className="route-line-grid">
             {cityData.lines.map((l) => (
               <button
                 key={l.id}
@@ -536,7 +590,12 @@ function ModeSetup({
                   const stations = [...l.stations];
                   void onStart(stations, l.color, l.name, l.id);
                 }}
-                className="mode-line-btn"
+                className="mode-line-btn route-line-card"
+                style={
+                  {
+                    ["--line-color" as string]: l.color,
+                  } as CSSProperties
+                }
               >
                 <span
                   className="line-badge flex-shrink-0"
@@ -557,15 +616,9 @@ function ModeSetup({
                 </svg>
               </button>
             ))}
+            </div>
           </div>
-
-          <button
-            onClick={onBack}
-            className="mt-6 w-full py-3 rounded-xl glass-panel border border-[var(--border-color)] text-[var(--muted)] hover:text-[var(--fg)] transition-colors"
-          >
-            ← 返回首页
-          </button>
-        </div>
+        </section>
       </div>
     );
   }
@@ -624,12 +677,14 @@ function AdventureSetup({
   cityData,
   onStart,
   onBack,
+  onCityChange,
   inputMethod,
   shuangpinScheme,
 }: {
   cityData: CityData;
   onStart: (stations: Station[], color: string, name: string, lineId?: string) => void;
   onBack: () => void;
+  onCityChange: (city: string) => void;
   inputMethod: InputMethod;
   shuangpinScheme: ShuangpinScheme;
 }) {
@@ -651,6 +706,13 @@ function AdventureSetup({
 
   useEffect(() => {
     setClearedLineIds(getClearedLineIds(cityData.cityPinyin));
+  }, [cityData.cityPinyin]);
+
+  useEffect(() => {
+    setTab("line");
+    setQuery("");
+    setPicked(null);
+    setSelectedLineId(null);
   }, [cityData.cityPinyin]);
 
   const clearedSet = useMemo(
@@ -723,59 +785,23 @@ function AdventureSetup({
       : "← 返回（ESC）";
 
   return (
-    <div
-      className="mode-setup-page"
-      style={{
-        position: "fixed",
-        inset: 0,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: 16,
-        background: "var(--scene-bg)",
-      }}
-    >
-      <div
-        className="animate-fade-in"
-        style={{
-          width: "min(520px, 100%)",
-          borderRadius: 20,
-          border: "1px solid var(--surface-border)",
-          background: "var(--surface)",
-          boxShadow: "0 24px 64px rgba(7,17,31,0.18)",
-          overflow: "hidden",
-          maxHeight: "min(90dvh, 720px)",
-          display: "flex",
-          flexDirection: "column",
-        }}
-      >
+    <div className="mode-setup-page route-setup-page">
+      <section className="route-setup-shell animate-fade-in">
         {/* 顶栏 */}
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            padding: "14px 16px",
-            borderBottom: "1px solid var(--surface-border)",
-            flexShrink: 0,
-          }}
-        >
+        <header className="route-setup-topbar">
           <button
             type="button"
             onClick={goBack}
             className="auth-btn"
-            style={{ padding: "6px 12px" }}
           >
             {backLabel}
           </button>
-          <span
-            className="font-display"
-            style={{ fontWeight: 900, fontSize: 14, color: "var(--text)" }}
-          >
-            自由模式
-          </span>
-          <span style={{ width: 88 }} />
-        </div>
+          <strong>自由模式</strong>
+          <RouteCityPicker
+            city={cityData.cityPinyin}
+            onCityChange={onCityChange}
+          />
+        </header>
 
         {/* —— 选中站：选线路方向 —— */}
         {picked ? (
@@ -1021,16 +1047,7 @@ function AdventureSetup({
           </div>
         ) : (
           /* —— 入口：搜索 or 选线路 —— */
-          <div
-            style={{
-              padding: 16,
-              overflowY: "auto",
-              flex: 1,
-              minHeight: 0,
-              display: "flex",
-              flexDirection: "column",
-            }}
-          >
+          <div className="route-setup-content">
             <h2
               className="font-display"
               style={{
@@ -1103,17 +1120,7 @@ function AdventureSetup({
             </div>
 
             {tab === "line" ? (
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "1fr 1fr",
-                  gap: 8,
-                  overflowY: "auto",
-                  minHeight: 0,
-                  flex: 1,
-                  alignContent: "start",
-                }}
-              >
+              <div className="route-line-grid adventure-route-grid">
                 {cityData.lines.map((line) => {
                   const first = line.stations[0];
                   const last = line.stations[line.stations.length - 1];
@@ -1123,7 +1130,7 @@ function AdventureSetup({
                       key={line.id}
                       type="button"
                       onClick={() => setSelectedLineId(line.id)}
-                      className={`mode-line-btn adventure-line-card${lit ? " is-cleared" : ""}`}
+                      className={`mode-line-btn route-line-card adventure-line-card${lit ? " is-cleared" : ""}`}
                       style={
                         {
                           marginBottom: 0,
@@ -1291,7 +1298,7 @@ function AdventureSetup({
             )}
           </div>
         )}
-      </div>
+      </section>
     </div>
   );
 }

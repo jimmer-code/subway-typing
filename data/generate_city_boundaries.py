@@ -9,6 +9,7 @@ its hand-tuned OSM outline and is intentionally not generated here.
 
 from __future__ import annotations
 
+import argparse
 import json
 import math
 import urllib.request
@@ -31,6 +32,8 @@ CITY_ADCODES = {
     "changsha": "430100",
     "qingdao": "370200",
     "wuhan": "420100",
+    "jinan": "370100",
+    "shijiazhuang": "130100",
 }
 
 OUTLINE_TO_METRO_RATIO = 1.34
@@ -188,16 +191,34 @@ def build_city(city_id: str, adcode: str) -> dict:
     return {"polygons": polygons, "source": source}
 
 
-def main() -> None:
+def generate_boundaries(
+    city_ids: tuple[str, ...], output_path: Path = OUT_PATH
+) -> dict:
     result = {}
-    for city_id, adcode in CITY_ADCODES.items():
+    if set(city_ids) != set(CITY_ADCODES) and output_path.exists():
+        result = json.loads(output_path.read_text(encoding="utf-8"))
+    for city_id in city_ids:
+        adcode = CITY_ADCODES[city_id]
         print(f"Generating {city_id} boundary...")
         result[city_id] = build_city(city_id, adcode)
-    OUT_PATH.write_text(
+    output_path.write_text(
         json.dumps(result, ensure_ascii=False, separators=(",", ":")),
         encoding="utf-8",
     )
-    print(f"Wrote {OUT_PATH} ({OUT_PATH.stat().st_size / 1024:.1f} KiB)")
+    print(f"Wrote {output_path} ({output_path.stat().st_size / 1024:.1f} KiB)")
+    return result
+
+
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--city",
+        action="append",
+        choices=tuple(CITY_ADCODES),
+        help="Generate only the selected city and preserve existing boundaries",
+    )
+    args = parser.parse_args(argv)
+    generate_boundaries(tuple(args.city or CITY_ADCODES))
 
 
 if __name__ == "__main__":

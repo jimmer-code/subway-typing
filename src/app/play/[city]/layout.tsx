@@ -1,18 +1,7 @@
+import { CITY_ORDER } from "@/lib/metro-data";
+
 export function generateStaticParams() {
-  return [
-    { city: "shenzhen" },
-    { city: "beijing" },
-    { city: "shanghai" },
-    { city: "guangzhou" },
-    { city: "chengdu" },
-    { city: "xian" },
-    { city: "chongqing" },
-    { city: "nanjing" },
-    { city: "hangzhou" },
-    { city: "changsha" },
-    { city: "qingdao" },
-    { city: "wuhan" },
-  ];
+  return CITY_ORDER.map(({ id }) => ({ city: id }));
 }
 
 export default function PlayCityLayout({

@@ -44,6 +44,8 @@ OVERPASS_ENDPOINTS = (
     "https://overpass.kumi.systems/api/interpreter",
     "https://overpass-api.de/api/interpreter",
 )
+OVERPASS_PREFERENCE_PATH = CACHE_DIR / "overpass-preferred.txt"
+DEFAULT_OVERPASS_REQUEST_TIMEOUT = 60.0
 
 CITY_SCENE_CONFIG = {
     "shenzhen": {
@@ -204,6 +206,36 @@ CITY_SCENE_CONFIG = {
             ("天河机场", "天河机场", "airport"),
         ),
     },
+    "jinan": {
+        # Explicit here so Jinan map geometry does not depend on the legacy
+        # OSM station-data generator's supported-city registry.
+        "bbox": (36.45, 116.65, 37.10, 117.60),
+        "water": "黄河|小清河|大寺河|玉符河|徒骇河",
+        "roads": "二环|三环|绕城|经十路|工业北路|济广|京台|济乐",
+        "landmarks": (
+            ("济南西站", "济南西站", "rail"),
+            ("济南站北", "济南站", "rail"),
+            ("济南东站", "济南东站", "rail"),
+            ("奥体中心", "奥体中心", "district"),
+            ("千佛山", "千佛山", "district"),
+            ("机场南", "济南机场", "airport"),
+            ("山东大学", "山东大学", "district"),
+        ),
+    },
+    "shijiazhuang": {
+        "bbox": (37.85, 114.25, 38.28, 114.82),
+        "water": "滹沱河|太平河|民心河|石津灌渠",
+        "roads": "二环|三环|绕城|新元|京港澳|裕华|槐安|和平",
+        "landmarks": (
+            ("北国商城", "北国商城", "center"),
+            ("博物院", "河北博物院", "district"),
+            ("新百广场", "新百广场", "district"),
+            ("石家庄站", "石家庄站", "rail"),
+            ("石家庄东站", "石家庄东站", "rail"),
+            ("会展中心", "会展中心", "district"),
+            ("园博园", "园博园", "district"),
+        ),
+    },
 }
 
 SUPPORTED_CITIES = tuple(CITY_SCENE_CONFIG)
@@ -220,17 +252,49 @@ MAX_LINE_STRAIGHT_FALLBACK_RATIO = 0.2
 NUMBER_PATTERN = r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?"
 
 
-def overpass(query: str) -> dict:
+def ordered_overpass_endpoints(
+    *,
+    explicit_endpoint: str | None = None,
+    preference_path: Path = OVERPASS_PREFERENCE_PATH,
+) -> tuple[str, ...]:
+    """Order mirrors by operator override, then the last known success."""
+
+    remembered_endpoint = ""
+    try:
+        remembered_endpoint = preference_path.read_text(encoding="utf-8").strip()
+    except OSError:
+        pass
+
+    candidates = (
+        explicit_endpoint or os.environ.get("OSM_OVERPASS_ENDPOINT"),
+        remembered_endpoint,
+        *OVERPASS_ENDPOINTS,
+    )
+    return tuple(dict.fromkeys(endpoint for endpoint in candidates if endpoint))
+
+
+def overpass(
+    query: str,
+    *,
+    preference_path: Path = OVERPASS_PREFERENCE_PATH,
+    request_timeout: float | None = None,
+) -> dict:
     encoded = urllib.parse.urlencode({"data": query}).encode()
     errors: list[str] = []
-    preferred_endpoint = os.environ.get("OSM_OVERPASS_ENDPOINT")
-    endpoints = (
-        (preferred_endpoint,) + tuple(
-            endpoint for endpoint in OVERPASS_ENDPOINTS if endpoint != preferred_endpoint
-        )
-        if preferred_endpoint
-        else OVERPASS_ENDPOINTS
-    )
+    if request_timeout is None:
+        raw_timeout = os.environ.get("OSM_OVERPASS_TIMEOUT")
+        try:
+            request_timeout = (
+                float(raw_timeout)
+                if raw_timeout is not None
+                else DEFAULT_OVERPASS_REQUEST_TIMEOUT
+            )
+        except ValueError as error:
+            raise ValueError("OSM_OVERPASS_TIMEOUT must be a number") from error
+        if request_timeout <= 0:
+            raise ValueError("OSM_OVERPASS_TIMEOUT must be greater than zero")
+
+    endpoints = ordered_overpass_endpoints(preference_path=preference_path)
     for endpoint in endpoints:
         try:
             print(f"  querying {urllib.parse.urlparse(endpoint).netloc}...", flush=True)
@@ -240,11 +304,19 @@ def overpass(query: str) -> dict:
                 headers={"User-Agent": "subway-typing-map-scene/1.0"},
                 method="POST",
             )
-            with urllib.request.urlopen(request, timeout=150) as response:
-                return json.loads(response.read())
+            with urllib.request.urlopen(request, timeout=request_timeout) as response:
+                payload = json.loads(response.read())
         except Exception as error:  # pragma: no cover - network fallback
             errors.append(f"{endpoint}: {error}")
             print(f"  endpoint failed: {error}", flush=True)
+            continue
+        try:
+            preference_path.parent.mkdir(parents=True, exist_ok=True)
+            preference_path.write_text(endpoint, encoding="utf-8")
+        except OSError as error:  # Preference is only a performance hint.
+            print(f"  could not remember endpoint: {error}", flush=True)
+        print(f"  using {urllib.parse.urlparse(endpoint).netloc}", flush=True)
+        return payload
     raise RuntimeError("Overpass failed:\n" + "\n".join(errors))
 
 
@@ -667,6 +739,8 @@ def scene_line_identity(city: str, tags: dict) -> str:
             and ("支线" in name or re.search(r"\b6B\b", name, re.I))
         ):
             return "6B"
+    if city == "jinan" and "济阳" in name:
+        return "jiyang"
     return line_id
 
 
@@ -840,6 +914,23 @@ def polyline_length(points: list[tuple[float, float]]) -> float:
     return sum(math.dist(first, second) for first, second in zip(points, points[1:]))
 
 
+def named_route_snap_limit(stations: list[tuple[float, float]]) -> float:
+    """Scale station-to-track tolerance for geographically compact networks."""
+
+    legs = sorted(
+        math.dist(first, second)
+        for first, second in zip(stations, stations[1:])
+        if first != second
+    )
+    if not legs:
+        return MAX_NAMED_ROUTE_SNAP
+    median_leg = legs[len(legs) // 2]
+    return min(
+        MAX_RUNTIME_ROUTE_SNAP,
+        max(MAX_NAMED_ROUTE_SNAP, median_leg * 0.55),
+    )
+
+
 def anchor_route_points(
     points: list[tuple[float, float]],
     start: tuple[float, float],
@@ -923,6 +1014,7 @@ def build_line_segments(
     project,
 ) -> tuple[list[str], dict]:
     stations = [(station["x"], station["y"]) for station in line["stations"]]
+    named_snap_limit = named_route_snap_limit(stations)
     osm_stations = projected_relation_stations(
         city, relations, nodes, ways, project
     )
@@ -934,7 +1026,7 @@ def build_line_segments(
         station_targets.append(osm_point or runtime_point)
         named_station_flags.append(osm_point is not None)
         snap_limits.append(
-            MAX_NAMED_ROUTE_SNAP if osm_point else MAX_RUNTIME_ROUTE_SNAP
+            named_snap_limit if osm_point else MAX_RUNTIME_ROUTE_SNAP
         )
     adjacency, coordinates = build_graph(relations, ways, project)
     components = connected_components(adjacency)

@@ -7,6 +7,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 
 DATA_DIR = Path(__file__).resolve().parent
@@ -83,6 +84,20 @@ class RelationStationMatchTests(unittest.TestCase):
         # runtime metro data follows the same normalized naming convention.
         self.runtime_station_names = {"本城一", "本城二", "本城终点"}
 
+    def test_jinan_scene_generation_has_its_own_explicit_bbox(self) -> None:
+        self.assertIn("jinan", scenes.SUPPORTED_CITIES)
+        self.assertEqual(
+            (36.45, 116.65, 37.10, 117.60),
+            scenes.city_bbox("jinan"),
+        )
+
+    def test_shijiazhuang_scene_covers_the_amap_station_extent(self) -> None:
+        self.assertIn("shijiazhuang", scenes.SUPPORTED_CITIES)
+        self.assertEqual(
+            (37.85, 114.25, 38.28, 114.82),
+            scenes.city_bbox("shijiazhuang"),
+        )
+
     def test_relation_match_requires_two_runtime_station_names(self) -> None:
         self.assertTrue(
             scenes.relation_station_match(
@@ -118,6 +133,108 @@ class RelationStationMatchTests(unittest.TestCase):
         )
 
 
+class OverpassEndpointSelectionTests(unittest.TestCase):
+    def test_explicit_then_last_successful_endpoint_are_tried_first(self) -> None:
+        explicit_endpoint = "https://overpass.example.test/api/interpreter"
+        remembered_endpoint = scenes.OVERPASS_ENDPOINTS[1]
+
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            preference_path = Path(temporary_directory) / "preferred.txt"
+            preference_path.write_text(remembered_endpoint, encoding="utf-8")
+
+            endpoints = scenes.ordered_overpass_endpoints(
+                explicit_endpoint=explicit_endpoint,
+                preference_path=preference_path,
+            )
+
+        self.assertEqual(explicit_endpoint, endpoints[0])
+        self.assertEqual(remembered_endpoint, endpoints[1])
+        self.assertEqual(len(endpoints), len(set(endpoints)))
+        self.assertEqual(
+            set(scenes.OVERPASS_ENDPOINTS) | {explicit_endpoint},
+            set(endpoints),
+        )
+
+    def test_successful_fallback_is_remembered_for_the_next_query(self) -> None:
+        calls: list[tuple[str, float]] = []
+
+        class Response:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_args):
+                return None
+
+            def read(self) -> bytes:
+                return b'{"elements":[]}'
+
+        def urlopen(request, timeout):
+            calls.append((request.full_url, timeout))
+            if len(calls) == 1:
+                raise TimeoutError("mirror unavailable")
+            return Response()
+
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            preference_path = Path(temporary_directory) / "preferred.txt"
+            with (
+                mock.patch.object(scenes.urllib.request, "urlopen", side_effect=urlopen),
+                mock.patch.dict(scenes.os.environ, {}, clear=True),
+            ):
+                payload = scenes.overpass(
+                    "[out:json];node(0,0,1,1);out;",
+                    preference_path=preference_path,
+                    request_timeout=12,
+                )
+
+            remembered_endpoint = preference_path.read_text(encoding="utf-8")
+
+        self.assertEqual({"elements": []}, payload)
+        self.assertEqual(
+            [
+                (scenes.OVERPASS_ENDPOINTS[0], 12),
+                (scenes.OVERPASS_ENDPOINTS[1], 12),
+            ],
+            calls,
+        )
+        self.assertEqual(scenes.OVERPASS_ENDPOINTS[1], remembered_endpoint)
+
+    def test_cache_write_failure_does_not_repeat_a_successful_query(self) -> None:
+        calls = 0
+
+        class Response:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_args):
+                return None
+
+            def read(self) -> bytes:
+                return b'{"elements":[]}'
+
+        def urlopen(_request, timeout):
+            nonlocal calls
+            calls += 1
+            self.assertEqual(12, timeout)
+            return Response()
+
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            blocked_parent = Path(temporary_directory) / "not-a-directory"
+            blocked_parent.write_text("file", encoding="utf-8")
+            preference_path = blocked_parent / "preferred.txt"
+            with (
+                mock.patch.object(scenes.urllib.request, "urlopen", side_effect=urlopen),
+                mock.patch.dict(scenes.os.environ, {}, clear=True),
+            ):
+                payload = scenes.overpass(
+                    "[out:json];node(0,0,1,1);out;",
+                    preference_path=preference_path,
+                    request_timeout=12,
+                )
+
+        self.assertEqual({"elements": []}, payload)
+        self.assertEqual(1, calls)
+
+
 class BuildGraphTests(unittest.TestCase):
     def test_platform_member_and_platform_way_are_excluded(self) -> None:
         relation = {
@@ -141,6 +258,22 @@ class BuildGraphTests(unittest.TestCase):
         self.assertEqual({1, 2}, set(adjacency))
         self.assertEqual([(2, math.dist(coordinates[1], coordinates[2]))], adjacency[1])
         self.assertEqual([(1, math.dist(coordinates[1], coordinates[2]))], adjacency[2])
+
+
+class RouteSnapLimitTests(unittest.TestCase):
+    def test_named_station_snap_limit_scales_for_compact_city_maps(self) -> None:
+        self.assertEqual(
+            297.0,
+            scenes.named_route_snap_limit([(0.0, 0.0), (540.0, 0.0)]),
+        )
+        self.assertEqual(
+            scenes.MAX_NAMED_ROUTE_SNAP,
+            scenes.named_route_snap_limit([(0.0, 0.0), (100.0, 0.0)]),
+        )
+        self.assertEqual(
+            scenes.MAX_RUNTIME_ROUTE_SNAP,
+            scenes.named_route_snap_limit([(0.0, 0.0), (1_000.0, 0.0)]),
+        )
 
 
 class AnchorRoutePointsTests(unittest.TestCase):

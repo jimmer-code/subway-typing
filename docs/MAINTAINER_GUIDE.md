@@ -1,21 +1,22 @@
 # subway-typing 项目维护指南
 
-更新日期：2026-07-16
+更新日期：2026-07-17
 
 这份文档面向第一次接手仓库的维护者或 AI。读完后应当能够理解现有功能，定位修改范围，在本地验证，并通过正式流程发布而不破坏排行榜数据。
 
 ## 1. 产品现状
 
-subway-typing 是一个以中国城市地铁线路为场景的站名打字游戏。当前版本支持深圳、北京、上海、广州、成都、西安、重庆、南京、杭州、长沙、青岛和武汉十二个城市、三种输入方式和两种已开放玩法。
+subway-typing 是一个以中国城市地铁线路为场景的站名打字游戏。当前版本支持深圳、北京、上海、广州、成都、西安、重庆、南京、杭州、长沙、青岛、武汉、济南和石家庄十四个城市、三种输入方式、两种单机玩法，以及已上线的 1:1 联机对战。
 
 ### 页面与职责
 
 | 页面 | 职责 |
 | --- | --- |
-| 首页 | 切换城市、输入方式、双拼方案和主题；以「限时挑战 / 自由模式」作为两个同级入口；用真实站点坐标与居中的城市边界展示全城线路及通关点亮状态 |
-| 游戏准备页 | 为自由模式（adventure）选择线路、出发站和方向；为限时挑战（loop）选择线路。自由模式准备页会读取本地通关线路，用金色 ✦ 与简短文案展示「已点亮」进度，不与排行榜混用 |
-| 游戏页 | 展示当前站名、拼音或汉字输入目标、连续巡航地图、计时和输入反馈；须显式点「开始」或按 Space 后才计时与收键；站牌旁有「拼写有误？」入口；站牌不重复展示分词拼音；列车沿正北朝上的 OSM 真实轨道曲线行进，位置与「开往 · 当前输入站」对齐 |
+| 首页 | 切换城市、输入方式、双拼方案和主题；以「自由模式 / 限时挑战 / 联机对战」作为三个同级入口；用真实站点坐标与居中的城市边界展示全城线路及通关点亮状态 |
+| 游戏准备页 | 在同一个界面选择城市与线路；自由模式（adventure）还可选择出发站和方向，限时挑战（loop）直接从所选线路开局。自由模式准备页会读取本地通关线路，用金色 ✦ 与简短文案展示「已点亮」进度，不与排行榜混用 |
+| 游戏页 | 展示当前站名、拼音或汉字输入目标、连续巡航地图、计时和输入反馈；须显式点「开始」或按 Space 后才计时与收键；顶部模式标签下方有「拼写有误？」入口；站牌不重复展示分词拼音；列车沿正北朝上的 OSM 真实轨道曲线行进，位置与「开往 · 当前输入站」对齐；矮视口（软键盘弹起或横屏）由 `visualViewport.height ≤ 520` 且视口宽度 ≤ 720 触发紧凑对战态：隐藏顶部票卡、PK 时对手与计时合并为一条、站牌去色带瘦身，中部让给地图——只收缩输入条上方元素，底部输入条位置不动，不触碰输入焦点。判定用 visualViewport 而非 max-height 媒体查询，是因为 iOS Safari（WebKit）未实现 `interactive-widget`，键盘弹起时布局视口不缩、媒体查询不命中，但 visualViewport.height 会真实缩小；安卓 Chrome 在 resizes-content 下两者同步缩小，同一判定兼容两端 |
 | 结算页 | 展示本地成绩，允许重开、返回首页或主动发榜 |
+| 1:1 PK 页 | 创建房间时在同一区域选择比赛城市与线路（切换比赛城市只更新本地表单并联动线路列表，不跳转路由，避免好友对战视图被重置）；等待页采用居中的房间信息层级，路线规则、配对码、复制邀请与有效期清晰分组；配对码和复制按钮都有明确的指针、按压和键盘焦点状态，复制写入「【地铁打字】1 对 1 PK 邀请 + 带 `?code=` 直达 URL」的短文案，并用自动消失的通知浮层反馈结果；房主会看到以服务端 TTL 为准的 10 分钟配对码有效期倒计时；好友打开链接后直接进入自动填码的加入界面；房主冻结线路和输入规则，双方准备后同步倒计时；比赛中在地图显示对手幽灵车和离屏方位，结算首屏突出「你赢了 / 你输了 / 平局」、判胜差距与双方成绩对照 |
 | 线路页 | 查看城市线路和站点 |
 | 排行榜页 | 切换城市、环线/冒险/AI 榜、输入方式、本周/总榜，并修改匿名昵称；人榜超速成绩会进入 AI 榜，WPM ≤ 600 时可主动认领回人榜 |
 
@@ -25,6 +26,8 @@ subway-typing 是一个以中国城市地铁线路为场景的站名打字游戏
 
 限时挑战（内部模式名 `loop`）固定 60 秒。玩家选择一条线路，在时间内尽可能完成更多站点。
 
+1:1 PK 复用限时挑战的 60 秒玩法，但属于独立的娱乐局：只允许两人、双方使用完全相同的城市/线路/输入方式/双拼方案。入口分两种：「快速匹配」进入全拼公共 FIFO 队列，服务端原子配对后随机城市和合格线路（全线全拼目标字符 ≥240），双方 20 秒内确认准备，一方未准备或断线时守约玩家自动回到队首；「好友对战」沿用 6 位配对码邀请，房主冻结线路和输入规则。PK 结果只在内存房间内汇总，不写本地通关状态，不创建排位局，也不进入排行榜。MVP 断线即结束本局，不支持续局、观战、跨输入方式匹配或多实例房间同步；快速匹配第一版统一全拼，不按技能分或地区分池。
+
 随机模式、区间指定和一线贯通仍是未开放入口，不应在文档或 UI 中描述为可用功能。
 
 ### 输入规则
@@ -32,6 +35,7 @@ subway-typing 是一个以中国城市地铁线路为场景的站名打字游戏
 - 全拼和双拼只接受正确的下一个键；错键不写入已输入内容，只触发错误反馈。
 - 错误状态下按退格只清除错误反馈，不删除已经正确输入的字符。
 - 汉字模式依赖系统 IME，通过隐藏输入框接收上屏文本。
+- 游戏输入框在所有设备上都保留 `inputmode="text"`。「轻点打开键盘」入口按浏览器平台身份展示：Android、iPhone/iPad 和其他明确的移动 UA 显示；Windows、macOS 和 Linux 桌面浏览器保持桌面输入界面。iPadOS 会用 `MacIntel/Macintosh + maxTouchPoints` 兼容其桌面式 UA。视口宽度、`any-pointer`、`hover` 或单独的 `maxTouchPoints` 都不能作为移动平台判断条件，避免 Windows Chrome 等桌面环境误显示移动入口。
 - 站名中的数字在所有输入方式中都可输入。
 - **装饰标点不参与输入**：站名展示可保留间隔号、括号、顿号等（如「一大会址·黄陂南路」），但 `typing-engine` 的 `stripStationNameForInput` 会从汉字目标串中去掉这类符号，只保留汉字 / 数字 / 字母（字母统一小写）。客户端生成目标与服务端重放共用同一函数，改剥离规则会影响匹配与计分，必要时须升级规则版本。
 - WPM 口径是每分钟正确按键数，不采用英文打字常见的除以 5 口径。
@@ -39,7 +43,7 @@ subway-typing 是一个以中国城市地铁线路为场景的站名打字游戏
 
 ### 开局门闩
 
-进入游戏页后处于「待开始」：地图与站牌可见，**不计时、不接收输入轨迹**。玩家点击「开始」按钮，或在未开局时按 Space / Enter，才进入计时与输入。按钮文案为「开始 / Space」。换局或重开会再次回到待开始。上报拼写弹窗打开时不处理游戏键位。
+进入游戏页后处于「待开始」：地图与站牌可见，**不计时、不接收输入轨迹**。玩家点击「开始」按钮，或在未开局时按 Space / Enter，才进入计时与输入。按钮文案为「开始 / Space」。移动端必须在「开始」点击的同步调用栈内聚焦真实输入框；不要把首次 `focus()` 放进 `requestAnimationFrame`、Promise 或定时器，否则 iOS/WebView 会因失去用户手势而拒绝弹出软键盘。换局或重开会再次回到待开始。上报拼写弹窗打开时不处理游戏键位。PK 由服务端倒计时自动开局，无法依赖程序化聚焦强行拉起 iOS 键盘，因此比赛界面必须保留用户可直接点击的软键盘入口。
 
 ## 2. 一局游戏的数据流
 
@@ -69,21 +73,42 @@ subway-typing 是一个以中国城市地铁线路为场景的站名打字游戏
 
 如果创建排位局或提交失败，游戏和本地成绩不受影响。只有成功提交并通过服务端验证的成绩会进入公开榜单。
 
+1:1 PK 使用另一条不涉及排行榜的数据流：
+
+```text
+房主创建 6 位配对码 → 加入者用配对码进入
+  ↓
+双方准备 → sidecar 下发同一 matchId 和 3 秒倒计时
+  ↓
+TypingGame 自动开局 → 每名玩家最多 5 Hz 上报进度快照
+  ↓
+sidecar 只把最新进度转发给对手
+  ↓
+MetroMap 将站点索引和目标输入比例换算为旅程坐标，以 rAF 平滑幽灵车；离开安全视口后显示方向和站距
+  ↓
+双方提交客户端娱乐局结算 → sidecar 按 score / accuracy / stations 判胜负
+  ↓
+两端收到同一 match_result；不写 SQLite、不触碰排行榜
+```
+
 ## 3. 代码模块地图
 
 | 模块 | 维护内容 |
 | --- | --- |
 | Home page 与 `HomeCanvas` | 首页状态、城市切换、地图背景和通关线路点亮 |
 | Play page | 玩法准备（含冒险通关 ✦）、排位局创建、昵称弹窗、发榜和成功后的排行榜跳转 |
-| `TypingGame` | 游戏状态机、`gameStarted` 门闩、输入采集、地图联动、统计与结算、站牌旁拼写上报入口 |
+| PK page、`pk-client` 与 `pk-types` | 配对大厅（快速匹配 + 好友对战双入口）、排队/准备倒计时、WebSocket 客户端、共享协议、同步倒计时、对手进度和娱乐局结算 |
+| `TypingGame` | 游戏状态机、`gameStarted` 门闩、输入采集、地图联动、统计与结算、站牌旁拼写上报入口；PK 可用服务端开始键自动开局并以 5 Hz 输出进度、接收对手快照 |
 | `SpellingReportDialog` | 拼写反馈弹窗（portal 到 `document.body`），建议写法必填 |
-| `MetroMap`、`map-path` 与 `map-scene-loader` | 游玩地图相机、真实轨道/直线降级、列车沿线采样（与当前输入站对齐）、单城场景按需加载、城市语境图层和屏幕标签 |
+| `MetroMap`、`map-path` 与 `map-scene-loader` | 游玩地图相机、真实轨道/直线降级、列车沿线采样（与当前输入站对齐）、PK 幽灵车平滑和离屏提示、单城场景按需加载、城市语境图层和屏幕标签 |
 | `typing-engine` | 目标串生成（含装饰标点剥离）、按键匹配、退格、汉字上屏和基础统计 |
 | `shuangpin` | 六套双拼映射与方案名称 |
 | `storage` | localStorage 设置、解锁、`clearLine` / `getClearedLineIds` 通关和本地成绩 |
 | `metro-data` 与城市 JSON | 城市、线路、站序、坐标、线路色和拼音数据 |
 | leaderboard client/types | 前端 API 客户端、共享请求和响应类型、规则版本 |
 | leaderboard server | Hono 路由、匿名身份、限流、榜单查询和写入、拼写上报、AI 榜认领 |
+| `server/pk` | WebSocket Origin 校验、1:1 内存房间、准备/倒计时/进度/结算、TTL、限流和连接上限 |
+| `server/pk/usage-store` | 将近似独立玩家、进入房间、建房、配对、开局和完赛聚合到现有 SQLite；不保存原始 IP、昵称、成绩或输入内容 |
 | leaderboard scoring | 服务端重放输入轨迹、路线校验、计分和异常成绩检测（WPM > 600 改道 AI 榜） |
 | leaderboard database | SQLite 初始化、索引和兼容性迁移 |
 
@@ -97,15 +122,15 @@ Next.js 使用 `output: "export"`。新增需要服务端运行时的功能时�
 
 | 层 | 权威源 | 说明 |
 | --- | --- | --- |
-| 站名、站序、是否开通 | **高德地铁图** `map.amap.com/service/subway` | 开通站 `su != "0"`；只对齐项目内已有可玩线路，不自动加新线 |
+| 站名、站序、是否开通 | **高德地铁图** `map.amap.com/service/subway` | 开通站 `su != "0"`；日常校准不自动加线，新城市显式用 `--bootstrap` 初始化 |
 | 轨道几何、站坐标校准 | **OpenStreetMap**（Overpass 缓存） | 场景曲线与 `correct_map_station_outliers` 吸点 |
 | 拼音多音字 | `data/pinyin_overrides.py` | 覆盖 pypinyin 默认读音 |
 
 交叉验证与批量对齐脚本：`data/align_metro_to_amap.py`（需 anaconda 的 pypinyin + zhconv）。高德是**展示名与站序**的验收基准；OSM 是**几何**基准。二者站名不一致时优先跟高德，再靠 OSM 名匹配吸坐标。
 
-每座城市在数据目录中另有 `{city}-map-scene.json` canonical 场景：它把 OpenStreetMap 轨道 way、水系、主要道路和少量城市地标预处理为与该城站点数据相同的正北朝上坐标。生成器把它们发布为 `public/map-scenes/{city}.{sha256前12位}.json` 及 `.json.gz` 确定性压缩副本，并把 URL、完整 SHA-256 和尺寸写入数据目录中的 `map-scene-manifest.json`。准备页 mount 后只预加载当前城市；开局不等待地图，而是快照已经完成的场景。慢请求若在开局时仍未完成，本局保持降级而不会中途热切换；网络失败或文件异常会在当前页面模块生命周期内缓存为失败，刷新页面后才重新请求。`MetroMap` 自动回退到城市 JSON 内嵌曲线，再回退到相邻站点直线，不阻断游戏。这些请求始终命中本站 Caddy 静态文件，不会在运行时请求 OSM 或占用排行榜 sidecar。**发布目标是 12 城 `quality.summary.fallbacks === 0`**，不要带着大量 straight fallback 上线。
+每座城市在数据目录中另有 `{city}-map-scene.json` canonical 场景：它把 OpenStreetMap 轨道 way、水系、主要道路和少量城市地标预处理为与该城站点数据相同的正北朝上坐标。生成器把它们发布为 `public/map-scenes/{city}.{sha256前12位}.json` 及 `.json.gz` 确定性压缩副本，并把 URL、完整 SHA-256 和尺寸写入数据目录中的 `map-scene-manifest.json`。准备页 mount 后只预加载当前城市；开局不等待地图，而是快照已经完成的场景。慢请求若在开局时仍未完成，本局保持降级而不会中途热切换；网络失败或文件异常会在当前页面模块生命周期内缓存为失败，刷新页面后才重新请求。`MetroMap` 自动回退到城市 JSON 内嵌曲线，再回退到相邻站点直线，不阻断游戏。这些请求始终命中本站 Caddy 静态文件，不会在运行时请求 OSM 或占用排行榜 sidecar。**发布目标是 14 城 `quality.summary.fallbacks === 0`**，不要带着大量 straight fallback 上线。
 
-生成器会先用线路站名重合度排除邻城同号线路和站台边线，再在并行上下行轨道的邻近候选中选择合理最短路径；每段 OSM 曲线只用旋转与等比缩放校准端点，不对路径中段做剪切变形，因此也能兼容上海少量沿线插值坐标。列车和“开往”标签使用屏幕像素尺寸，不随手机 SVG 视口缩小；标签固定跟随列车并展示当前输入站名，用户只看地图也能继续输入。
+生成器会先用线路站名重合度排除邻城同号线路和站台边线，再在并行上下行轨道的邻近候选中选择合理最短路径；命名站吸轨阈值按该线路典型站距在 220–320 坐标单位内自适应，兼容石家庄这类范围紧凑、相同米制误差被放大的线网。每段 OSM 曲线只用旋转与等比缩放校准端点，不对路径中段做剪切变形，因此也能兼容上海少量沿线插值坐标。列车和“开往”标签使用屏幕像素尺寸，不随手机 SVG 视口缩小；标签固定跟随列车并展示当前输入站名，用户只看地图也能继续输入。
 
 **列车位置与站牌语义对齐**（`MetroMap` 旅程坐标）：站牌文案是「开往 · 当前输入站」。设 `currIdx` 为当前目标站下标、`progress` 为该站输入进度（0–1）：
 
@@ -115,30 +140,31 @@ Next.js 使用 `output: "export"`。新增需要服务端运行时的功能时�
 
 旧公式 `journey = currIdx + progress` 会让车提前开向下一站，和「开往」文案错一站；不要改回。输入进度按字符离散变化，视觉进度则在每帧平滑逼近；列车始终使用视觉进度在轨道上的采样点。正常顺序到站使用连续巡航镜头：列车锚点固定，缩放参考前方三段线路，连续输入期间锁定，停顿一秒后才允许以 10% 死区和低速缓动重新取景，单次调整不超过 20%；只有跨站跳转或重开较远进度才触发明显对焦。顶部以“下一站”说明后续目标；地图输入标签的优先级高于地标，同位置别名不渲染，剩余标签在每帧屏幕坐标中检测碰撞并自动隐藏低优先级项。长路线末段应保持流畅：地图绘制与相机更新走 rAF，避免随每次按键触发整树 React 重渲染导致掉帧。
 
-城市列表还需要在 `metro-data` 的城市映射和展示顺序中登记。只增加 JSON 而不登记，页面不会生成该城市的静态路由。
+城市列表还需要在 `metro-data` 的城市映射和 `CITY_ORDER` 中登记；四类城市静态路由都从 `CITY_ORDER` 生成。只增加 JSON 而不登记，页面不会生成该城市。
 
-首页不会修改城市 JSON 中供游戏地图使用的真实坐标。`HomeCanvas` 对所有城市都直接使用站点原始 `x/y`，并把线网与当前城市边界统一等比缩放、居中放入画布。深圳沿用手工校准的 OSM 边界；其他十座城市读取 `city-boundaries.json` 中经过简化和居中的行政边界。边界只服务首页背景，不参与游戏路线计算。所有线路默认使用灰色，只有 `clearLine(city, lineId)` 记录的整线通关结果才叠加官方色。同一套 `getClearedLineIds(city)` 也驱动自由模式准备页的金色 ✦ 与「N / 总线路已点亮」文案；通关只存浏览器 localStorage，不上传服务端。
+首页不会修改城市 JSON 中供游戏地图使用的真实坐标。`HomeCanvas` 对所有城市都直接使用站点原始 `x/y`，并把线网与当前城市边界统一等比缩放、居中放入画布。深圳沿用手工校准的 OSM 边界；其他十三座城市读取 `city-boundaries.json` 中经过简化和居中的行政边界。边界只服务首页背景，不参与游戏路线计算。所有线路默认使用灰色，只有 `clearLine(city, lineId)` 记录的整线通关结果才叠加官方色。同一套 `getClearedLineIds(city)` 也驱动自由模式准备页的金色 ✦ 与「N / 总线路已点亮」文案；通关只存浏览器 localStorage，不上传服务端。
 
 `data` 目录中的 Python 脚本是离线数据工具，不参与网站运行：
 
 - `generate_city_metro.py` 可从 OpenStreetMap Overpass 生成北京、上海、广州、成都、西安、重庆、南京、杭州、长沙和青岛数据；新城市通过运营线路白名单排除建设中线路、邻近城市线路和跨线快车，并把重庆支线拆成独立可玩路径；
-- `align_metro_to_amap.py` 用高德地铁图 JSON（`map.amap.com/service/subway`）对齐 12 座中国城市：刷新既有线路站名/站序，并**自动补录**高德已开通、项目未收录的地铁线（跳过磁浮/城际/邻城系统；若新线 OSM 贴轨 fallback 过高则应手工剔除后再生成场景）。开通站 `su != "0"`。需要 anaconda/pypinyin + zhconv：`/Users/jimmymacmini/anaconda3/bin/python data/align_metro_to_amap.py`（`--no-add-missing` 可只刷新不扩线）；
-- **站名对齐后的推荐流水线**：`align_metro_to_amap.py` → 对各城 `correct_map_station_outliers.py --threshold 5` → `generate_city_map_scenes.py --all` → 若某线 `too many straight fallbacks` 则从 JSON 去掉该线或修 OSM 匹配 → `npm run test:maps` 与 `--all --validate-only`。目标是 `fallbacks=0`；
+- `align_metro_to_amap.py` 用高德地铁图 JSON（`map.amap.com/service/subway`）对齐 14 城开通站（`su != "0"`）。默认只刷新已有可玩线路的站名/站序；新城市用 `--city <city> --bootstrap` 直接从高德初始化，产品明确扩线时才加 `--add-missing`。脚本仍排除磁浮/城际/邻城系统及已登记的 OSM 几何不足线路。需要 anaconda/pypinyin + zhconv：`/Users/jimmymacmini/anaconda3/bin/python data/align_metro_to_amap.py`；
+- `onboard_amap_city.py --city <city>` 是新增城市的推荐可续跑入口：高德初始化或校验站名/站序 → 目标城市边界 → OSM 几何场景 → 全量场景打包和校验。它不会调用旧 OSM 站点数据流程；`--dry-run` 只检查登记项，失败后直接重跑会复用已经写入的高德 JSON 和 `.cache/osm`；
+- **站名对齐后的推荐流水线**：`align_metro_to_amap.py`（计划扩线才加 `--add-missing`）→ 对各城 `correct_map_station_outliers.py --threshold 5` → `generate_city_map_scenes.py --all` → 若某线 `too many straight fallbacks` 则修 OSM 匹配或暂不收录 → `npm run test:maps` 与 `--all --validate-only`。目标是 `fallbacks=0`；
 - `build_cities_from_osm_nodes.py` 用静态站序和预先下载的 OSM 节点生成北京、上海和广州数据；
-- `generate_city_boundaries.py` 从公开行政区 GeoJSON 生成除深圳外的首页边界，保持北向和边界纵横比，再围绕各城市现有线网居中；
-- `generate_city_map_scenes.py --all --refresh` 从 Overpass 拉取 12 城运营线路的轨道 way 和每城精选水系/主干路，拟合到现有站点坐标并生成 `{city}-map-scene.json`；同时写出带内容哈希的 `public/map-scenes` 资源、预压缩 gzip 与 `map-scene-manifest.json`。可重复使用 `--city` 只生成一个批次，不加 `--refresh` 时复用 `.cache/osm`，`--all --validate-only` 可在无网络和无缓存时检查已提交场景与发布产物一致。生成和校验都会以最终 compact UTF-8 payload 执行每城 gzip 不超过 60 KiB 的硬门禁；其他质量校验包括正北朝上、逐线路回退比例、路径中段边界和绕行长度、投影残差、上下文与地标，并在 `quality` 中保留 relation ID、异常投影站点和安全降级统计；`generate_chengdu_map_scene.py` 保留为成都兼容入口；
+- `generate_city_boundaries.py` 从公开行政区 GeoJSON 生成除深圳外的首页边界，保持北向和边界纵横比，再围绕各城市现有线网居中；`--city` 只更新目标城市并保留其他边界；
+- `generate_city_map_scenes.py --all --refresh` 从 Overpass 拉取 14 城运营线路的轨道 way 和每城精选水系/主干路，拟合到现有站点坐标并生成 `{city}-map-scene.json`；同时写出带内容哈希的 `public/map-scenes` 资源、预压缩 gzip 与 `map-scene-manifest.json`。可重复使用 `--city` 只生成一个批次，不加 `--refresh` 时复用 `.cache/osm`，`--all --validate-only` 可在无网络和无缓存时检查已提交场景与发布产物一致。首次联网会把成功的 Overpass 镜像记到 `.cache/osm/overpass-preferred.txt`，后续优先复用，并以默认 60 秒客户端超时顺序切换镜像；可用 `OSM_OVERPASS_ENDPOINT` / `OSM_OVERPASS_TIMEOUT` 临时覆盖，不要并发重复请求公共实例。生成和校验都会以最终 compact UTF-8 payload 执行每城 gzip 不超过 60 KiB 的硬门禁；其他质量校验包括正北朝上、逐线路回退比例、路径中段边界和绕行长度、投影残差、上下文与地标，并在 `quality` 中保留 relation ID、异常投影站点和安全降级统计；`generate_chengdu_map_scene.py` 保留为成都兼容入口；
 - `correct_map_station_outliers.py --city shanghai --threshold 120` 在审查过旧插值坐标后使用：它复用已过滤的 relation 和本地 OSM 缓存，迭代校正超过阈值的站点，并在写入前支持 `--dry-run`。高德对齐后若出现「多站同一坐标」或场景 straight fallback，优先用较低阈值（如 `5`）全城校正再重生成场景；
-- 深圳的站序与拼音主数据仍采用项目内既有数据源，但运行时 OSM 场景与其他十城共用上述生成器；
+- 14 城（含深圳）的展示站名和站序都以高德开通图验收；拼音以项目数据和覆盖表为准，运行时 OSM 场景共用上述生成器；
 - `pinyin_overrides.py` 是多音字和特殊地名读音的权威覆盖表。
 
 ### 地图场景维护流程
 
-地图场景是“离线生成、构建期校验、运行时静态读取”的资产，不是发布时临时从 OSM 拉取的数据。正常发布只验证仓库中已经提交的 12 城 canonical 场景、版本化 JSON、确定性 gzip 和 manifest；因此 Overpass 不可用不会拖慢或阻断线上发布。
+地图场景是“离线生成、构建期校验、运行时静态读取”的资产，不是发布时临时从 OSM 拉取的数据。正常发布只验证仓库中已经提交的 14 城 canonical 场景、版本化 JSON、确定性 gzip 和 manifest；因此 Overpass 不可用不会拖慢或阻断线上发布。
 
 更新单城场景时按以下顺序操作：
 
 1. 使用 `--city <city>` 重新生成目标城市；默认优先复用本地 OSM 缓存，只有缓存缺失时才联网。
-2. 只有明确需要刷新 OSM 源数据时才加 `--refresh`。可重复传入 `--city` 生成一个小批次；不要为了单城改动无差别刷新 12 城。
+2. 只有明确需要刷新 OSM 源数据时才加 `--refresh`。可重复传入 `--city` 生成一个小批次；不要为了单城改动无差别刷新 14 城。
 3. 生成器会在目标城市通过质量和 60 KiB gzip 门禁后，重新打包全部已有 canonical 场景，更新内容哈希文件、预压缩副本和 manifest。不要手改哈希文件或只提交其中一部分。
 4. 审查 diff 中的线路匹配、回退段、投影异常、地标和文件尺寸；`gzipBytes` 必须不超过 `61440`。
 5. 运行 `npm run test:maps`、全城 `--validate-only` 和生产构建，再在准备页确认只请求当前城市，开始游戏时确认真实曲线可用。
@@ -155,11 +181,15 @@ npm run build
 
 `--validate-only` 不访问网络和 OSM 缓存，也不需要完整数据生成链的可选依赖，适合 CI 与部署机。它会核对最终 compact payload、manifest 身份、SHA-256、原始/压缩尺寸、确定性 gzip 和过期本地产物；任一城市超预算或文件不同步都会让构建失败。
 
-新增城市时，除了城市线路和场景配置，还要同步更新城市注册顺序、静态路由、生成器支持列表、部署脚本预期城市数和本文档。不能只把一个 JSON 放进数据目录。
+新增城市只保留以下流程，禁止用旧的 `generate_city_metro.py` / OSM 站点流程创建主数据：
 
-#### 十二城数据口径（截至 2026-07-16，已按高德对齐并重建场景）
+1. 登记 `AMAP_CITIES` + `AMAP_CITY_NAMES`、`CITY_ADCODES`、`CITY_SCENE_CONFIG`，并在 `metro-data.ts` 的 import / `cityMap` / `CITY_ORDER` 注册城市；这些是需要人工审查的城市名、范围、水路和地标配置。
+2. 先运行 `onboard_amap_city.py --city <city> --dry-run` 查漏，再去掉 `--dry-run` 一次完成高德开通站初始化、边界、OSM 几何场景、资源打包和校验。OSM 只补几何与城市语境；中断后直接重跑。
+3. 审查线路范围、`fallbacks`、拼音和 diff，更新下方城市口径表，再运行 `npm run test:maps` 与 `npm run build`。静态路由和部署检查不再维护手写城市数量。
 
-站名/站序以高德开通图为准；**未收录**的高德新线（如北京 3/12/19、上海 14/15、武汉 12 等）仍故意不进游戏，除非产品决定加线并登记 `metro-data`。
+#### 十四城数据口径（截至 2026-07-16，已按高德对齐并重建场景）
+
+站名/站序以高德开通图为准。表中已标明的机场线、支线或邻城系统属于有意暂缓；日常对齐不会自动把它们加回。高德出现新开通线路时，须先做产品范围和 OSM 几何验收，再显式使用 `--add-missing`。
 
 | 城市 | 可玩线路 | 唯一站 | 要点（相对高德开通图） |
 | --- | ---: | ---: | --- |
@@ -175,10 +205,12 @@ npm run build
 | 长沙 | 6 | 140 | 1–6；不含磁浮 S2 |
 | 青岛 | 8 | 172 | 与高德一致 |
 | 武汉 | 13 | 289 | **新增 12 号线**（23 站）；1–8/11/16/19/21 |
+| 济南 | 7 | 113 | 高德 1/2/3/4/6/8/济阳线；不含云巴 1 号线；站点主数据由 `--bootstrap` 直接生成 |
+| 石家庄 | 3 | 60 | 高德开通图 1/2/3 号线；在建 5/6 号线未纳入当前开通线路；站点主数据由一键高德接入流程生成 |
 
 后续线路开通或高德改名时：
 
-1. 跑 `align_metro_to_amap.py`（或 `--city`）；
+1. 跑 `align_metro_to_amap.py`（或 `--city`）校准已有线路；计划扩线时审查 `AMAP_AUTO_ADD_EXCLUSIONS` 后显式加 `--add-missing`；
 2. 各城 `correct_map_station_outliers.py --threshold 5`；
 3. `generate_city_map_scenes.py --all`（或按城）；
 4. `test:maps` + `--validate-only` + `npm run build`；
@@ -206,6 +238,7 @@ npm run build
 | `subway-typing:city` | 当前城市 |
 | `subway-typing:unlocked` | 解锁站点、通关线路和本地成绩 |
 | `subway-typing:theme` | 日间或夜间主题 |
+| `subway-typing:pk-nickname` | 最近一次使用的 PK 昵称；不代表账号或可恢复身份 |
 
 本地进度与排行榜身份彼此独立。删除 localStorage 会清空本地进度，但不一定改变排行榜身份。
 
@@ -301,11 +334,11 @@ API 使用不透明游标分页，每次最多返回 100 条；当前页面只�
 
 单局最多 5,000 个事件。环线输入窗口为 60 秒并允许少量调度余量；冒险输入最长 40 分钟，排位局 45 分钟过期。环线排位局 5 分钟过期。
 
-人榜提交若服务端重放 WPM **> 600**，会标 `impossible_speed` 并自动改道进入 AI 榜（不再丢弃成绩）。不足 1 秒内完成至少 20 个正确键的成绩会进入 `quarantined`，不会公开显示。AI 榜成绩仅当 WPM **≤ 600** 时允许玩家主动「认领回人榜」。提交接口要求幂等键；同一排位局和同一幂等键重复请求会返回第一次结果。
+人榜提交若服务端重放 WPM **> 600**，会标 `impossible_speed` 并自动改道进入 AI 榜（不再丢弃成绩）。不足 1 秒内完成至少 20 个正确键的成绩会进入 `quarantined`，不会公开显示。AI 榜成绩仅当 WPM **≤ 600** 时允许玩家主动「认领回人榜」。每次创建排位局都签发 PoW challenge，因为玩家到结算页才选择赛道；只有最终进入 AI 榜时校验，不能按开局的 `arena` 决定是否签发。提交接口要求幂等键；同一排位局和同一幂等键重复请求会返回第一次结果。
 
 ### 拼写反馈（拼音纠错）
 
-游戏页站牌区域提供唯一的「拼写有误？」入口（不要再加顶部冗余入口）；弹窗经 portal 挂到 `document.body`。用户可上报当前站的 `fullPinyin` / `pinyin` / `name` / `other` 问题；**建议写法必填**。接口为 `POST /api/leaderboard/v1/spelling-reports`，写入 SQLite 表 `spelling_reports`（status=`open`）。不公开列表、不自动改生产数据。
+游戏页顶部模式标签下方提供唯一的「拼写有误？」入口；弹窗经 portal 挂到 `document.body`。用户可上报当前站的 `fullPinyin` / `pinyin` / `name` / `other` 问题；**建议写法必填**。接口为 `POST /api/leaderboard/v1/spelling-reports`，写入 SQLite 表 `spelling_reports`（status=`open`）。不公开列表、不自动改生产数据。
 
 处理流程：查 open 记录 → 核对后写入 `data/pinyin_overrides.py` 或城市 JSON → 重生数据并发版 → 把记录标为 accepted/rejected。
 
@@ -361,6 +394,24 @@ API 基址为 `/api/leaderboard/v1`，主要端点：
 
 默认限流：同一匿名身份与每日 IP 哈希每分钟最多创建 20 局，每小时最多完成 90 局。应用不存储原始 IP。
 
+### 1:1 PK WebSocket
+
+PK 基址为 `/api/pk/v1`：
+
+| 类型 | 端点 | 用途 |
+| --- | --- | --- |
+| GET | `/health` | 当前房间、连接、对局数和硬上限 |
+| GET | `/stats` | 当前在线玩家，以及今日、近 7 天和累计的联机使用量 |
+| WebSocket | `/ws` | 创建/加入房间、准备、进度转发、结算和离开 |
+
+浏览器握手必须带允许列表中的 `Origin`。配对码采用去掉易混字符的 6 位字母数字串；分享 URL 用 `?code=` 带入配对码，真正的加入动作仍通过 WebSocket 消息完成。`room_created.expiresInMs` 把服务端实际等待 TTL 传给房主，客户端据此显示倒计时，不另写一份时长常量。快速匹配使用 `join_queue` / `cancel_queue` 进入或离开全拼公共队列，服务端以下发 `queue_joined` / `queue_status` / `match_found` / `match_cancelled` 驱动排队、20 秒准备确认和守约重排；随机路线由服务端从 14 城合格线路（全线全拼目标字符 ≥240）中先随机城市再随机线路，客户端不能提交路线。单次排队 2 分钟过期，匹配成功后 20 秒内双方须准备。sidecar 对单帧限制 4 KiB、关闭压缩、使用 ping/pong 清理半开连接；初始硬上限为 100 房间 / 200 连接 / 100 排队。等待房间 10 分钟过期，比赛结束后 2 分钟回收。所有房间和队列均在单个 Node 进程内存中，服务重启会中断现有对局。
+
+PK 结算不信任客户端 `score`：sidecar 按 `round(wpm × (accuracy/100)²)` 重算，并拒绝进度回退和不可能的瞬时跨站（约 2 站/秒以上）。这些规则只拦截低成本伪造，不提供排位级可信度。
+
+`/stats` 的 `live` 额外包含 `queuedPlayers` 与 `matchedReadyRooms`；`live.activePlayers` 是当前已经创建或加入房间的连接数。历史统计按北京时间自然日聚合到 `pk_usage_daily`，快速匹配的排队、取消、超时、匹配、准备超时、开局、完赛与等待时长固定桶（≤5s/6–15s/16–30s/31–60s/61–120s）聚合到 `pk_quick_usage_daily`，成功建房、成功加入和进入快速匹配队列时用现有 HMAC IP 标识更新 `pk_usage_players` / `pk_usage_daily_players`，因此 `uniquePlayers` 是近似值：同一 NAT 下的多人可能合并。接口不返回也不存储原始 IP。
+
+客户端消息和服务端事件的共享类型在 `src/lib/pk-types.ts`；服务端不信任消息形状，`server/pk/protocol.ts` 会重新校验昵称、线路配置、进度和结算范围。PK 是娱乐局，结算数据不具备排行榜可信度；如未来需要 PK 上榜，必须另做输入事件保存与服务端重放。
+
 ## 7. 本地开发与验证
 
 ### 推荐启动方式
@@ -370,13 +421,14 @@ npm install
 npm run dev:all
 ```
 
-`dev:all` 同时启动 Next.js 和排行榜 API，并把浏览器端 API 地址指向本地 `4320` 端口。API 默认把数据写到 `.data/leaderboard.sqlite`。
+`dev:all` 同时启动 Next.js 和 sidecar，并把排行榜 HTTP 与 PK WebSocket 指向本地 `4320` 端口。排行榜和 PK 聚合统计默认写到 `.data/leaderboard.sqlite`；PK 房间与成绩只在内存中。
 
 可用环境变量：
 
 | 变量 | 用途 | 默认值 |
 | --- | --- | --- |
 | `NEXT_PUBLIC_LEADERBOARD_API_URL` | 浏览器端 API 基址 | `/api/leaderboard/v1` |
+| `NEXT_PUBLIC_PK_WS_URL` | 浏览器端 PK WebSocket 地址 | 生产同域 `/api/pk/v1/ws`；localhost 自动使用 `:4320` |
 | `LEADERBOARD_PORT` | API 监听端口 | `4320` |
 | `LEADERBOARD_DB` | SQLite 文件 | `.data/leaderboard.sqlite` |
 | `LEADERBOARD_IP_HASH_SECRET` | IP 限流 HMAC 密钥 | 仅适合本地开发的固定值 |
@@ -385,8 +437,7 @@ npm run dev:all
 ### 修改后的最低验证
 
 ```bash
-npm run test:maps
-npm run test:leaderboard
+npm test
 python3 data/generate_city_map_scenes.py --all --validate-only
 npx tsc --noEmit
 npm run lint
@@ -406,9 +457,18 @@ rg -l "game-start-btn" out/_next/static/chunks/*.css
 - 两种模式各自的排序；
 - 上海周榜边界。
 
+PK 变更至少要覆盖：
+
+- 创建、加入、双方准备与统一 `matchId`；
+- 对手进度转发、重复序号忽略和每秒 5 次上限；
+- 两端收到完全相同的 `match_result`；
+- 无效线路、房间过期、断线清理和连接上限；
+- 真实 WebSocket upgrade、Origin 拒绝和 `/api/pk/v1/health`；
+- 两个独立浏览器页面完成一局后房间和连接数回到 0。
+
 地铁数据 / 地图场景变更至少要覆盖：
 
-- 12 城 manifest 与 `public/map-scenes/{city}.{hash12}.json(.gz)` 一一对应；
+- 14 城 manifest 与 `public/map-scenes/{city}.{hash12}.json(.gz)` 一一对应；
 - 各城 `fallbacks === 0`、站段数 = Σ(站数−1)、gzip ≤ 60 KiB；
 - 抽样：准备页站序、开局「开始 / Space」可见、进局后请求**当前** hash 场景 200；
 - 高德改名站的拼音与换乘合并是否正确。
@@ -422,11 +482,16 @@ rg -l "game-start-btn" out/_next/static/chunks/*.css
 ```text
 typing.lemonation.cloud
 ├── Caddy file_server → 静态前端
-└── Caddy reverse_proxy /api/leaderboard/v1/*
+└── Caddy reverse_proxy
+      ├── /api/leaderboard/v1/*
+      └── /api/pk/v1/*（发布 PK 时新增，自动 WebSocket upgrade）
       → 127.0.0.1:4320
       → subway-typing-leaderboard.service
-      → SQLite 持久化目录
+      ├── 排行榜 → SQLite 持久化目录
+      └── PK → 进程内存
 ```
+
+PK 发布必须在 ops-hub 的正式 Caddy 资产中保留 `/api/pk/v1/*` 到同一 sidecar 的反向代理和 `stream_close_delay 5m`，再走唯一发布脚本；不要直接在生产机手改。运行包必须从 `server/leaderboard/runtime-package.json` 安装 `ws`。发布后除既有检查外，要验证 HTTPS 健康/统计接口、`wss://typing.lemonation.cloud/api/pk/v1/ws` 握手、双设备配对和 Caddy reload 后的新连接。
 
 使用唯一的正式发布入口：
 
@@ -442,7 +507,7 @@ bash ~/ops-hub/deploy/subway-typing/deploy.sh
 2. 用 esbuild 生成 Node 20 的排行榜生产包；
 3. 通过 SQLite backup API 对含 WAL 的生产库生成时间戳一致性备份；
 4. 先增量同步版本化地图与 Next 静态资源，再同步其他静态文件和 API 运行包；
-5. 安装 `better-sqlite3` 原生运行依赖；
+5. 安装 `better-sqlite3` 原生运行依赖和 `ws` WebSocket 运行依赖；
 6. 安装并重启 systemd 服务，随后执行 `integrity_check`、检查冒险 r2 迁移标记并打印冒险 r1/r2 条目总数供人工核对；
 7. 安装 Caddy 托管片段并验证配置；
 8. 检查首页、排行榜页、健康接口、地图 gzip/immutable 响应和服务状态。
@@ -451,10 +516,13 @@ bash ~/ops-hub/deploy/subway-typing/deploy.sh
 
 ```bash
 # 新场景 hash 必须 200（以 manifest 为准）
+MAP_PATH=$(node -e 'const m=require("./src/data/map-scene-manifest.json"); process.stdout.write(m.scenes.guangzhou.url)')
 curl -sS -o /dev/null -w "%{http_code}\n" \
-  "https://typing.lemonation.cloud/map-scenes/guangzhou.cbc804753431.json"
+  "https://typing.lemonation.cloud${MAP_PATH}"
 # 健康与规则版本
 curl -sS "https://typing.lemonation.cloud/api/leaderboard/v1/health"
+# 联机实时人数与历史使用量
+curl -sS "https://typing.lemonation.cloud/api/pk/v1/stats" | jq
 # 浏览器：/play/guangzhou/ 选线 → 应见「开始 / Space」；站名应跟高德（如 3 号线含海傍）
 ```
 
@@ -599,10 +667,10 @@ PY
 - 没有昵称审核、封禁或后台管理界面。
 - 排行榜页面只展示前 50 名，API 已支持游标分页但 UI 没有“加载更多”。
 - 排行榜不是实时推送，页面每 15 秒轮询并在重新聚焦时刷新。
+- 1:1 PK 是单进程娱乐局：没有断线续局、服务端重放、持久化、技能分匹配或多实例同步，服务重启会结束现有房间和排队。
 - 清除 Cookie 会丢失排行榜身份；清除 localStorage 会丢失本地解锁和历史成绩。
 - 汉字模式依赖设备的系统 IME。
-- 上海少量未被 OSM relation 命中的新站仍保留既有坐标；18 号线缺失的两个区间使用逐段直线安全降级。
-- 12 城均启用离线生成、构建期校验的 OSM 真实轨道曲线和城市语境图层；运行时不请求 OSM 或第三方地图服务，场景异常时仍保留逐段安全降级。
+- 14 城均启用离线生成、构建期校验的 OSM 真实轨道曲线和城市语境图层；运行时不请求 OSM 或第三方地图服务，场景异常时仍保留逐段安全降级。
 - 场景按城市独立请求，内容哈希文件由 Caddy 以一年 immutable 缓存和预压缩 gzip 直接返回；当前 manifest 引用的地图不会清理，未引用文件按服务器 mtime 超过 370 天后清理。
 - 首页所有城市都带行政区背景；跨市运营线路可能自然延伸到当前城市边界之外。
 - 音效默认关闭。

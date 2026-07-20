@@ -4,6 +4,8 @@
 Usage:
   /Users/jimmymacmini/anaconda3/bin/python data/align_metro_to_amap.py
   /Users/jimmymacmini/anaconda3/bin/python data/align_metro_to_amap.py --city wuhan
+  /Users/jimmymacmini/anaconda3/bin/python data/align_metro_to_amap.py --city wuhan --add-missing
+  /Users/jimmymacmini/anaconda3/bin/python data/align_metro_to_amap.py --city jinan --bootstrap
   /Users/jimmymacmini/anaconda3/bin/python data/align_metro_to_amap.py --dry-run
 
 Only Chinese cities with Amap coverage are processed. Existing line ids, colours
@@ -16,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 import sys
 import time
@@ -49,6 +52,13 @@ AMAP_CITIES = {
     "changsha": "4301",
     "qingdao": "3702",
     "wuhan": "4201",
+    "jinan": "3701",
+    "shijiazhuang": "1301",
+}
+
+AMAP_CITY_NAMES = {
+    "jinan": "济南",
+    "shijiazhuang": "石家庄",
 }
 
 # Hard renames when fuzzy match would fail or pick the wrong target.
@@ -70,11 +80,19 @@ MANUAL_RENAMES: dict[str, dict[str, str]] = {
 }
 
 # Skip non-metro / neighbour-city systems when auto-adding.
-# Keep 首都机场线 / 大兴机场线 / 燕房 / 西郊 etc.
 AMAP_SKIP_NAME_RE = re.compile(
     r"磁浮|云巴|有轨|市域机场|杭海|绍兴|资阳线|S3\(资阳\)|佛山\d|"
     r"宁马|宁和|宁句|宁溧|宁天|宁高"  # Nanjing S-line aliases already in project
 )
+
+# These open Amap lines were intentionally removed because the current OSM
+# geometry pipeline cannot draw them reliably. Keep them out of automated
+# refreshes until geometry has been reviewed and this list is updated.
+AMAP_AUTO_ADD_EXCLUSIONS: dict[str, set[str]] = {
+    "beijing": {"yanfang", "s1", "xijiao", "capital", "daxing-airport"},
+    "shanghai": {"5-fengxian"},
+    "guangzhou": {"12b", "14b"},
+}
 
 # Preferred colours for newly added line ids (city-agnostic keys).
 NEW_LINE_COLORS: dict[str, str] = {
@@ -499,6 +517,10 @@ def should_skip_amap_line(name: str) -> bool:
     return False
 
 
+def is_auto_add_excluded(city: str, line_id: str) -> bool:
+    return line_id in AMAP_AUTO_ADD_EXCLUSIONS.get(city, set())
+
+
 def suggest_new_line_id(amap_name: str, stations: list[str], used: set[str]) -> str | None:
     """Map an unused Amap open line to a stable project line id."""
     n = amap_name.strip()
@@ -518,6 +540,7 @@ def suggest_new_line_id(amap_name: str, stations: list[str], used: set[str]) -> 
         ("蓝谷", "11"),
         ("西海岸", "13"),
         ("阳逻", "21"),
+        ("济阳", "jiyang"),
         ("广佛", "gf"),
         ("APM", "apm"),
         ("江跳", "jiangtiao"),
@@ -578,10 +601,99 @@ def name_en_for_line(line_id: str, amap_name: str) -> str:
         "11-huaqiao": "Line 11 Huaqiao",
         "12b": "Line 12 (segment B)",
         "14b": "Line 14 Branch",
+        "jiyang": "Jiyang Line",
         "gf": "Guangfo Line",
         "apm": "APM",
     }
     return mapping.get(line_id, amap_name)
+
+
+def build_city_from_amap(city: str, data: dict) -> dict:
+    """Create a new runtime city using Amap as the sole line/station source."""
+    city_name = AMAP_CITY_NAMES.get(city)
+    if not city_name:
+        raise ValueError(f"missing Amap bootstrap city name for {city}")
+
+    used_ids: set[str] = set()
+    source_lines: list[tuple[str, dict, list[tuple[str, float, float]]]] = []
+    all_points: list[tuple[float, float]] = []
+    for ref in data.get("l", []):
+        line_name = str(ref.get("ln") or ref.get("kn") or "").strip()
+        if should_skip_amap_line(line_name):
+            continue
+        open_stations: list[tuple[str, float, float]] = []
+        for station in ref.get("st", []):
+            if station.get("su") == "0":
+                continue
+            name = str(station.get("n") or "").strip()
+            location = str(station.get("sl") or "").split(",")
+            if not name or len(location) != 2:
+                raise ValueError(f"invalid open Amap station on {line_name}: {station!r}")
+            longitude, latitude = float(location[0]), float(location[1])
+            open_stations.append((name, longitude, latitude))
+        if len(open_stations) < 2:
+            continue
+        line_id = suggest_new_line_id(
+            line_name,
+            [station[0] for station in open_stations],
+            used_ids,
+        )
+        if not line_id or is_auto_add_excluded(city, line_id):
+            continue
+        used_ids.add(line_id)
+        source_lines.append((line_id, ref, open_stations))
+        all_points.extend((longitude, latitude) for _, longitude, latitude in open_stations)
+
+    if not source_lines or not all_points:
+        raise ValueError(f"Amap returned no playable metro lines for {city}")
+
+    mean_latitude = sum(latitude for _, latitude in all_points) / len(all_points)
+    cos_latitude = math.cos(math.radians(mean_latitude)) or 1.0
+    projected = [
+        (longitude * cos_latitude, -latitude)
+        for longitude, latitude in all_points
+    ]
+    min_x = min(point[0] for point in projected)
+    min_y = min(point[1] for point in projected)
+    width = max(point[0] for point in projected) - min_x
+    height = max(point[1] for point in projected) - min_y
+    scale = 10_000.0 / max(width, height, 1e-9)
+
+    def station_xy(longitude: float, latitude: float) -> tuple[float, float]:
+        return (
+            round(1_000.0 + (longitude * cos_latitude - min_x) * scale, 1),
+            round(1_000.0 + (-latitude - min_y) * scale, 1),
+        )
+
+    lines: list[dict] = []
+    for index, (line_id, ref, stations) in enumerate(source_lines):
+        line_name = str(ref.get("ln") or ref.get("kn") or line_id).strip()
+        raw_color = str(ref.get("cl") or "").strip().lstrip("#")
+        color = (
+            f"#{raw_color.upper()}"
+            if re.fullmatch(r"[0-9a-fA-F]{6}", raw_color)
+            else color_for_new_line(line_id, index)
+        )
+        runtime_stations = []
+        for name, longitude, latitude in stations:
+            x, y = station_xy(longitude, latitude)
+            runtime_stations.append(make_station(name, x, y))
+        lines.append(
+            {
+                "id": line_id,
+                "name": line_name,
+                "nameEn": name_en_for_line(line_id, line_name),
+                "color": color,
+                "stations": runtime_stations,
+            }
+        )
+
+    return {
+        "city": city_name,
+        "cityPinyin": city,
+        "lines": lines,
+        "transfers": build_transfers(lines),
+    }
 
 
 def color_for_new_line(line_id: str, index: int) -> str:
@@ -659,6 +771,8 @@ def add_missing_amap_lines(
         lid = suggest_new_line_id(ref["name"], ref["stations"], used_ids)
         if not lid:
             continue
+        if is_auto_add_excluded(city, lid):
+            continue
         # Skip maglev / ultra-short specialty (e.g. Changsha S2 磁浮)
         if any("磁浮" in s for s in ref["stations"]):
             continue
@@ -723,7 +837,7 @@ def add_missing_amap_lines(
     return new_lines, added_logs
 
 
-def align_city(city: str, dry_run: bool = False, add_missing: bool = True) -> dict:
+def align_city(city: str, dry_run: bool = False, add_missing: bool = False) -> dict:
     path = DATA_DIR / f"{city}-metro.json"
     data = json.loads(path.read_text(encoding="utf-8"))
     amap = amap_lines(fetch_amap(city))
@@ -884,21 +998,55 @@ def main() -> int:
     ap.add_argument("--city", action="append", choices=sorted(AMAP_CITIES), help="City key; repeatable")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument(
+        "--bootstrap",
+        action="store_true",
+        help="Create a missing city metro JSON directly from Amap line/station data",
+    )
+    ap.add_argument(
+        "--add-missing",
+        action="store_true",
+        help="Also add open Amap lines that are not in the project (review geometry before commit)",
+    )
+    ap.add_argument(
         "--no-add-missing",
         action="store_true",
-        help="Only refresh existing project lines; do not add new Amap open lines",
+        help=argparse.SUPPRESS,
     )
     args = ap.parse_args()
+    if args.bootstrap and args.add_missing:
+        ap.error("--bootstrap cannot be combined with --add-missing")
     cities = args.city or list(AMAP_CITIES.keys())
-    add_missing = not args.no_add_missing
+    add_missing = args.add_missing and not args.no_add_missing
 
     all_sum = []
     for city in cities:
+        if args.bootstrap:
+            path = DATA_DIR / f"{city}-metro.json"
+            if path.exists():
+                raise RuntimeError(f"refusing to overwrite existing city data: {path}")
+            print(f"bootstrapping {city} from Amap...")
+            city_data = build_city_from_amap(city, fetch_amap(city))
+            if not args.dry_run:
+                path.write_text(
+                    json.dumps(city_data, ensure_ascii=False, indent=2) + "\n",
+                    encoding="utf-8",
+                )
+                print(f"Wrote {path}")
+            print(
+                f"  lines={len(city_data['lines'])} "
+                f"stations={len({station['name'] for line in city_data['lines'] for station in line['stations']})}"
+            )
+            continue
         print(f"aligning {city} (add_missing={add_missing})...")
         s = align_city(city, dry_run=args.dry_run, add_missing=add_missing)
         print_summary(s)
         all_sum.append(s)
         time.sleep(0.25)
+
+    if args.bootstrap:
+        if args.dry_run:
+            print("\n(dry-run, no files written)")
+        return 0
 
     report = ROOT / "data" / ".amap-align-report.json"
     if not args.dry_run:

@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>地铁打字 · 手机端对战视图优化对比</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@500;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* 与 src/app/globals.css 对齐的应用令牌 */
+    --accent: #ef7d3a;
+    --line-green: #9acd32;
+    --band-green: #a7c520;
+    --map-bg: #f7f7f5;
+    --map-water: rgba(64, 140, 166, 0.33);
+    --map-road: rgba(124, 104, 71, 0.17);
+    --text: #111;
+    --text-soft: #5f6b78;
+    --text-muted: #8b98a6;
+    --surface-border: #e2e6ea;
+    --train-car: #1f2937;
+    --train-window: #cfe8ff;
+    --font-display: "Noto Sans SC", sans-serif;
+    --font-mono: "Space Mono", ui-monospace, monospace;
+    /* 画布 */
+    --canvas-bg: #16181c;
+    --canvas-text: #e8eaee;
+    --canvas-dim: #9aa3af;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--canvas-bg);
+    color: var(--canvas-text);
+    font-family: var(--font-display);
+    padding: 48px 32px 64px;
+    min-height: 100vh;
+  }
+
+  .page-head { max-width: 1500px; margin: 0 auto 36px; }
+  .page-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+  .page-title { font-size: 30px; font-weight: 900; letter-spacing: -0.01em; }
+  .page-sub {
+    margin-top: 10px;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--canvas-dim);
+    line-height: 1.7;
+  }
+  .page-sub code {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: #d6dae1;
+    background: rgba(255,255,255,0.07);
+    padding: 1px 6px;
+    border-radius: 5px;
+  }
+
+  .phones {
+    max-width: 1500px;
+    margin: 0 auto;
+    display: flex;
+    gap: 40px;
+    align-items: flex-start;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .phone-col { display: flex; flex-direction: column; gap: 18px; width: 400px; }
+
+  .col-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: 0.02em;
+  }
+  .col-tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+  .col-tag.bad  { background: rgba(239, 68, 68, 0.16); color: #f87171; }
+  .col-tag.good { background: rgba(154, 205, 50, 0.16); color: #b8e356; }
+  .col-tag.mid  { background: rgba(239, 125, 58, 0.18); color: #f5a35f; }
+
+  /* ---------- 手机机身 ---------- */
+  .phone {
+    width: 400px;
+    border-radius: 44px;
+    background: #000;
+    padding: 10px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.09);
+  }
+  .screen {
+    border-radius: 36px;
+    overflow: hidden;
+    background: var(--map-bg);
+    display: flex;
+    flex-direction: column;
+    height: 780px;
+    position: relative;
+  }
+
+  .statusbar {
+    height: 26px;
+    background: #0b0d10;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 22px;
+    font-size: 11.5px;
+    font-weight: 700;
+    font-family: var(--font-display);
+    flex: none;
+  }
+  .statusbar .icons { display: flex; gap: 5px; align-items: center; opacity: 0.9; }
+  .statusbar .icons svg { display: block; }
+
+  .urlbar {
+    height: 44px;
+    background: #14171c;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 14px;
+    flex: none;
+  }
+  .urlbar .pill {
+    background: #2a2f37;
+    color: #c3cad4;
+    font-size: 11.5px;
+    font-weight: 500;
+    border-radius: 999px;
+    padding: 6px 16px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    max-width: 100%;
+  }
+  .urlbar .pill .lock { color: #7ee2a8; font-size: 10px; }
+
+  /* ---------- 游戏视口 ---------- */
+  .viewport {
+    position: relative;
+    flex: none;
+    height: 400px;
+    overflow: hidden;
+    background: var(--map-bg);
+  }
+
+  .map-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  .stack {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 8px 7px 8px;
+    z-index: 2;
+  }
+
+  /* --- 票卡（现状） --- */
+  .ticket {
+    background: #fff;
+    border: 2px solid #111;
+    border-radius: 14px;
+    box-shadow: 4px 4px rgba(17,17,17,0.12);
+    padding: 10px 14px 9px;
+    text-align: center;
+  }
+  .ticket .badge {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    border-radius: 999px;
+    padding: 2px 9px;
+  }
+  .ticket .report {
+    display: block;
+    margin-top: 3px;
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .ticket .station {
+    margin-top: 3px;
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--text);
+    line-height: 1.15;
+  }
+  .ticket .line-info {
+    margin-top: 3px;
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  /* --- 票卡（方案 B 细条） --- */
+  .ticket-thin {
+    background: #fff;
+    border: 1.5px solid #111;
+    border-radius: 999px;
+    box-shadow: 2px 2px rgba(17,17,17,0.1);
+    padding: 5px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 10.5px;
+    font-weight: 800;
+    color: var(--text-soft);
+    white-space: nowrap;
+  }
+  .ticket-thin .badge {
+    background: var(--accent);
+    color: #fff;
+    border-radius: 999px;
+    padding: 1px 7px;
+    font-size: 9.5px;
+  }
+  .ticket-thin .report { color: var(--text-muted); text-decoration: underline; text-underline-offset: 2px; }
+
+  /* --- 对手条 --- */
+  .opp-strip {
+    background: rgba(12, 18, 28, 0.78);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 8px;
+    color: #e7edf4;
+    padding: 6px 11px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 3px 10px;
+    align-items: center;
+  }
+  .opp-strip .opp-name { font-size: 10px; font-weight: 800; white-space: nowrap; }
+  .opp-strip .opp-stat { font-family: var(--font-mono); font-size: 10px; font-weight: 700; color: #aebbc9; white-space: nowrap; }
+  .opp-strip .opp-track {
+    grid-column: 1 / -1;
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.13);
+    overflow: hidden;
+  }
+  .opp-strip .opp-fill { display: block; height: 100%; border-radius: inherit; background: var(--line-green); }
+
+  .opp-strip.slim {
+    grid-template-columns: auto 1fr auto;
+    padding: 5px 10px;
+  }
+  .opp-strip.slim .opp-track { grid-column: auto; grid-row: auto; }
+
+  /* --- 计时条 --- */
+  .timebar {
+    background: #111;
+    border-radius: 999px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+    color: #fff;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 8px 16px;
+  }
+  .timebar .t-label { color: var(--line-green); font-size: 11px; font-weight: 700; letter-spacing: 0.12em; }
+  .timebar .t-value { font-family: var(--font-mono); font-size: 26px; font-weight: 700; line-height: 1; }
+  .timebar .t-unit { color: var(--line-green); font-size: 11px; font-weight: 700; margin-left: -6px; }
+  .timebar .t-meta { flex: 1; color: rgba(255,255,255,0.55); font-size: 11px; font-weight: 700; }
+  .timebar .t-wpm { color: var(--line-green); font-size: 11px; font-weight: 800; }
+
+  .timebar.slim { padding: 5px 14px; gap: 8px; }
+  .timebar.slim .t-value { font-size: 17px; }
+
+  /* --- 合并条（方案 A：对手 + 计时一行） --- */
+  .duo-bar {
+    background: rgba(12, 18, 28, 0.82);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 10px;
+    color: #e7edf4;
+    padding: 6px 11px 7px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .duo-bar .duo-row { display: flex; align-items: center; gap: 8px; }
+  .duo-bar .who { font-size: 10px; font-weight: 800; width: 56px; flex: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .duo-bar .who.me { color: var(--line-green); }
+  .duo-bar .track { flex: 1; height: 5px; border-radius: 999px; background: rgba(255,255,255,0.13); overflow: hidden; }
+  .duo-bar .fill { display: block; height: 100%; border-radius: inherit; }
+  .duo-bar .fill.opp { background: var(--accent); }
+  .duo-bar .fill.me { background: var(--line-green); }
+  .duo-bar .stat { font-family: var(--font-mono); font-size: 9.5px; font-weight: 700; color: #aebbc9; flex: none; }
+  .duo-bar .duo-time {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    border-top: 1px solid rgba(255,255,255,0.09);
+    padding-top: 5px;
+  }
+  .duo-bar .duo-time .t-label { color: var(--line-green); font-size: 10px; font-weight: 700; letter-spacing: 0.12em; }
+  .duo-bar .duo-time .t-value { font-family: var(--font-mono); font-size: 17px; font-weight: 700; color: #fff; line-height: 1; }
+  .duo-bar .duo-time .t-meta { flex: 1; color: rgba(255,255,255,0.5); font-size: 10px; font-weight: 700; }
+  .duo-bar .duo-time .t-wpm { color: var(--line-green); font-size: 10px; font-weight: 800; }
+
+  /* --- 站牌 --- */
+  .signboard {
+    background: #fff;
+    border: 3px solid #dcdcdc;
+    border-radius: 10px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    padding: 10px 12px 30px;
+    position: relative;
+    text-align: center;
+  }
+  .signboard .location { color: #999; font-size: 12px; letter-spacing: 0.05em; font-weight: 500; }
+  .signboard .location b { font-weight: 700; opacity: 0.65; font-size: 11px; }
+  .signboard .name { color: var(--text); font-size: 28px; font-weight: 900; line-height: 1.12; margin-top: 2px; }
+  .signboard .typing {
+    margin-top: 6px;
+    font-family: var(--font-mono);
+    font-size: 17px;
+    letter-spacing: 0.04em;
+  }
+  .signboard .typing .ok { color: var(--text); font-weight: 700; }
+  .signboard .typing .rest { color: #c2c2c2; }
+  .signboard .typing .caret {
+    display: inline-block;
+    width: 2px;
+    height: 1em;
+    background: var(--line-green);
+    vertical-align: -0.12em;
+    margin: 0 1px;
+    animation: blink 1s step-end infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+  .signboard .band {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 26px;
+    background: var(--band-green);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .signboard .band .chip {
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    background: rgba(0,0,0,0.12);
+    border-radius: 999px;
+    padding: 1px 9px;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.25);
+  }
+
+  .signboard.compact { padding: 7px 12px 9px; border-width: 2.5px; }
+  .signboard.compact .name { font-size: 21px; }
+  .signboard.compact .typing { font-size: 15px; margin-top: 3px; }
+  .signboard.compact .location { font-size: 10.5px; }
+
+  /* --- 键盘输入条（聚焦态） --- */
+  .kb-input {
+    background: #fff;
+    border: 2.5px solid #2563eb;
+    border-radius: 14px;
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.28);
+    min-height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-soft);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    flex: none;
+  }
+
+  /* --- 地图露出窗口标注 --- */
+  .map-window-note {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 3;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .map-window-note.bad {
+    color: #f87171;
+    background: rgba(20, 8, 8, 0.72);
+    border: 1px dashed rgba(248, 113, 113, 0.7);
+  }
+  .map-window-note.good {
+    color: #d4f08a;
+    background: rgba(16, 24, 8, 0.62);
+    border: 1px dashed rgba(184, 227, 86, 0.65);
+  }
+
+  /* --- 键盘 --- */
+  .kb-suggest {
+    height: 38px;
+    background: #1c1f24;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 22px;
+    padding: 0 26px;
+  }
+  .kb-suggest span { width: 17px; height: 17px; border-radius: 4px; border: 1.6px solid #6b7480; opacity: 0.85; }
+  .keyboard {
+    flex: 1;
+    background: #101215;
+    padding: 10px 5px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .kb-row { display: flex; gap: 4.5px; justify-content: center; }
+  .kb-key {
+    height: 40px;
+    flex: 1;
+    max-width: 36px;
+    background: #3a3f46;
+    border-radius: 6px;
+    color: #e8eaee;
+    font-size: 15px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    box-shadow: 0 1px 0 rgba(0,0,0,0.4);
+  }
+  .kb-key.wide { max-width: 58px; }
+  .kb-key.go {
+    max-width: 84px;
+    background: #34c98e;
+    color: #06281c;
+    font-weight: 700;
+    font-size: 13.5px;
+  }
+
+  /* ---------- 屏幕内标注 ---------- */
+  .callout {
+    position: absolute;
+    z-index: 4;
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1.45;
+    padding: 4px 8px;
+    border-radius: 7px;
+    max-width: 150px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.35);
+  }
+  .callout.bad { background: rgba(127, 29, 29, 0.92); color: #fecaca; }
+  .callout.good { background: rgba(63, 98, 18, 0.92); color: #ecfccb; }
+
+  /* ---------- 屏下说明 ---------- */
+  .notes { display: flex; flex-direction: column; gap: 9px; }
+  .note-item {
+    display: flex;
+    gap: 10px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--canvas-dim);
+    line-height: 1.6;
+  }
+  .note-item .n {
+    flex: none;
+    width: 19px;
+    height: 19px;
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    margin-top: 1px;
+  }
+  .note-item .n.bad { background: rgba(239,68,68,0.16); color: #f87171; }
+  .note-item .n.good { background: rgba(154,205,50,0.16); color: #b8e356; }
+  .note-item .n.mid { background: rgba(239,125,58,0.18); color: #f5a35f; }
+  .note-item b { color: #e8eaee; font-weight: 800; }
+
+  .budget {
+    margin-top: 4px;
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 13px 15px;
+    background: rgba(255,255,255,0.03);
+  }
+  .budget-title {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--canvas-dim);
+    margin-bottom: 10px;
+  }
+  .budget-row { display: flex; align-items: center; gap: 9px; margin-top: 6px; }
+  .budget-row .bl { width: 92px; flex: none; font-size: 11px; font-weight: 700; color: var(--canvas-dim); }
+  .budget-row .bt { flex: 1; height: 8px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; }
+  .budget-row .bf { display: block; height: 100%; border-radius: inherit; }
+  .budget-row .bv { width: 52px; flex: none; text-align: right; font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; color: #d6dae1; }
+  .bf.mapfree { background: #b8e356; }
+  .bf.cards { background: #f5a35f; }
+  .bf.cards.bad { background: #f87171; }
+
+  /* ---------- 底部结论 ---------- */
+  .verdict {
+    max-width: 1500px;
+    margin: 44px auto 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+  }
+  .verdict-card {
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 14px;
+    padding: 18px 20px;
+    background: rgba(255,255,255,0.03);
+  }
+  .verdict-card h3 { font-size: 14px; font-weight: 900; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+  .verdict-card p { font-size: 12.5px; color: var(--canvas-dim); line-height: 1.7; font-weight: 500; }
+  .verdict-card p b { color: #e8eaee; }
+  .verdict-num {
+    font-family: var(--font-mono);
+    font-size: 26px;
+    font-weight: 700;
+    color: #b8e356;
+    margin: 6px 0 2px;
+  }
+  .verdict-num.bad { color: #f87171; }
+</style>
+</head>
+<body>
+
+<div class="page-head">
+  <div class="page-eyebrow">SUBWAY TYPING · MOBILE PK LAYOUT</div>
+  <h1 class="page-title">手机端对战视图优化 · 三屏对比</h1>
+  <p class="page-sub">
+    软键盘弹起后，页面可视区域只剩 <code>≈ 390 × 400 px</code>。左屏为线上现状（对应截图）：五层卡片叠满，地图只剩一条缝。
+    中、右两屏为候选优化方案，目标是把双车竞速地图还给玩家。
+  </p>
+</div>
+
+<div class="phones">
+
+  <!-- ============ 现状 ============ -->
+  <div class="phone-col">
+    <div class="col-label">现状 · 线上版本 <span class="col-tag bad">问题</span></div>
+    <div class="phone">
+      <div class="screen" data-screen-label="current">
+        <div class="statusbar">
+          <span>2:09</span>
+          <span class="icons">
+            <svg width="16" height="11" viewBox="0 0 16 11" fill="#fff"><rect x="0" y="7" width="3" height="4" rx="0.8"/><rect x="4.5" y="5" width="3" height="6" rx="0.8"/><rect x="9" y="2.5" width="3" height="8.5" rx="0.8"/><rect x="13" y="0" width="3" height="11" rx="0.8" opacity="0.4"/></svg>
+            <svg width="22" height="11" viewBox="0 0 25 12"><rect x="0.5" y="0.5" width="20" height="11" rx="3" fill="none" stroke="#fff" opacity="0.5"/><rect x="2" y="2" width="13" height="8" rx="1.5" fill="#fff"/><path d="M23 4v4c1.2-.3 2-1 2-2s-.8-1.7-2-2z" fill="#fff" opacity="0.5"/></svg>
+          </span>
+        </div>
+        <div class="urlbar"><div class="pill"><span class="lock">🔒</span>typing.lemonation.cloud</div></div>
+
+        <div class="viewport">
+          <!-- 地图（被卡片几乎完全遮盖） -->
+          <svg class="map-svg" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice">
+            <rect width="400" height="400" fill="#f7f7f5"/>
+            <path d="M300 -20 Q340 60 310 140 Q285 210 330 300 Q355 360 340 420 L420 420 L420 -20 Z" fill="rgba(64,140,166,0.25)"/>
+            <path d="M-20 120 Q80 100 160 140 T420 200" stroke="rgba(124,104,71,0.17)" stroke-width="7" fill="none"/>
+            <path d="M-20 300 Q120 260 220 300 T420 330" stroke="rgba(124,104,71,0.17)" stroke-width="5" fill="none"/>
+            <path d="M-20 60 Q140 40 260 90 T420 120" stroke="#e05252" stroke-width="3.5" fill="none" opacity="0.75"/>
+            <path d="M40 -20 Q80 120 60 260 T90 420" stroke="#4a7fd6" stroke-width="3.5" fill="none" opacity="0.75"/>
+            <path d="M-20 210 Q110 180 200 215 T420 240" stroke="#a7c520" stroke-width="4.5" fill="none"/>
+            <g fill="#fff" stroke="#a7c520" stroke-width="2.5">
+              <circle cx="30" cy="201" r="4"/><circle cx="80" cy="194" r="4"/><circle cx="130" cy="195" r="4"/>
+              <circle cx="180" cy="205" r="4"/><circle cx="230" cy="219" r="4"/><circle cx="280" cy="228" r="4"/>
+              <circle cx="330" cy="233" r="4"/><circle cx="375" cy="237" r="4"/>
+            </g>
+          </svg>
+
+          <div class="stack">
+            <div class="ticket">
+              <span class="badge">环线挑战</span>
+              <span class="report">拼写有误？</span>
+              <div class="station">湘潭北站</div>
+              <div class="line-info">3号线&nbsp;&nbsp;·&nbsp;&nbsp;第 4 / 33 站</div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:7px;">
+              <div class="opp-strip">
+                <span class="opp-name">对手 · 测试</span>
+                <span class="opp-stat">87 WPM · 2 站</span>
+                <span class="opp-track"><span class="opp-fill" style="width:9%;"></span></span>
+              </div>
+              <div class="timebar">
+                <span class="t-label">剩余</span><span class="t-value">48</span><span class="t-unit">秒</span>
+                <span class="t-meta">3 站到达</span>
+                <span class="t-wpm">92 WPM</span>
+              </div>
+              <div class="signboard">
+                <div class="location">正在前往 · 3号线 <b>全拼</b></div>
+                <div class="name">湘潭北站</div>
+                <div class="typing"><span class="ok">xiangt</span><span class="caret"></span><span class="rest">anbeizhan</span></div>
+                <div class="band"><span class="chip">3号线</span></div>
+              </div>
+              <div class="kb-input">请用英文键盘输入拼音…</div>
+            </div>
+          </div>
+
+          <div class="map-window-note bad" style="top: 27.5%;">地图可视 &lt; 15 px</div>
+          <div class="callout bad" style="top: 9px; left: 9px;">① 站名 ×2<br>线路名 ×3</div>
+        </div>
+
+        <div class="kb-suggest"><span></span><span></span><span></span></div>
+        <div class="keyboard">
+          <div class="kb-row"><div class="kb-key">Q</div><div class="kb-key">W</div><div class="kb-key">E</div><div class="kb-key">R</div><div class="kb-key">T</div><div class="kb-key">Y</div><div class="kb-key">U</div><div class="kb-key">I</div><div class="kb-key">O</div><div class="kb-key">P</div></div>
+          <div class="kb-row"><div class="kb-key">A</div><div class="kb-key">S</div><div class="kb-key">D</div><div class="kb-key">F</div><div class="kb-key">G</div><div class="kb-key">H</div><div class="kb-key">J</div><div class="kb-key">K</div><div class="kb-key">L</div></div>
+          <div class="kb-row"><div class="kb-key wide">⇧</div><div class="kb-key">Z</div><div class="kb-key">X</div><div class="kb-key">C</div><div class="kb-key">V</div><div class="kb-key">B</div><div class="kb-key">N</div><div class="kb-key">M</div><div class="kb-key wide">⌫</div></div>
+          <div class="kb-row"><div class="kb-key wide">123</div><div class="kb-key">,</div><div class="kb-key" style="max-width:110px;">🎙</div><div class="kb-key">中</div><div class="kb-key go">继续</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="notes">
+      <div class="note-item"><span class="n bad">1</span><span><b>信息重复：</b>站名出现 2 次（票卡 + 站牌），线路名出现 3 次（票卡 + 站牌 + 绿色 band）</span></div>
+      <div class="note-item"><span class="n bad">2</span><span><b>地图被完全遮盖：</b>双车竞速是 PK 核心，实际只剩一条缝</span></div>
+      <div class="note-item"><span class="n bad">3</span><span><b>空间超支：</b>五层卡片合计 ≈ 455 px，超出可用 400 px</span></div>
+    </div>
+
+    <div class="budget">
+      <div class="budget-title">400 PX 可视高度分配</div>
+      <div class="budget-row"><span class="bl">卡片占用</span><span class="bt"><span class="bf cards bad" style="width:100%;"></span></span><span class="bv">≈455</span></div>
+      <div class="budget-row"><span class="bl">地图可视</span><span class="bt"><span class="bf mapfree" style="width:3%;"></span></span><span class="bv">&lt;15</span></div>
+    </div>
+  </div>
+
+  <!-- ============ 方案 A ============ -->
+  <div class="phone-col">
+    <div class="col-label">方案 A · 紧凑对战态 <span class="col-tag good">推荐</span></div>
+    <div class="phone">
+      <div class="screen" data-screen-label="plan-a">
+        <div class="statusbar">
+          <span>2:09</span>
+          <span class="icons">
+            <svg width="16" height="11" viewBox="0 0 16 11" fill="#fff"><rect x="0" y="7" width="3" height="4" rx="0.8"/><rect x="4.5" y="5" width="3" height="6" rx="0.8"/><rect x="9" y="2.5" width="3" height="8.5" rx="0.8"/><rect x="13" y="0" width="3" height="11" rx="0.8" opacity="0.4"/></svg>
+            <svg width="22" height="11" viewBox="0 0 25 12"><rect x="0.5" y="0.5" width="20" height="11" rx="3" fill="none" stroke="#fff" opacity="0.5"/><rect x="2" y="2" width="13" height="8" rx="1.5" fill="#fff"/><path d="M23 4v4c1.2-.3 2-1 2-2s-.8-1.7-2-2z" fill="#fff" opacity="0.5"/></svg>
+          </span>
+        </div>
+        <div class="urlbar"><div class="pill"><span class="lock">🔒</span>typing.lemonation.cloud</div></div>
+
+        <div class="viewport">
+          <svg class="map-svg" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice">
+            <rect width="400" height="400" fill="#f7f7f5"/>
+            <path d="M300 -20 Q340 60 310 140 Q285 210 330 300 Q355 360 340 420 L420 420 L420 -20 Z" fill="rgba(64,140,166,0.25)"/>
+            <path d="M-20 120 Q80 100 160 140 T420 200" stroke="rgba(124,104,71,0.17)" stroke-width="7" fill="none"/>
+            <path d="M-20 300 Q120 260 220 300 T420 330" stroke="rgba(124,104,71,0.17)" stroke-width="5" fill="none"/>
+            <path d="M-20 60 Q140 40 260 90 T420 120" stroke="#e05252" stroke-width="3.5" fill="none" opacity="0.75"/>
+            <path d="M40 -20 Q80 120 60 260 T90 420" stroke="#4a7fd6" stroke-width="3.5" fill="none" opacity="0.75"/>
+            <path d="M-20 210 Q110 180 200 215 T420 240" stroke="#a7c520" stroke-width="4.5" fill="none"/>
+            <g fill="#fff" stroke="#a7c520" stroke-width="2.5">
+              <circle cx="30" cy="201" r="4"/><circle cx="80" cy="194" r="4"/><circle cx="130" cy="195" r="4"/>
+              <circle cx="180" cy="205" r="4"/><circle cx="230" cy="219" r="4"/><circle cx="280" cy="228" r="4"/>
+              <circle cx="330" cy="233" r="4"/><circle cx="375" cy="237" r="4"/>
+            </g>
+            <!-- 已到达站点点亮 -->
+            <g fill="#a7c520" stroke="none">
+              <circle cx="30" cy="201" r="2.4"/><circle cx="80" cy="194" r="2.4"/><circle cx="130" cy="195" r="2.4"/>
+            </g>
+            <!-- 对手幽灵车（半透明） -->
+            <g opacity="0.45" transform="translate(88 185) rotate(-4)">
+              <rect x="-13" y="-7" width="26" height="13" rx="4" fill="#ef7d3a"/>
+              <rect x="-8" y="-4" width="16" height="5" rx="1.5" fill="#fff" opacity="0.85"/>
+            </g>
+            <!-- 当前站脉冲 -->
+            <circle cx="180" cy="205" r="9" fill="none" stroke="#a7c520" stroke-width="2" opacity="0.5">
+              <animate attributeName="r" values="6;13" dur="1.4s" repeatCount="indefinite"/>
+              <animate attributeName="opacity" values="0.6;0" dur="1.4s" repeatCount="indefinite"/>
+            </circle>
+            <!-- 我方列车 -->
+            <g transform="translate(166 199) rotate(8)">
+              <rect x="-15" y="-8" width="30" height="15" rx="4.5" fill="#1f2937"/>
+              <rect x="-10" y="-4.5" width="18" height="6" rx="1.8" fill="#cfe8ff"/>
+              <rect x="9" y="-4.5" width="4" height="9" rx="1.5" fill="#a7c520"/>
+            </g>
+            <text x="166" y="182" font-size="10" font-weight="700" fill="#1f2937" text-anchor="middle" font-family="Noto Sans SC">你</text>
+            <text x="88" y="169" font-size="10" font-weight="700" fill="#ef7d3a" text-anchor="middle" font-family="Noto Sans SC" opacity="0.8">测试</text>
+          </svg>
+
+          <div class="stack">
+            <div class="duo-bar">
+              <div class="duo-row">
+                <span class="who">对手·测试</span>
+                <span class="track"><span class="fill opp" style="width:9%;"></span></span>
+                <span class="stat">87 · 2站</span>
+              </div>
+              <div class="duo-row">
+                <span class="who me">你</span>
+                <span class="track"><span class="fill me" style="width:12%;"></span></span>
+                <span class="stat">92 · 3站</span>
+              </div>
+              <div class="duo-time">
+                <span class="t-label">剩余</span><span class="t-value">48</span><span class="t-label" style="letter-spacing:0;">秒</span>
+                <span class="t-meta">3号线 · 第 4/33 站</span>
+                <span class="t-wpm">全拼</span>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <div class="signboard compact">
+                <div class="location">正在前往 · 3号线</div>
+                <div class="name">湘潭北站</div>
+                <div class="typing"><span class="ok">xiangt</span><span class="caret"></span><span class="rest">anbeizhan</span></div>
+              </div>
+              <div class="kb-input">请用英文键盘输入拼音…</div>
+            </div>
+          </div>
+
+          <div class="map-window-note good" style="top: 26%; left: 9px; transform: none;">地图窗口 ≈ 185 px · 双车竞速可见</div>
+        </div>
+
+        <div class="kb-suggest"><span></span><span></span><span></span></div>
+        <div class="keyboard">
+          <div class="kb-row"><div class="kb-key">Q</div><div class="kb-key">W</div><div class="kb-key">E</div><div class="kb-key">R</div><div class="kb-key">T</div><div class="kb-key">Y</div><div class="kb-key">U</div><div class="kb-key">I</div><div class="kb-key">O</div><div class="kb-key">P</div></div>
+          <div class="kb-row"><div class="kb-key">A</div><div class="kb-key">S</div><div class="kb-key">D</div><div class="kb-key">F</div><div class="kb-key">G</div><div class="kb-key">H</div><div class="kb-key">J</div><div class="kb-key">K</div><div class="kb-key">L</div></div>
+          <div class="kb-row"><div class="kb-key wide">⇧</div><div class="kb-key">Z</div><div class="kb-key">X</div><div class="kb-key">C</div><div class="kb-key">V</div><div class="kb-key">B</div><div class="kb-key">N</div><div class="kb-key">M</div><div class="kb-key wide">⌫</div></div>
+          <div class="kb-row"><div class="kb-key wide">123</div><div class="kb-key">,</div><div class="kb-key" style="max-width:110px;">🎙</div><div class="kb-key">中</div><div class="kb-key go">继续</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="notes">
+      <div class="note-item"><span class="n good">1</span><span><b>票卡收起：</b>站名已在站牌，线路/站序并入合并条，零信息损失</span></div>
+      <div class="note-item"><span class="n good">2</span><span><b>对手 + 计时合并：</b>两行进度对照（橙=对手 / 绿=你）+ 剩余时间，一条搞定</span></div>
+      <div class="note-item"><span class="n good">3</span><span><b>站牌瘦身：</b>去掉绿色 band、字号收紧，保留站名与拼音反馈</span></div>
+      <div class="note-item"><span class="n good">4</span><span><b>进度对照更直观：</b>双进度条并排，领先落后一眼可见，不用读数字</span></div>
+    </div>
+
+    <div class="budget">
+      <div class="budget-title">400 PX 可视高度分配</div>
+      <div class="budget-row"><span class="bl">卡片占用</span><span class="bt"><span class="bf cards" style="width:54%;"></span></span><span class="bv">≈215</span></div>
+      <div class="budget-row"><span class="bl">地图可视</span><span class="bt"><span class="bf mapfree" style="width:46%;"></span></span><span class="bv">≈185</span></div>
+    </div>
+  </div>
+
+  <!-- ============ 方案 B ============ -->
+  <div class="phone-col">
+    <div class="col-label">方案 B · 保守收紧 <span class="col-tag mid">备选</span></div>
+    <div class="phone">
+      <div class="screen" data-screen-label="plan-b">
+        <div class="statusbar">
+          <span>2:09</span>
+          <span class="icons">
+            <svg width="16" height="11" viewBox="0 0 16 11" fill="#fff"><rect x="0" y="7" width="3" height="4" rx="0.8"/><rect x="4.5" y="5" width="3" height="6" rx="0.8"/><rect x="9" y="2.5" width="3" height="8.5" rx="0.8"/><rect x="13" y="0" width="3" height="11" rx="0.8" opacity="0.4"/></svg>
+            <svg width="22" height="11" viewBox="0 0 25 12"><rect x="0.5" y="0.5" width="20" height="11" rx="3" fill="none" stroke="#fff" opacity="0.5"/><rect x="2" y="2" width="13" height="8" rx="1.5" fill="#fff"/><path d="M23 4v4c1.2-.3 2-1 2-2s-.8-1.7-2-2z" fill="#fff" opacity="0.5"/></svg>
+          </span>
+        </div>
+        <div class="urlbar"><div class="pill"><span class="lock">🔒</span>typing.lemonation.cloud</div></div>
+
+        <div class="viewport">
+          <svg class="map-svg" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice">
+            <rect width="400" height="400" fill="#f7f7f5"/>
+            <path d="M300 -20 Q340 60 310 140 Q285 210 330 300 Q355 360 340 420 L420 420 L420 -20 Z" fill="rgba(64,140,166,0.25)"/>
+            <path d="M-20 120 Q80 100 160 140 T420 200" stroke="rgba(124,104,71,0.17)" stroke-width="7" fill="none"/>
+            <path d="M-20 300 Q120 260 220 300 T420 330" stroke="rgba(124,104,71,0.17)" stroke-width="5" fill="none"/>
+            <path d="M-20 60 Q140 40 260 90 T420 120" stroke="#e05252" stroke-width="3.5" fill="none" opacity="0.75"/>
+            <path d="M40 -20 Q80 120 60 260 T90 420" stroke="#4a7fd6" stroke-width="3.5" fill="none" opacity="0.75"/>
+            <path d="M-20 210 Q110 180 200 215 T420 240" stroke="#a7c520" stroke-width="4.5" fill="none"/>
+            <g fill="#fff" stroke="#a7c520" stroke-width="2.5">
+              <circle cx="30" cy="201" r="4"/><circle cx="80" cy="194" r="4"/><circle cx="130" cy="195" r="4"/>
+              <circle cx="180" cy="205" r="4"/><circle cx="230" cy="219" r="4"/><circle cx="280" cy="228" r="4"/>
+              <circle cx="330" cy="233" r="4"/><circle cx="375" cy="237" r="4"/>
+            </g>
+            <g fill="#a7c520" stroke="none">
+              <circle cx="30" cy="201" r="2.4"/><circle cx="80" cy="194" r="2.4"/><circle cx="130" cy="195" r="2.4"/>
+            </g>
+            <g opacity="0.45" transform="translate(88 185) rotate(-4)">
+              <rect x="-13" y="-7" width="26" height="13" rx="4" fill="#ef7d3a"/>
+              <rect x="-8" y="-4" width="16" height="5" rx="1.5" fill="#fff" opacity="0.85"/>
+            </g>
+            <circle cx="180" cy="205" r="9" fill="none" stroke="#a7c520" stroke-width="2" opacity="0.5">
+              <animate attributeName="r" values="6;13" dur="1.4s" repeatCount="indefinite"/>
+              <animate attributeName="opacity" values="0.6;0" dur="1.4s" repeatCount="indefinite"/>
+            </circle>
+            <g transform="translate(166 199) rotate(8)">
+              <rect x="-15" y="-8" width="30" height="15" rx="4.5" fill="#1f2937"/>
+              <rect x="-10" y="-4.5" width="18" height="6" rx="1.8" fill="#cfe8ff"/>
+              <rect x="9" y="-4.5" width="4" height="9" rx="1.5" fill="#a7c520"/>
+            </g>
+          </svg>
+
+          <div class="stack">
+            <div class="ticket-thin">
+              <span class="badge">环线挑战</span>
+              <span>3号线 · 第 4/33 站</span>
+              <span class="report">拼写有误？</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <div class="opp-strip slim">
+                <span class="opp-name">对手 · 测试</span>
+                <span class="opp-track"><span class="opp-fill" style="width:9%;"></span></span>
+                <span class="opp-stat">87 · 2站</span>
+              </div>
+              <div class="timebar slim">
+                <span class="t-label">剩余</span><span class="t-value">48</span><span class="t-unit">秒</span>
+                <span class="t-meta">3 站到达</span>
+                <span class="t-wpm">92 WPM</span>
+              </div>
+              <div class="signboard compact">
+                <div class="location">正在前往 · 3号线 <b>全拼</b></div>
+                <div class="name">湘潭北站</div>
+                <div class="typing"><span class="ok">xiangt</span><span class="caret"></span><span class="rest">anbeizhan</span></div>
+              </div>
+              <div class="kb-input">请用英文键盘输入拼音…</div>
+            </div>
+          </div>
+
+          <div class="map-window-note good" style="top: 38%;">地图窗口 ≈ 95 px</div>
+        </div>
+
+        <div class="kb-suggest"><span></span><span></span><span></span></div>
+        <div class="keyboard">
+          <div class="kb-row"><div class="kb-key">Q</div><div class="kb-key">W</div><div class="kb-key">E</div><div class="kb-key">R</div><div class="kb-key">T</div><div class="kb-key">Y</div><div class="kb-key">U</div><div class="kb-key">I</div><div class="kb-key">O</div><div class="kb-key">P</div></div>
+          <div class="kb-row"><div class="kb-key">A</div><div class="kb-key">S</div><div class="kb-key">D</div><div class="kb-key">F</div><div class="kb-key">G</div><div class="kb-key">H</div><div class="kb-key">J</div><div class="kb-key">K</div><div class="kb-key">L</div></div>
+          <div class="kb-row"><div class="kb-key wide">⇧</div><div class="kb-key">Z</div><div class="kb-key">X</div><div class="kb-key">C</div><div class="kb-key">V</div><div class="kb-key">B</div><div class="kb-key">N</div><div class="kb-key">M</div><div class="kb-key wide">⌫</div></div>
+          <div class="kb-row"><div class="kb-key wide">123</div><div class="kb-key">,</div><div class="kb-key" style="max-width:110px;">🎙</div><div class="kb-key">中</div><div class="kb-key go">继续</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="notes">
+      <div class="note-item"><span class="n mid">1</span><span><b>票卡压成一行细条：</b>保留「拼写有误？」入口与站序</span></div>
+      <div class="note-item"><span class="n mid">2</span><span><b>各条独立收紧：</b>对手条 / 计时条 / 站牌维持现状结构，只压缩尺寸</span></div>
+      <div class="note-item"><span class="n mid">3</span><span><b>改动最小：</b>不动信息架构，风险最低，但地图窗口只有方案 A 的一半</span></div>
+    </div>
+
+    <div class="budget">
+      <div class="budget-title">400 PX 可视高度分配</div>
+      <div class="budget-row"><span class="bl">卡片占用</span><span class="bt"><span class="bf cards" style="width:76%;"></span></span><span class="bv">≈305</span></div>
+      <div class="budget-row"><span class="bl">地图可视</span><span class="bt"><span class="bf mapfree" style="width:24%;"></span></span><span class="bv">≈95</span></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="verdict">
+  <div class="verdict-card">
+    <h3>地图可视高度</h3>
+    <div class="verdict-num"><span class="bad" style="color:#f87171;">&lt;15</span> → 185 px</div>
+    <p>方案 A 让出约 <b>12 倍</b>的地图空间；方案 B 约 95 px。列车跟随居中后，正好落在这个窗口里（MetroMap 有 ResizeObserver，会自动重适配）。</p>
+  </div>
+  <div class="verdict-card">
+    <h3>实现方式</h3>
+    <p style="margin-top:6px;">纯 CSS 媒体查询 <b>(max-width:720px) and (max-height:520px)</b>：键盘弹起视口变矮自动命中，收起键盘恢复原布局。不碰 JS 焦点逻辑，规避安卓闪关键盘红线。方案 A 需把对手条与计时条合并为一个组件（小 JSX 调整）。</p>
+  </div>
+  <div class="verdict-card">
+    <h3>适用范围</h3>
+    <p style="margin-top:6px;">PK 与单机模式共用同一套游戏布局，<b>一并生效</b>。单机没有对手条，合并条只保留计时行；键盘收起后所有模式恢复完整布局。</p>
+  </div>
+</div>
+
+</body>
+</html>

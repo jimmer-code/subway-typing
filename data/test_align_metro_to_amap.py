@@ -1,0 +1,82 @@
+from __future__ import annotations
+
+import inspect
+import unittest
+from unittest import mock
+
+import align_metro_to_amap as align
+
+
+class AmapAlignmentPolicyTests(unittest.TestCase):
+    def test_existing_lines_only_is_the_safe_default(self) -> None:
+        default = inspect.signature(align.align_city).parameters["add_missing"].default
+        self.assertIs(default, False)
+
+    def test_known_geometry_exclusions_are_not_auto_added(self) -> None:
+        excluded = {
+            "beijing": {
+                "yanfang",
+                "s1",
+                "xijiao",
+                "capital",
+                "daxing-airport",
+            },
+            "shanghai": {"5-fengxian"},
+            "guangzhou": {"12b", "14b"},
+        }
+        for city, line_ids in excluded.items():
+            for line_id in line_ids:
+                with self.subTest(city=city, line_id=line_id):
+                    self.assertTrue(align.is_auto_add_excluded(city, line_id))
+
+
+class AmapCityBootstrapTests(unittest.TestCase):
+    def test_shijiazhuang_uses_the_live_amap_city_key(self) -> None:
+        self.assertEqual("1301", align.AMAP_CITIES["shijiazhuang"])
+        self.assertEqual("石家庄", align.AMAP_CITY_NAMES["shijiazhuang"])
+
+    def test_bootstrap_uses_only_open_amap_metro_stations_in_source_order(self) -> None:
+        amap_data = {
+            "l": [
+                {
+                    "ls": "metro-1",
+                    "ln": "1号线",
+                    "kn": "轨道交通1号线",
+                    "cl": "D10195",
+                    "st": [
+                        {"n": "西站", "sl": "116.8,36.6", "su": "1"},
+                        {"n": "未开通站", "sl": "116.9,36.7", "su": "0"},
+                        {"n": "东北站", "sl": "117.0,36.8", "su": "1"},
+                    ],
+                },
+                {
+                    "ls": "cloud-bus",
+                    "ln": "云巴1号线",
+                    "kn": "云巴1号线",
+                    "cl": "3080B7",
+                    "st": [
+                        {"n": "云巴甲", "sl": "117.1,36.7", "su": "1"},
+                        {"n": "云巴乙", "sl": "117.2,36.8", "su": "1"},
+                    ],
+                },
+            ]
+        }
+
+        with mock.patch.object(
+            align,
+            "get_pinyin_pair",
+            side_effect=lambda name: (name, name),
+        ):
+            city = align.build_city_from_amap("jinan", amap_data)
+
+        self.assertEqual("济南", city["city"])
+        self.assertEqual(["1"], [line["id"] for line in city["lines"]])
+        line = city["lines"][0]
+        self.assertEqual("#D10195", line["color"])
+        self.assertEqual(["西站", "东北站"], [s["name"] for s in line["stations"]])
+        self.assertLess(line["stations"][0]["x"], line["stations"][1]["x"])
+        self.assertGreater(line["stations"][0]["y"], line["stations"][1]["y"])
+
+
+if __name__ == "__main__":
+    unittest.main()

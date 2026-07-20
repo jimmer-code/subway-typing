@@ -4,6 +4,10 @@ import { useRef, useEffect, useMemo, memo } from "react";
 import type { CSSProperties, RefObject } from "react";
 import type { CityMapScene, Station, MetroLine } from "@/lib/types";
 import {
+  pkJourneyPosition,
+  type PkOpponentView,
+} from "@/lib/pk-types";
+import {
   prepareMapPath,
   sampleMapPath,
 } from "@/lib/map-path";
@@ -21,6 +25,7 @@ interface MetroMapProps {
   lineColor: string;
   currentStationIndex: number;
   typingProgressRef: RefObject<number>;
+  pkOpponent?: PkOpponentView;
   onReady?: (handle: MetroMapHandle) => void;
 }
 
@@ -141,18 +146,27 @@ function MetroMapInner({
   lineColor,
   currentStationIndex,
   typingProgressRef,
+  pkOpponent,
   onReady,
 }: MetroMapProps) {
   const svgRef = useRef<SVGSVGElement>(null);
   const worldRef = useRef<SVGGElement>(null);
   const playerRef = useRef<SVGGElement>(null);
   const playerBodyRef = useRef<SVGGElement>(null);
+  const opponentRef = useRef<SVGGElement>(null);
+  const opponentBodyRef = useRef<SVGGElement>(null);
+  const opponentEdgeRef = useRef<SVGGElement>(null);
+  const opponentEdgeArrowRef = useRef<SVGGElement>(null);
+  const opponentEdgeTextRef = useRef<SVGTextElement>(null);
   const rippleLayerRef = useRef<SVGGElement>(null);
   const labelNodesRef = useRef(new Map<string, LabelNode>());
 
   const stationsRef = useRef(currentStations);
   const indexRef = useRef(currentStationIndex);
+  const opponentProgressRef = useRef(pkOpponent?.progress);
   const visualJourneyRef = useRef(currentStationIndex);
+  const opponentJourneyRef = useRef(0);
+  const opponentJourneyInitializedRef = useRef(false);
   const lastTypingChangeRef = useRef(0);
   const zoomRetargetedForIdleRef = useRef(false);
   const viewportHeightRef = useRef(VIEWPORT_H);
@@ -163,6 +177,9 @@ function MetroMapInner({
   useEffect(() => {
     stationsRef.current = currentStations;
   }, [currentStations]);
+  useEffect(() => {
+    opponentProgressRef.current = pkOpponent?.progress;
+  }, [pkOpponent?.progress]);
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     const update = () => {
@@ -648,6 +665,173 @@ function MetroMapInner({
         worldRef.current.style.transform = `translate3d(${wx}px, ${wy}px, 0) scale(${z})`;
       }
 
+      const opponentProgress = opponentProgressRef.current;
+      if (opponentProgress && routeEnd > 0) {
+        const opponentJourneyTarget = clamp(
+          pkJourneyPosition(opponentProgress),
+          0,
+          routeEnd
+        );
+        if (
+          !opponentJourneyInitializedRef.current ||
+          opponentJourneyTarget < opponentJourneyRef.current - 0.25
+        ) {
+          opponentJourneyRef.current = opponentJourneyTarget;
+          opponentJourneyInitializedRef.current = true;
+        } else if (reducedMotionRef.current) {
+          opponentJourneyRef.current = opponentJourneyTarget;
+        } else {
+          opponentJourneyRef.current = expSmooth(
+            opponentJourneyRef.current,
+            opponentJourneyTarget,
+            dtc,
+            9
+          );
+        }
+
+        const opponentJourney = clamp(
+          opponentJourneyRef.current,
+          0,
+          routeEnd
+        );
+        const opponentSegmentIndex = Math.min(
+          Math.floor(opponentJourney),
+          routeEnd - 1
+        );
+        const opponentSegmentProgress =
+          opponentJourney >= routeEnd
+            ? 1
+            : opponentJourney - opponentSegmentIndex;
+        const opponentStation = stations[opponentSegmentIndex];
+        const opponentNextStation = stations[opponentSegmentIndex + 1];
+        const opponentPath = routeSegments[opponentSegmentIndex]?.prepared;
+        const opponentPathSample = opponentPath
+          ? sampleMapPath(opponentPath, opponentSegmentProgress)
+          : undefined;
+        const opponentWorldX =
+          opponentPathSample?.x ??
+          (opponentStation?.x != null && opponentNextStation?.x != null
+            ? lerp(
+                opponentStation.x,
+                opponentNextStation.x,
+                opponentSegmentProgress
+              )
+            : undefined);
+        const opponentWorldY =
+          opponentPathSample?.y ??
+          (opponentStation?.x != null && opponentNextStation?.x != null
+            ? lerp(
+                opponentStation.y ?? 0,
+                opponentNextStation.y ?? 0,
+                opponentSegmentProgress
+              )
+            : undefined);
+
+        if (opponentWorldX !== undefined && opponentWorldY !== undefined) {
+          const opponentX = wx + z * opponentWorldX;
+          const opponentY = wy + z * opponentWorldY;
+          const overlayScale = screenScaleRef.current;
+          const safeLeft = 64 * overlayScale;
+          const safeRight = VIEWPORT_W - 64 * overlayScale;
+          const safeTop = 150 * overlayScale;
+          const safeBottom = Math.max(
+            safeTop + 80 * overlayScale,
+            viewportHeight - 350 * overlayScale
+          );
+          const isOnScreen =
+            opponentX >= safeLeft &&
+            opponentX <= safeRight &&
+            opponentY >= safeTop &&
+            opponentY <= safeBottom;
+
+          if (opponentRef.current) {
+            opponentRef.current.dataset.state = isOnScreen
+              ? "visible"
+              : "offscreen";
+            opponentRef.current.style.opacity = isOnScreen ? "1" : "0";
+            if (isOnScreen) {
+              opponentRef.current.style.transform = `translate3d(${opponentX}px, ${opponentY}px, 0) scale(${screenScaleRef.current})`;
+            }
+          }
+
+          const opponentAngle =
+            opponentPathSample?.angle ??
+            (opponentStation?.x != null && opponentNextStation?.x != null
+              ? (Math.atan2(
+                  (opponentNextStation.y ?? 0) -
+                    (opponentStation.y ?? 0),
+                  opponentNextStation.x - opponentStation.x
+                ) *
+                  180) /
+                Math.PI
+              : 0);
+          if (opponentBodyRef.current) {
+            opponentBodyRef.current.style.transform = `rotate(${opponentAngle}deg)`;
+          }
+
+          if (opponentEdgeRef.current) {
+            opponentEdgeRef.current.style.opacity = isOnScreen ? "0" : "1";
+            opponentEdgeRef.current.dataset.state = isOnScreen
+              ? "hidden"
+              : "visible";
+            if (!isOnScreen) {
+              const dx = opponentX - playerX;
+              const dy = opponentY - playerY;
+              let edgeScale = 1;
+              if (dx > 0) {
+                edgeScale = Math.min(
+                  edgeScale,
+                  (safeRight - playerX) / dx
+                );
+              } else if (dx < 0) {
+                edgeScale = Math.min(
+                  edgeScale,
+                  (safeLeft - playerX) / dx
+                );
+              }
+              if (dy > 0) {
+                edgeScale = Math.min(
+                  edgeScale,
+                  (safeBottom - playerY) / dy
+                );
+              } else if (dy < 0) {
+                edgeScale = Math.min(
+                  edgeScale,
+                  (safeTop - playerY) / dy
+                );
+              }
+              const edgeX = playerX + dx * Math.max(0, edgeScale);
+              const edgeY = playerY + dy * Math.max(0, edgeScale);
+              opponentEdgeRef.current.style.transform = `translate3d(${edgeX}px, ${edgeY}px, 0) scale(${screenScaleRef.current})`;
+              if (opponentEdgeArrowRef.current) {
+                const direction =
+                  (Math.atan2(dy, dx) * 180) / Math.PI;
+                opponentEdgeArrowRef.current.style.transform = `rotate(${direction}deg)`;
+              }
+              if (opponentEdgeTextRef.current) {
+                const gap = opponentJourneyTarget - journeyTarget;
+                opponentEdgeTextRef.current.textContent =
+                  Math.abs(gap) < 0.15
+                    ? "并驾齐驱"
+                    : gap > 0
+                      ? `领先 ${Math.abs(gap).toFixed(1)} 站`
+                      : `落后 ${Math.abs(gap).toFixed(1)} 站`;
+              }
+            }
+          }
+        }
+      } else {
+        opponentJourneyInitializedRef.current = false;
+        if (opponentRef.current) {
+          opponentRef.current.dataset.state = "waiting";
+          opponentRef.current.style.opacity = "0";
+        }
+        if (opponentEdgeRef.current) {
+          opponentEdgeRef.current.dataset.state = "hidden";
+          opponentEdgeRef.current.style.opacity = "0";
+        }
+      }
+
       const placedLabels: {
         left: number;
         right: number;
@@ -985,6 +1169,113 @@ function MetroMapInner({
           );
         })}
       </g>
+
+      {pkOpponent ? (
+        <>
+          <g
+            ref={opponentRef}
+            className="pk-ghost-player"
+            data-testid="pk-opponent-ghost"
+            data-state="waiting"
+          >
+            <circle className="pk-ghost-halo" r="20" />
+            <g ref={opponentBodyRef} className="pk-ghost-body">
+              <rect
+                className="pk-ghost-trail"
+                x="-29"
+                y="-5"
+                width="15"
+                height="3"
+                rx="1.5"
+              />
+              <rect
+                className="pk-ghost-trail secondary"
+                x="-25"
+                y="2"
+                width="11"
+                height="2"
+                rx="1"
+              />
+              <rect
+                className="pk-ghost-car"
+                x="-15"
+                y="-8"
+                width="30"
+                height="16"
+                rx="5"
+              />
+              <rect
+                className="pk-ghost-belt"
+                x="-12"
+                y="5"
+                width="24"
+                height="2"
+                rx="1"
+              />
+              <rect
+                className="pk-ghost-window"
+                x="-8.5"
+                y="-4.3"
+                width="6"
+                height="7"
+                rx="1.4"
+              />
+              <rect
+                className="pk-ghost-window"
+                x="0"
+                y="-4.3"
+                width="6"
+                height="7"
+                rx="1.4"
+              />
+              <circle
+                className="pk-ghost-headlight"
+                cx="11.7"
+                cy="0"
+                r="2"
+              />
+            </g>
+            <g className="pk-ghost-nameplate">
+              <rect
+                x={-Math.min(
+                  73,
+                  Math.max(29, 12 + Array.from(pkOpponent.nickname).length * 5.5)
+                )}
+                y="-34"
+                width={Math.min(
+                  146,
+                  Math.max(58, 24 + Array.from(pkOpponent.nickname).length * 11)
+                )}
+                height="19"
+                rx="5"
+              />
+              <text x="0" y="-21" textAnchor="middle">
+                {pkOpponent.nickname}
+              </text>
+            </g>
+          </g>
+          <g
+            ref={opponentEdgeRef}
+            className="pk-ghost-edge"
+            data-testid="pk-opponent-edge"
+            data-state="hidden"
+          >
+            <circle r="17" />
+            <g ref={opponentEdgeArrowRef} className="pk-ghost-edge-arrow">
+              <path d="M -5 -5 L 7 0 L -5 5 Z" />
+            </g>
+            <rect x="-45" y="23" width="90" height="20" rx="5" />
+            <text
+              ref={opponentEdgeTextRef}
+              x="0"
+              y="37"
+              textAnchor="middle"
+            >
+              对手在附近
+            </text>
+          </g>
+        </>
+      ) : null}
 
       <g ref={playerRef} className="player">
         <circle className="player-halo" r="17" fill="#ef4444" opacity="0" />

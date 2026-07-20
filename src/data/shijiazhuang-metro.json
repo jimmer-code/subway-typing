@@ -1,0 +1,494 @@
+{
+  "city": "石家庄",
+  "cityPinyin": "shijiazhuang",
+  "lines": [
+    {
+      "id": "1",
+      "name": "1号线",
+      "nameEn": "Line 1",
+      "color": "#CC0000",
+      "stations": [
+        {
+          "name": "西王",
+          "pinyin": "xiwang",
+          "fullPinyin": "xi wang",
+          "x": 1000.0,
+          "y": 6753.2
+        },
+        {
+          "name": "时光街",
+          "pinyin": "shiguangjie",
+          "fullPinyin": "shi guang jie",
+          "x": 1584.3,
+          "y": 6729.2
+        },
+        {
+          "name": "长城桥",
+          "pinyin": "changchengqiao",
+          "fullPinyin": "chang cheng qiao",
+          "x": 2137.9,
+          "y": 6695.7
+        },
+        {
+          "name": "和平医院",
+          "pinyin": "hepingyiyuan",
+          "fullPinyin": "he ping yi yuan",
+          "x": 2740.1,
+          "y": 6659.1
+        },
+        {
+          "name": "烈士陵园",
+          "pinyin": "lieshilingyuan",
+          "fullPinyin": "lie shi ling yuan",
+          "x": 3260.3,
+          "y": 6628.5
+        },
+        {
+          "name": "新百广场",
+          "pinyin": "xinbaiguangchang",
+          "fullPinyin": "xin bai guang chang",
+          "x": 3747.9,
+          "y": 6599.5
+        },
+        {
+          "name": "解放广场",
+          "pinyin": "jiefangguangchang",
+          "fullPinyin": "jie fang guang chang",
+          "x": 4130.5,
+          "y": 6592.9
+        },
+        {
+          "name": "平安大街",
+          "pinyin": "pingandajie",
+          "fullPinyin": "ping an da jie",
+          "x": 4707.1,
+          "y": 6586.6
+        },
+        {
+          "name": "北国商城",
+          "pinyin": "beiguoshangcheng",
+          "fullPinyin": "bei guo shang cheng",
+          "x": 5143.5,
+          "y": 6604.9
+        },
+        {
+          "name": "博物院",
+          "pinyin": "bowuyuan",
+          "fullPinyin": "bo wu yuan",
+          "x": 5550.8,
+          "y": 6615.7
+        },
+        {
+          "name": "体育场",
+          "pinyin": "tiyuchang",
+          "fullPinyin": "ti yu chang",
+          "x": 5955.7,
+          "y": 6606.0
+        },
+        {
+          "name": "北宋",
+          "pinyin": "beisong",
+          "fullPinyin": "bei song",
+          "x": 6475.3,
+          "y": 6592.3
+        },
+        {
+          "name": "谈固",
+          "pinyin": "tangu",
+          "fullPinyin": "tan gu",
+          "x": 7123.4,
+          "y": 6577.8
+        },
+        {
+          "name": "朝晖桥",
+          "pinyin": "zhaohuiqiao",
+          "fullPinyin": "zhao hui qiao",
+          "x": 7704.2,
+          "y": 6564.2
+        },
+        {
+          "name": "白佛",
+          "pinyin": "baifu",
+          "fullPinyin": "bai fu",
+          "x": 8068.1,
+          "y": 6554.4
+        },
+        {
+          "name": "留村",
+          "pinyin": "liucun",
+          "fullPinyin": "liu cun",
+          "x": 8979.0,
+          "y": 6888.3
+        },
+        {
+          "name": "火炬广场",
+          "pinyin": "huojuguangchang",
+          "fullPinyin": "huo ju guang chang",
+          "x": 9556.8,
+          "y": 6877.7
+        },
+        {
+          "name": "石家庄东站",
+          "pinyin": "shijiazhuangdongzhan",
+          "fullPinyin": "shi jia zhuang dong zhan",
+          "x": 9800.0,
+          "y": 6313.1
+        },
+        {
+          "name": "南村",
+          "pinyin": "nancun",
+          "fullPinyin": "nan cun",
+          "x": 9781.4,
+          "y": 5772.6
+        },
+        {
+          "name": "洨河大道",
+          "pinyin": "xiaohedadao",
+          "fullPinyin": "xiao he da dao",
+          "x": 9767.5,
+          "y": 5304.2
+        },
+        {
+          "name": "西庄",
+          "pinyin": "xizhuang",
+          "fullPinyin": "xi zhuang",
+          "x": 9752.9,
+          "y": 4681.8
+        },
+        {
+          "name": "东庄",
+          "pinyin": "dongzhuang",
+          "fullPinyin": "dong zhuang",
+          "x": 9729.5,
+          "y": 4036.0
+        },
+        {
+          "name": "会展中心",
+          "pinyin": "huizhanzhongxin",
+          "fullPinyin": "hui zhan zhong xin",
+          "x": 9226.9,
+          "y": 2538.1
+        },
+        {
+          "name": "商务中心",
+          "pinyin": "shangwuzhongxin",
+          "fullPinyin": "shang wu zhong xin",
+          "x": 9465.9,
+          "y": 2086.7
+        },
+        {
+          "name": "园博园",
+          "pinyin": "yuanboyuan",
+          "fullPinyin": "yuan bo yuan",
+          "x": 9474.1,
+          "y": 1492.6
+        },
+        {
+          "name": "福泽",
+          "pinyin": "fuze",
+          "fullPinyin": "fu ze",
+          "x": 9477.3,
+          "y": 1000.0
+        }
+      ]
+    },
+    {
+      "id": "2",
+      "name": "2号线",
+      "nameEn": "Line 2",
+      "color": "#FCD600",
+      "stations": [
+        {
+          "name": "柳辛庄",
+          "pinyin": "liuxinzhuang",
+          "fullPinyin": "liu xin zhuang",
+          "x": 5499.6,
+          "y": 4166.5
+        },
+        {
+          "name": "庄窠·铁道大学",
+          "pinyin": "zhuangketiedaodaxue",
+          "fullPinyin": "zhuang ke tie dao da xue",
+          "x": 5356.9,
+          "y": 4493.7
+        },
+        {
+          "name": "义堂",
+          "pinyin": "yitang",
+          "fullPinyin": "yi tang",
+          "x": 5117.1,
+          "y": 5094.2
+        },
+        {
+          "name": "建和桥",
+          "pinyin": "jianheqiao",
+          "fullPinyin": "jian he qiao",
+          "x": 5115.9,
+          "y": 5788.9
+        },
+        {
+          "name": "长安公园",
+          "pinyin": "changangongyuan",
+          "fullPinyin": "chang an gong yuan",
+          "x": 5119.8,
+          "y": 6257.8
+        },
+        {
+          "name": "北国商城",
+          "pinyin": "beiguoshangcheng",
+          "fullPinyin": "bei guo shang cheng",
+          "x": 5143.5,
+          "y": 6604.9
+        },
+        {
+          "name": "裕华路",
+          "pinyin": "yuhualu",
+          "fullPinyin": "yu hua lu",
+          "x": 5125.5,
+          "y": 6986.9
+        },
+        {
+          "name": "槐中路",
+          "pinyin": "huaizhonglu",
+          "fullPinyin": "huai zhong lu",
+          "x": 5131.8,
+          "y": 7342.4
+        },
+        {
+          "name": "欧韵公园",
+          "pinyin": "ouyungongyuan",
+          "fullPinyin": "ou yun gong yuan",
+          "x": 5077.8,
+          "y": 7820.4
+        },
+        {
+          "name": "元村",
+          "pinyin": "yuancun",
+          "fullPinyin": "yuan cun",
+          "x": 4682.0,
+          "y": 8003.9
+        },
+        {
+          "name": "石家庄站",
+          "pinyin": "shijiazhuangzhan",
+          "fullPinyin": "shi jia zhuang zhan",
+          "x": 4116.3,
+          "y": 8282.8
+        },
+        {
+          "name": "塔坛",
+          "pinyin": "tatan",
+          "fullPinyin": "ta tan",
+          "x": 4356.8,
+          "y": 8795.4
+        },
+        {
+          "name": "仓丰路留村",
+          "pinyin": "cangfengluliucun",
+          "fullPinyin": "cang feng lu liu cun",
+          "x": 4426.4,
+          "y": 9202.7
+        },
+        {
+          "name": "南位",
+          "pinyin": "nanwei",
+          "fullPinyin": "nan wei",
+          "x": 4523.3,
+          "y": 9672.1
+        },
+        {
+          "name": "嘉华路",
+          "pinyin": "jiahualu",
+          "fullPinyin": "jia hua lu",
+          "x": 4583.2,
+          "y": 10096.8
+        }
+      ]
+    },
+    {
+      "id": "3",
+      "name": "3号线",
+      "nameEn": "Line 3",
+      "color": "#52A8C9",
+      "stations": [
+        {
+          "name": "西三庄",
+          "pinyin": "xisanzhuang",
+          "fullPinyin": "xi san zhuang",
+          "x": 2586.6,
+          "y": 4770.0
+        },
+        {
+          "name": "高柱",
+          "pinyin": "gaozhu",
+          "fullPinyin": "gao zhu",
+          "x": 3184.3,
+          "y": 4783.3
+        },
+        {
+          "name": "柏林庄",
+          "pinyin": "bolinzhuang",
+          "fullPinyin": "bo lin zhuang",
+          "x": 3792.1,
+          "y": 4974.6
+        },
+        {
+          "name": "市庄",
+          "pinyin": "shizhuang",
+          "fullPinyin": "shi zhuang",
+          "x": 3755.9,
+          "y": 5565.3
+        },
+        {
+          "name": "市二中",
+          "pinyin": "shierzhong",
+          "fullPinyin": "shi er zhong",
+          "x": 3743.9,
+          "y": 6119.6
+        },
+        {
+          "name": "新百广场",
+          "pinyin": "xinbaiguangchang",
+          "fullPinyin": "xin bai guang chang",
+          "x": 3747.9,
+          "y": 6599.5
+        },
+        {
+          "name": "东里",
+          "pinyin": "dongli",
+          "fullPinyin": "dong li",
+          "x": 3745.7,
+          "y": 6925.6
+        },
+        {
+          "name": "槐安桥",
+          "pinyin": "huaianqiao",
+          "fullPinyin": "huai an qiao",
+          "x": 3746.2,
+          "y": 7381.8
+        },
+        {
+          "name": "西三教",
+          "pinyin": "xisanjiao",
+          "fullPinyin": "xi san jiao",
+          "x": 3748.2,
+          "y": 7938.7
+        },
+        {
+          "name": "石家庄站",
+          "pinyin": "shijiazhuangzhan",
+          "fullPinyin": "shi jia zhuang zhan",
+          "x": 4116.3,
+          "y": 8282.8
+        },
+        {
+          "name": "汇通路",
+          "pinyin": "huitonglu",
+          "fullPinyin": "hui tong lu",
+          "x": 4690.9,
+          "y": 8265.4
+        },
+        {
+          "name": "孙村",
+          "pinyin": "suncun",
+          "fullPinyin": "sun cun",
+          "x": 5159.3,
+          "y": 8277.4
+        },
+        {
+          "name": "塔冢",
+          "pinyin": "tazhong",
+          "fullPinyin": "ta zhong",
+          "x": 5603.0,
+          "y": 8267.1
+        },
+        {
+          "name": "东王",
+          "pinyin": "dongwang",
+          "fullPinyin": "dong wang",
+          "x": 6005.9,
+          "y": 8258.9
+        },
+        {
+          "name": "南王",
+          "pinyin": "nanwang",
+          "fullPinyin": "nan wang",
+          "x": 6510.0,
+          "y": 8247.5
+        },
+        {
+          "name": "位同",
+          "pinyin": "weitong",
+          "fullPinyin": "wei tong",
+          "x": 7172.6,
+          "y": 8229.6
+        },
+        {
+          "name": "东二环南路",
+          "pinyin": "dongerhuannanlu",
+          "fullPinyin": "dong er huan nan lu",
+          "x": 7758.7,
+          "y": 8214.2
+        },
+        {
+          "name": "西仰陵",
+          "pinyin": "xiyangling",
+          "fullPinyin": "xi yang ling",
+          "x": 8399.1,
+          "y": 8357.8
+        },
+        {
+          "name": "中仰陵",
+          "pinyin": "zhongyangling",
+          "fullPinyin": "zhong yang ling",
+          "x": 9009.9,
+          "y": 8346.3
+        },
+        {
+          "name": "南豆",
+          "pinyin": "nandou",
+          "fullPinyin": "nan dou",
+          "x": 9447.9,
+          "y": 8336.4
+        },
+        {
+          "name": "太行南大街",
+          "pinyin": "taixingnandajie",
+          "fullPinyin": "tai xing nan da jie",
+          "x": 10135.0,
+          "y": 8318.4
+        },
+        {
+          "name": "乐乡",
+          "pinyin": "lexiang",
+          "fullPinyin": "le xiang",
+          "x": 11000.0,
+          "y": 8357.9
+        }
+      ]
+    }
+  ],
+  "transfers": [
+    {
+      "station": "北国商城",
+      "lines": [
+        "1",
+        "2"
+      ]
+    },
+    {
+      "station": "新百广场",
+      "lines": [
+        "1",
+        "3"
+      ]
+    },
+    {
+      "station": "石家庄站",
+      "lines": [
+        "2",
+        "3"
+      ]
+    }
+  ]
+}

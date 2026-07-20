@@ -231,6 +231,14 @@ export default function Home() {
               <span className="home-mode-name">限时挑战</span>
               <span className="home-mode-desc">60 秒 · 尽可能多打站名</span>
             </Link>
+            <Link
+              href={`/pk/${selectedCity}`}
+              className="home-mode-btn pk"
+              title="用配对码和朋友进行 1 对 1 速度比赛"
+            >
+              <span className="home-mode-name">联机对战</span>
+              <span className="home-mode-desc">1 对 1 · 配对码实时竞速</span>
+            </Link>
           </div>
 
           <div className="home-sub-btns">

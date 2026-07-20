@@ -3,7 +3,7 @@
 地铁站名打字游戏，参考 densyatyping 的地图跟随体验。玩家可以使用全拼、双拼或系统 IME 输入汉字，在真实地铁线路上逐站练习，并把完成的成绩主动发到匿名排行榜。
 
 - 线上站点：[typing.lemonation.cloud](https://typing.lemonation.cloud/)
-- 当前状态：已上线，前端、排行榜 API 和 SQLite 持久化均在生产环境运行
+- 当前状态：前端、排行榜 API、1:1 配对码与快速匹配 PK、持久化联机统计均已上线
 - 维护入口：[项目维护指南](docs/MAINTAINER_GUIDE.md)
 - API 契约：[排行榜 OpenAPI](docs/leaderboard-openapi.yaml)
 - 规则说明：[冒险榜 r2 旅程分与历史回填](tasks/adventure-leaderboard-v2/README.md)
@@ -12,14 +12,17 @@
 
 | 范围 | 已实现 |
 | --- | --- |
-| 城市 | 深圳、北京、上海、广州、成都、西安、重庆、南京、杭州、长沙、青岛、武汉 |
-| 站名数据 | 12 城站名/站序与高德地铁图交叉对齐（开通站）；轨道几何来自 OSM；详见[维护指南](docs/MAINTAINER_GUIDE.md) |
+| 城市 | 深圳、北京、上海、广州、成都、西安、重庆、南京、杭州、长沙、青岛、武汉、济南、石家庄 |
+| 站名数据 | 14 城站名/站序与高德地铁图交叉对齐（开通站）；轨道几何来自 OSM；详见[维护指南](docs/MAINTAINER_GUIDE.md) |
 | 输入方式 | 全拼、汉字、六套双拼方案：小鹤、自然码、搜狗、微软、拼音加加、智能 ABC；汉字目标串去掉间隔号/括号等装饰符，展示名仍保留原文 |
-| 游戏模式 | 自由模式（adventure）、60 秒限时挑战（loop）；进入对局后须点「开始」或按 Space 才计时 |
-| 地图反馈 | 按当前站段自适应缩放与跟随、列车动画（位置对齐「开往 · 当前输入站」）、到站反馈、通关线路点亮（首页官方色 + 自由模式准备页金色 ✦）、日夜主题；12 城游玩地图为正北朝上的 OSM 真实轨道（发布目标 `fallbacks=0`）、水系/主干路与地标；场景按城预加载，失败时可降级到内嵌曲线或直线 |
+| 移动端输入 | iOS、Android、触屏平板及常见内置浏览器均使用真实文本输入框；点击单机「开始」会在同一用户手势内拉起软键盘，误判设备类型时也不会用 `inputmode=none` 禁止键盘；自动开局的 PK 保留「轻点打开键盘」入口；软键盘弹起导致矮视口（或横屏）时自动进入紧凑对战态——顶部票卡收起、对手与计时合并为一条、站牌去掉色带瘦身，把中部让给双车竞速地图，键盘收起即恢复完整布局 |
+| 游戏模式 | 首页以三个同级入口展示自由模式（adventure）、60 秒限时挑战（loop）和联机对战；两种单机模式都在选线页同时选择城市与线路，进入对局后须点「开始」或按 Space 才计时 |
+| 1:1 联机 PK | 支持快速匹配和好友对战两个同级入口。快速匹配不输入配对码：进入全拼公共队列，服务端原子配对两名玩家并随机城市与合格线路（全线全拼目标字符 ≥240，14 城等概率），双方在 20 秒内确认准备后进入对局；一方未准备或断线时守约玩家自动回到队首重排。好友对战保留邀请码流程：创建房间时同时选择城市与线路；复制邀请会写入「【地铁打字】1 对 1 PK 邀请 + 可点击直达 URL」的短文案，配对码以 `?code=` 带入链接，以按钮状态和通知浮层确认复制成功，打开链接自动填码；房主可实时看到配对码的 10 分钟有效期倒计时；支持双方准备、3 秒同步倒计时、地图双车竞速、离屏方位提示，以及突出胜负与双方成绩对照的统一结算；娱乐局不写排行榜 |
+| 联机统计 | `/api/pk/v1/stats` 提供当前连接/在线玩家/房间/比赛/排队人数，以及今日、近 7 天和累计的近似独立玩家、建房、配对、开局与完赛数量；快速匹配的排队、取消、超时、匹配、开局、完赛和等待时长桶单独聚合。聚合数据写入现有 SQLite，不保存原始 IP、昵称、成绩或输入内容 |
+| 地图反馈 | 按当前站段自适应缩放与跟随、列车动画（位置对齐「开往 · 当前输入站」）、到站反馈、通关线路点亮（首页官方色 + 自由模式准备页金色 ✦）、日夜主题；14 城游玩地图为正北朝上的 OSM 真实轨道（发布目标 `fallbacks=0`）、水系/主干路与地标；场景按城预加载，失败时可降级到内嵌曲线或直线 |
 | 本地记录 | 设置、当前城市、解锁站点、通关线路和历史成绩保存在浏览器 |
 | 排行榜 | 匿名、无需登录；环线 r1 与冒险 r2 分榜；本周榜与总榜分开；服务端重放 WPM > 600 进 AI 榜（≤ 600 可认领回人榜） |
-| 拼写反馈 | 游戏页站牌旁「拼写有误？」；建议写法必填；只写入 sidecar，不自动改站名数据 |
+| 拼写反馈 | 游戏页顶部模式标签下方提供「拼写有误？」；建议写法必填；只写入 sidecar，不自动改站名数据 |
 
 随机模式、区间指定和一线贯通目前尚未开放。
 
@@ -70,17 +73,21 @@
 浏览器
 ├── Next.js 静态站：页面、游戏、本地进度
 ├── 版本化单城地图 JSON：按需预加载、长期缓存、失败可降级
-└── /api/leaderboard/v1/*
-        ↓ 同域请求
+├── /api/leaderboard/v1/*
+└── /api/pk/v1/ws
+        ↓ 同域 HTTP / WebSocket
 Caddy
 ├── 静态文件
-└── 反向代理 → Node/Hono 排行榜服务 → SQLite
+└── 反向代理 → Node/Hono sidecar
+                  ├── 排行榜 → SQLite
+                  └── 1:1 PK → 内存房间
 ```
 
 - Next.js 16 使用静态导出，生产环境没有 Next.js 服务端进程。
 - 单城地图是 Caddy 直接托管的预压缩静态资源，不会占用排行榜 sidecar；每城 gzip 构建预算上限为 60 KiB。
 - 游戏进度存放在 `localStorage`。
-- 动态排行榜由独立 Node sidecar 提供，生产端口为 `4320`。
+- 动态排行榜和 1:1 PK 共用独立 Node sidecar，端口为 `4320`。
+- PK 房间不持久化，限制为 100 个房间 / 200 条连接，断线即结束本局；匿名聚合使用量写入现有 SQLite。
 - 排行榜页面使用 SWR，每 15 秒刷新一次。
 - SQLite 使用 WAL，并在启动时自动创建或迁移表结构。
 
@@ -99,17 +106,27 @@ npm run dev:all
 
 - Web：`http://localhost:3000`
 - 排行榜 API：`http://localhost:4320/api/leaderboard/v1`
+- PK WebSocket：`ws://localhost:4320/api/pk/v1/ws`
+- PK 使用统计：`http://localhost:4320/api/pk/v1/stats`
 - 本地 SQLite：`.data/leaderboard.sqlite`
 
-只启动前端可运行 `npm run dev`，但排行榜不可用。只启动 API 可运行 `npm run dev:leaderboard`。
+只启动前端可运行 `npm run dev`，但排行榜和联机 PK 不可用。只启动 API 可运行 `npm run dev:leaderboard`。
 
 重新生成或按高德对齐站名时，需要数据工具链（推荐 anaconda 的 `pypinyin`、`zhconv`），完整流水线见[维护指南](docs/MAINTAINER_GUIDE.md)：
 
 ```bash
+# 默认只校准已有线路；计划扩线时才显式加 --add-missing，并审查 OSM 几何
 /Users/jimmymacmini/anaconda3/bin/python data/align_metro_to_amap.py
 # 各城：python3 data/correct_map_station_outliers.py --city <city> --threshold 5
 python3 data/generate_city_map_scenes.py --all
-npm run test:maps && python3 data/generate_city_map_scenes.py --all --validate-only
+npm test && python3 data/generate_city_map_scenes.py --all --validate-only
+```
+
+新增城市先完成维护指南列出的少量城市登记，再用同一个可续跑命令完成高德主数据、首页边界、OSM 几何场景和资源打包；`--dry-run` 只做登记检查，不联网、不写文件：
+
+```bash
+/Users/jimmymacmini/anaconda3/bin/python data/onboard_amap_city.py --city <city> --dry-run
+/Users/jimmymacmini/anaconda3/bin/python data/onboard_amap_city.py --city <city>
 ```
 
 正式上线（唯一入口）：
@@ -121,8 +138,7 @@ bash ~/ops-hub/deploy/subway-typing/deploy.sh
 ## 验证
 
 ```bash
-npm run test:maps
-npm run test:leaderboard
+npm test
 python3 data/generate_city_map_scenes.py --all --validate-only
 npx tsc --noEmit
 npm run lint
@@ -131,7 +147,7 @@ npm run build:leaderboard
 rg -l "game-start-btn" out/_next/static/chunks/*.css
 ```
 
-地图测试覆盖路径采样、方向反转、单城请求、请求去重和失败缓存；全城校验会检查 canonical 场景、manifest、内容哈希、预压缩文件和 60 KiB 预算完全一致。排行榜测试覆盖服务端重放、防伪造分数、幂等提交、匿名昵称、冒险 r2 计分与历史回填、短路线门槛、路线校验和上海周榜。`npm run build` 会在 Next.js 构建前再次执行全城场景校验，不会在发布时联网重抓 OSM。构建产物 CSS 必须仍含 `game-start-btn`（防止 LightningCSS 丢开局按钮样式）。
+`npm test` 覆盖打字/双拼、高德对齐策略、地图加载与路径、排行榜重放、PoW、异常分流、认领、幂等、冒险 r2 与历史回填，以及 PK 房间状态机、真实 WebSocket 握手和 Origin 拒绝。全城校验会检查 canonical 场景、manifest、内容哈希、预压缩文件和 60 KiB 预算完全一致。`npm run build` 会在 Next.js 构建前再次执行全城场景校验，不会在发布时联网重抓 OSM。构建产物 CSS 必须仍含 `game-start-btn`（防止 LightningCSS 丢开局按钮样式）。
 
 ## 生产发布
 
@@ -168,5 +184,6 @@ bash ~/ops-hub/deploy/subway-typing/deploy.sh
 - 不要把冒险成绩混入环线榜。
 - 不要接受客户端计算的分数作为排名依据。
 - 改变计分、榜单划分或重放规则时，必须升级排行榜规则版本。
+- 新增城市或更新站名/站序时先以高德开通数据对齐，轨道几何再用 OSM；不要把两种来源混成一个权威源。
 - 不要手工修改内容哈希地图文件或 manifest；修改 canonical 场景后必须重新打包并执行全城校验。
 - 不要提交 `out/`、`dist-leaderboard/`、本地数据库、缓存或依赖目录；生成器管理的 `public/map-scenes` 版本化文件及场景 manifest 是运行时必需资产，必须与 canonical 场景一起提交。

@@ -23,6 +23,9 @@ export function getSelectedCity(): string {
         "hangzhou",
         "changsha",
         "qingdao",
+        "wuhan",
+        "jinan",
+        "shijiazhuang",
       ].includes(c)
     ) {
       return c;

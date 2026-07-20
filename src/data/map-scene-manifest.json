@@ -73,6 +73,18 @@
       "sha256": "630c030b5a56f5c9c4bd33e0a2ec17e113788a723d452dab641a4dfe7895d297",
       "bytes": 91432,
       "gzipBytes": 31862
+    },
+    "jinan": {
+      "url": "/map-scenes/jinan.16b3373e1392.json",
+      "sha256": "16b3373e1392cfd80b3cf9d595fe12d19aa3d6c91dfcf4c765774e806623e96d",
+      "bytes": 71472,
+      "gzipBytes": 24050
+    },
+    "shijiazhuang": {
+      "url": "/map-scenes/shijiazhuang.9da5b7cb4e99.json",
+      "sha256": "9da5b7cb4e99fe0d172aec9f41a8d550b31db49f4946e2ce3eb4d53b56d8296b",
+      "bytes": 41732,
+      "gzipBytes": 15093
     }
   }
 }

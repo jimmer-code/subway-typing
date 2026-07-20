@@ -515,14 +515,15 @@ export function createLeaderboardApp(options: CreateLeaderboardAppOptions) {
 
     db.prepare(
       `INSERT INTO leaderboard_entries (
-        board_key, period, period_key, player_id, scheme, score, base_score, wpm,
+        board_key, period, period_key, player_id, scheme, bot_name, score, base_score, wpm,
         accuracy_x10, stations_completed, target_units, elapsed_ms, achieved_at, status
       ) VALUES (
-        @board_key, @period, @period_key, @player_id, @scheme, @score, @base_score, @wpm,
+        @board_key, @period, @period_key, @player_id, @scheme, @bot_name, @score, @base_score, @wpm,
         @accuracy_x10, @stations_completed, @target_units, @elapsed_ms, @achieved_at, @status
       )
       ON CONFLICT(board_key, period, period_key, player_id) DO UPDATE SET
         scheme = excluded.scheme,
+        bot_name = excluded.bot_name,
         score = excluded.score,
         base_score = excluded.base_score,
         wpm = excluded.wpm,
@@ -642,11 +643,9 @@ export function createLeaderboardApp(options: CreateLeaderboardAppOptions) {
     const runId = randomUUID();
     const runTtlMs =
       board.mode === "loop" ? LOOP_RUN_TTL_MS : ADVENTURE_RUN_TTL_MS;
-    // AI arena: issue a proof-of-work challenge to raise the bar for bots
-    const powChallenge =
-      board.arena === "ai"
-        ? randomBytes(16).toString("hex")
-        : null;
+    // The player can choose AI only on the result screen, so every run needs
+    // a challenge ready even when it starts in the human arena.
+    const powChallenge = randomBytes(16).toString("hex");
 
     db.prepare(
       `INSERT INTO ranked_runs (
@@ -829,10 +828,19 @@ export function createLeaderboardApp(options: CreateLeaderboardAppOptions) {
       : baseScore;
     const targetUnits = run.mode === "adventure" ? replayed.targetUnits : 0;
     // Human arena speed limit: if exceeded, redirect to AI arena instead of discarding.
-    const redirectedToAi = replayed.suspiciousReason && effectiveArena === "human";
+    const redirectedToAi =
+      replayed.suspiciousReason === "impossible_speed" &&
+      effectiveArena === "human";
     if (redirectedToAi) {
       effectiveArena = "ai";
-      effectiveBoardKey = boardKey("ai", run.mode, run.city, run.line_id, run.input_method, run.ruleset_version);
+      effectiveBoardKey = boardKey(
+        "ai",
+        run.mode,
+        run.city,
+        run.line_id,
+        run.input_method,
+        run.ruleset_version
+      );
     }
     const status = replayed.suspiciousReason ? "quarantined" : "ranked";
     const weekKey = shanghaiWeekKey(timestamp);
@@ -884,13 +892,13 @@ export function createLeaderboardApp(options: CreateLeaderboardAppOptions) {
             `SELECT * FROM leaderboard_entries
              WHERE board_key = ? AND period = 'week' AND period_key = ? AND player_id = ?`
           )
-          .get(run.board_key, weekKey, player.id) as EntryRow;
+          .get(effectiveBoardKey, weekKey, player.id) as EntryRow;
         const currentAll = db
           .prepare(
             `SELECT * FROM leaderboard_entries
              WHERE board_key = ? AND period = 'all' AND period_key = 'all' AND player_id = ?`
           )
-          .get(run.board_key, player.id) as EntryRow;
+          .get(effectiveBoardKey, player.id) as EntryRow;
         weekRank = getRank(
           run.mode,
           run.ruleset_version,
@@ -1137,15 +1145,22 @@ export function createLeaderboardApp(options: CreateLeaderboardAppOptions) {
     const method = typeof value.method === "string" ? value.method : "";
     const period = typeof value.period === "string" ? value.period : "all";
 
-    if (mode !== "loop" && mode !== "adventure") {
+    const aiBoard = parseBoard("ai", mode, city, lineId, method);
+    const humanBoard = parseBoard("human", mode, city, lineId, method);
+    if (
+      !aiBoard ||
+      !humanBoard ||
+      (period !== "week" && period !== "all")
+    ) {
       return apiError(c, 422, "invalid_board", "参数不合法");
     }
 
     // Find AI-arena entries for this player on this board
-    const aiBoardKey = boardKey("ai", mode as RankedMode, city, lineId, method as InputMethod);
-    const humanBoardKey = boardKey("human", mode as RankedMode, city, lineId, method as InputMethod);
+    const aiBoardKey = aiBoard.key;
+    const humanBoardKey = humanBoard.key;
 
-    const periods = period === "week" ? ["week"] : ["week", "all"];
+    const periods: LeaderboardPeriod[] =
+      period === "week" ? ["week"] : ["week", "all"];
     const tx = db.transaction(() => {
       let moved = 0;
       for (const p of periods) {
@@ -1160,32 +1175,29 @@ export function createLeaderboardApp(options: CreateLeaderboardAppOptions) {
         if (!entry) continue;
         if (entry.wpm > 600) continue;
 
-        // Check if there's already a human entry
-        const existingHuman = db
-          .prepare(
-            `SELECT * FROM leaderboard_entries
-             WHERE board_key = ? AND period = ? AND period_key = ? AND player_id = ?`
-          )
-          .get(humanBoardKey, p, periodKeyValue, player.id) as EntryRow | undefined;
-
-        if (existingHuman) {
-          // Only replace if AI entry is better
-          if (isBetter(mode as RankedMode, "2", entry, existingHuman)) {
-            db.prepare(
-              `UPDATE leaderboard_entries SET board_key = ? WHERE board_key = ? AND period = ? AND period_key = ? AND player_id = ?`
-            ).run(humanBoardKey, aiBoardKey, p, periodKeyValue, player.id);
-            moved++;
-          }
-        } else {
-          db.prepare(
-            `UPDATE leaderboard_entries SET board_key = ? WHERE board_key = ? AND period = ? AND period_key = ? AND player_id = ?`
-          ).run(humanBoardKey, aiBoardKey, p, periodKeyValue, player.id);
-          moved++;
-        }
-
-        // Also update the ranked_run
+        upsertPersonalBest(aiBoard.mode, aiBoard.rulesetVersion, {
+          ...entry,
+          board_key: humanBoardKey,
+          bot_name: null,
+        });
         db.prepare(
-          `UPDATE ranked_runs SET arena = 'human', board_key = ? WHERE player_id = ? AND board_key = ? AND status = 'ranked'`
+          `DELETE FROM leaderboard_entries
+           WHERE board_key = ? AND period = ? AND period_key = ? AND player_id = ?`
+        ).run(aiBoardKey, p, periodKeyValue, player.id);
+        moved++;
+      }
+
+      if (period === "all" && moved > 0) {
+        db.prepare(
+          `UPDATE ranked_runs
+           SET arena = 'human', board_key = ?, bot_name = NULL,
+               result_json = CASE
+                 WHEN json_valid(result_json)
+                 THEN json_set(result_json, '$.arena', 'human', '$.botName', NULL)
+                 ELSE result_json
+               END
+           WHERE player_id = ? AND board_key = ? AND status = 'ranked'
+             AND CAST(json_extract(result_json, '$.wpm') AS INTEGER) <= 600`
         ).run(humanBoardKey, player.id, aiBoardKey);
       }
       return moved;

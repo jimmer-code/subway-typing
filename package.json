@@ -5,16 +5,18 @@
   "scripts": {
     "dev": "next dev",
     "dev:leaderboard": "tsx watch server/leaderboard/index.ts",
-    "dev:all": "concurrently -k -n web,rank -c blue,green \"NEXT_PUBLIC_LEADERBOARD_API_URL=http://localhost:4320/api/leaderboard/v1 next dev\" \"tsx watch server/leaderboard/index.ts\"",
+    "dev:all": "concurrently -k -n web,rank -c blue,green \"NEXT_PUBLIC_LEADERBOARD_API_URL=http://localhost:4320/api/leaderboard/v1 NEXT_PUBLIC_PK_WS_URL=ws://localhost:4320/api/pk/v1/ws next dev\" \"tsx watch server/leaderboard/index.ts\"",
     "dev:preview": "LEADERBOARD_DB=.data/leaderboard-r2-preview.sqlite npm run dev:all",
     "preview:leaderboard:import": "LEADERBOARD_DB=.data/leaderboard-r2-preview.sqlite tsx scripts/import-leaderboard-preview.ts",
     "prebuild": "python3 data/generate_city_map_scenes.py --all --validate-only",
     "build": "next build",
-    "build:leaderboard": "esbuild server/leaderboard/index.ts --bundle --platform=node --format=cjs --target=node20 --external:better-sqlite3 --outfile=dist-leaderboard/index.cjs",
+    "build:leaderboard": "esbuild server/leaderboard/index.ts --bundle --platform=node --format=cjs --target=node20 --external:better-sqlite3 --external:ws --outfile=dist-leaderboard/index.cjs",
     "start": "next start",
     "lint": "eslint",
-    "test:maps": "python3 data/test_generate_city_map_scenes.py && tsx --test src/lib/map-path.test.ts src/lib/map-scene-loader.test.ts",
-    "test:leaderboard": "tsx --test server/leaderboard/*.test.ts"
+    "test": "npm run test:typing && npm run test:maps && npm run test:leaderboard",
+    "test:typing": "tsx --test src/lib/typing-engine.test.ts src/lib/shuangpin.test.ts src/lib/leaderboard-types.test.ts src/lib/metro-data.test.ts src/lib/pk-types.test.ts src/lib/input-capabilities.test.ts",
+    "test:maps": "python3 -m unittest discover -s data -p 'test_*.py' && tsx --test src/lib/map-path.test.ts src/lib/map-scene-loader.test.ts",
+    "test:leaderboard": "tsx --test server/leaderboard/*.test.ts server/pk/*.test.ts"
   },
   "dependencies": {
     "@hono/node-server": "^2.0.9",
@@ -23,7 +25,8 @@
     "next": "16.2.10",
     "react": "19.2.4",
     "react-dom": "19.2.4",
-    "swr": "^2.4.2"
+    "swr": "^2.4.2",
+    "ws": "^8.21.1"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
@@ -31,6 +34,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/ws": "^8.18.1",
     "concurrently": "^10.0.3",
     "esbuild": "^0.28.1",
     "eslint": "^9",
