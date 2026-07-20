@@ -1,4 +1,7 @@
-import { getStationTarget } from "./typing-engine";
+import {
+  getStationTarget,
+  type RomanizedTargetFormat,
+} from "./typing-engine";
 import type { InputMethod, ShuangpinScheme, Station } from "./types";
 
 export const ADVENTURE_MIN_TARGET_UNITS: Record<InputMethod, number> = {
@@ -20,11 +23,15 @@ export const ADVENTURE_REFERENCE_UNITS: Record<InputMethod, number> = {
 export function countAdventureTargetUnits(
   stations: Station[],
   inputMethod: InputMethod,
-  scheme: ShuangpinScheme
+  scheme: ShuangpinScheme,
+  romanizedTargetFormat: RomanizedTargetFormat = "spaced"
 ): number {
   return stations.reduce(
     (total, station) =>
-      total + [...getStationTarget(station, inputMethod, scheme)].length,
+      total +
+      [
+        ...getStationTarget(station, inputMethod, scheme, romanizedTargetFormat),
+      ].length,
     0
   );
 }

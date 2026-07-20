@@ -132,6 +132,8 @@ export default function TypingGame({
     (settings.shuangpinScheme as ShuangpinScheme);
 
   const isHanziMode = inputMethod === "hanzi";
+  const textInputLabel =
+    inputMethod === "english" ? "英文输入" : isHanziMode ? "站名汉字输入" : "拼音输入";
 
   const [matchState, setMatchState] = useState<MatchState>(() =>
     createMatchState(
@@ -651,7 +653,7 @@ export default function TypingGame({
         return;
       }
 
-      // 软键盘模式：字母走 onInput，避免 keydown + input 双计
+      // 软键盘模式：拉丁字符走 onInput，避免 keydown + input 双计
       if (needsSoftKeyboardRef.current) {
         if (e.key === "Backspace") {
           // 输入框里短暂残留字符时交给系统删；空框时回退匹配进度
@@ -687,8 +689,8 @@ export default function TypingGame({
         return;
       }
 
-      // 字母 + 数字（虹桥2号…）+ 分号（搜狗/微软 ing）
-      if (e.key.length !== 1 || !/^[a-z0-9;；]$/i.test(e.key)) return;
+      // 字母 + 数字（虹桥2号…）+ 空格（全拼/英文）+ 分号（搜狗/微软 ing）
+      if (e.key.length !== 1 || !/^[a-z0-9;； ]$/i.test(e.key)) return;
 
       e.preventDefault();
 
@@ -722,7 +724,7 @@ export default function TypingGame({
   /** 汉字模式：IME 上屏后的字符进入匹配 */
   const composingRef = useRef(false);
 
-  /** 全拼/双拼：软键盘 onInput（桌面仍走 keydown） */
+  /** 全拼 / 粤拼 / 英文 / 双拼：软键盘 onInput（桌面仍走 keydown） */
   const handleLatinInput = useCallback(
     (e: React.FormEvent<HTMLInputElement>) => {
       if (inputMethodRef.current === "hanzi") return;
@@ -755,7 +757,7 @@ export default function TypingGame({
 
       for (const ch of raw) {
         if (matchStateRef.current.isComplete) break;
-        if (!/^[a-z0-9;；]$/i.test(ch)) continue;
+        if (!/^[a-z0-9;； ]$/i.test(ch)) continue;
         const keyChar =
           ch === "；" ? ";" : /[0-9]/.test(ch) ? ch : ch.toLowerCase();
         recordRankedEvent("key", keyChar);
@@ -1167,7 +1169,7 @@ export default function TypingGame({
           enterKeyHint="done"
           lang={isHanziMode ? "zh-CN" : "en"}
           inputMode="text"
-          aria-label={isHanziMode ? "站名汉字输入" : "拼音输入"}
+          aria-label={textInputLabel}
         />
       )}
 
@@ -1492,12 +1494,15 @@ export default function TypingGame({
           >
             {typedChars.map((char, i) => {
               const isLastTyped = i === typedChars.length - 1;
+              const isSpace = char === " ";
               return (
                 <span
                   key={isLastTyped ? `pop-${popKey}` : `typed-${i}`}
-                  className={`ok ${isLastTyped ? "animate-char-pop" : ""}`}
+                  className={`ok ${isSpace ? "typing-space" : ""} ${
+                    isLastTyped ? "animate-char-pop" : ""
+                  }`}
                 >
-                  {char}
+                  {isSpace ? "\u00a0" : char}
                 </span>
               );
             })}
@@ -1505,18 +1510,23 @@ export default function TypingGame({
               <span className="caret-svg" style={{ background: lineColor }} />
             )}
             {!matchState.isComplete &&
-              remainingChars.map((char, i) => (
-                <span
-                  key={`rest-${i}`}
-                  className={
-                    i === 0 && showMiss
-                      ? "rest next-char miss"
-                      : "rest"
-                  }
-                >
-                  {char}
-                </span>
-              ))}
+              remainingChars.map((char, i) => {
+                const isSpace = char === " ";
+                return (
+                  <span
+                    key={`rest-${i}`}
+                    className={[
+                      "rest",
+                      isSpace ? "typing-space" : "",
+                      i === 0 && showMiss ? "next-char miss" : "",
+                    ]
+                      .filter(Boolean)
+                      .join(" ")}
+                  >
+                    {isSpace ? "\u00a0" : char}
+                  </span>
+                );
+              })}
             {matchState.isComplete && isErrorFree && (
               <span className="ok" style={{ marginLeft: 8 }}>
                 ✓
@@ -1617,7 +1627,7 @@ export default function TypingGame({
               enterKeyHint="next"
               lang={isHanziMode ? "zh-CN" : "en"}
               inputMode="text"
-              aria-label={isHanziMode ? "站名汉字输入" : "拼音输入"}
+              aria-label={textInputLabel}
             />
             <span className="mobile-kb-btn-inner" aria-hidden="true">
               <span className="mobile-kb-btn-idle">
@@ -1629,7 +1639,9 @@ export default function TypingGame({
               <span className="mobile-kb-btn-focus">
                 {isHanziMode
                   ? "输入站名汉字…"
-                  : "请用英文键盘输入拼音…"}
+                  : inputMethod === "english"
+                    ? "请输入英文站名…"
+                    : "请用英文键盘输入拼音…"}
               </span>
             </span>
           </label>

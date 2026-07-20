@@ -27,3 +27,11 @@ Current product behavior, module responsibilities, verification, and production 
 - Keep loop on ruleset 1 and move adventure to ruleset 2. Health responses expose both per-mode versions while retaining the legacy global r1 field for compatibility.
 - Backfill r2 from every successful historical r1 adventure run, not only the old personal-best rows. Recompute weekly and all-time bests transactionally, preserve all r1 data, and guard the migration with an idempotent marker.
 - The full formula, production replay evidence, migration record, and verification cases are recorded in [`tasks/adventure-leaderboard-v2/README.md`](../tasks/adventure-leaderboard-v2/README.md).
+
+## 2026-07-20 — Spaced quanpin and English input
+
+- Make one ASCII space between every full-pinyin syllable a required target key, using the canonical `fullPinyin` field. Keep Jyutping and shuangpin targets compact.
+- Make one ASCII space between London English words a required target key. Lowercase the target, remove apostrophes and periods inside words, and treat hyphens, ampersands, parentheses, and other punctuation as word boundaries without making punctuation itself typeable.
+- Render target spaces at a stable visible width and accept them through desktop keydown, hidden text inputs, and mobile soft-keyboard input. Required spaces count as correct keys for WPM, accuracy, adventure `targetUnits`, and PK progress.
+- Move loop to ruleset 2 and adventure to ruleset 3 because matching and score inputs changed. Do not backfill old results into the new boards: historical players did not type the new spaces.
+- Preserve old open runs and historical replay behavior. Loop r1 and adventure r1/r2 use compact romanized targets; loop r2 and adventure r3 use spaced targets. Adventure r3 otherwise retains the r2 journey-score formula and ranking order.

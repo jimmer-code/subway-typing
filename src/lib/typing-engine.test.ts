@@ -5,6 +5,8 @@ import {
   createMatchState,
   getStationReading,
   getStationTarget,
+  handleBackspace,
+  matchInput,
   matchHanziChunk,
   stripEnglishStationNameForInput,
   stripStationNameForInput,
@@ -60,9 +62,13 @@ describe("station decorative punctuation input", () => {
     assert.ok(!target.includes("·"));
   });
 
-  it("quanpin targets stay free of punctuation", () => {
+  it("keeps one required space between quanpin syllables", () => {
     const target = getStationTarget(site1, "quanpin", "xiaohe");
-    assert.equal(target, "yidahuizhihuangpinanlu");
+    assert.equal(target, "yi da hui zhi huang pi nan lu");
+    assert.equal(
+      getStationTarget(site1, "quanpin", "xiaohe", "compact"),
+      "yidahuizhihuangpinanlu"
+    );
   });
 
   it("uses tone-free Jyutping for input and keeps tones in the reading", () => {
@@ -76,19 +82,49 @@ describe("station decorative punctuation input", () => {
     );
   });
 
-  it("normalizes London English without changing the displayed station name", () => {
+  it("keeps required English word spaces without changing the station name", () => {
     assert.equal(
       stripEnglishStationNameForInput("King's Cross St. Pancras"),
-      "kingscrossstpancras"
+      "kings cross st pancras"
     );
     assert.equal(
       getStationTarget(londonSite, "english", "xiaohe"),
+      "kings cross st pancras"
+    );
+    assert.equal(
+      getStationTarget(londonSite, "english", "xiaohe", "compact"),
       "kingscrossstpancras"
+    );
+    assert.equal(
+      stripEnglishStationNameForInput("Harrow & Wealdstone"),
+      "harrow wealdstone"
+    );
+    assert.equal(
+      stripEnglishStationNameForInput("Harrow-on-the-Hill"),
+      "harrow on the hill"
     );
     assert.equal(
       getStationReading(londonSite, "english", "xiaohe"),
       "King's Cross St. Pancras"
     );
+  });
+
+  it("requires, matches, and backspaces romanization spaces", () => {
+    let state = createMatchState("bei jing");
+    for (const char of "bei") state = matchInput(state, char);
+
+    const missingSpace = matchInput(state, "j");
+    assert.equal(missingSpace.typed, "bei");
+    assert.equal(missingSpace.remaining, " jing");
+    assert.equal(missingSpace.missCount, 1);
+
+    state = matchInput(missingSpace, " ");
+    assert.equal(state.typed, "bei ");
+    assert.equal(state.remaining, "jing");
+
+    state = handleBackspace(state);
+    assert.equal(state.typed, "bei");
+    assert.equal(state.remaining, " jing");
   });
 
   it("hanzi matching completes without typing ·", () => {

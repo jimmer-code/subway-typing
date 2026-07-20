@@ -779,6 +779,7 @@ export function createLeaderboardApp(options: CreateLeaderboardAppOptions) {
         stationNames,
         inputMethod: run.input_method,
         scheme: run.scheme,
+        rulesetVersion: run.ruleset_version,
         events: events as RankedInputEvent[],
       });
     } catch (error) {
@@ -803,10 +804,10 @@ export function createLeaderboardApp(options: CreateLeaderboardAppOptions) {
         return apiError(c, 422, "pow_failed", "AI 竞技场需要完成验证挑战");
       }
     }
-    const isAdventureV2 =
-      run.mode === "adventure" && run.ruleset_version === "2";
+    const usesAdventureJourneyScore =
+      run.mode === "adventure" && run.ruleset_version !== "1";
     if (
-      isAdventureV2 &&
+      usesAdventureJourneyScore &&
       !adventureRouteIsRanked(replayed.targetUnits, run.input_method)
     ) {
       return apiError(
@@ -832,7 +833,7 @@ export function createLeaderboardApp(options: CreateLeaderboardAppOptions) {
     }
 
     const baseScore = replayed.score;
-    const rankedScore = isAdventureV2
+    const rankedScore = usesAdventureJourneyScore
       ? calculateAdventureScore({
           baseScore,
           elapsedMs: replayed.elapsedMs,

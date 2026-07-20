@@ -3435,6 +3435,11 @@ body:has(.leaderboard-page) {
   color: #c2c2c2;
 }
 
+.game-signboard .typing .typing-space {
+  display: inline-block;
+  width: 0.62em;
+}
+
 .game-signboard .band {
   background: var(--line, #00ab39);
   justify-content: center;

@@ -14,7 +14,7 @@ import type {
 } from "../../src/lib/leaderboard-types";
 import type { InputMethod, ShuangpinScheme } from "../../src/lib/types";
 
-const LATIN_KEY_RE = /^[a-z0-9;]$/;
+const LATIN_KEY_RE = /^[a-z0-9; ]$/;
 const MAX_LOOP_EVENT_TIME_MS = 60_500;
 const MAX_ADVENTURE_EVENT_TIME_MS = 40 * 60_000;
 
@@ -36,6 +36,7 @@ export interface ReplayRankedRunInput {
   stationNames?: string[];
   inputMethod: InputMethod;
   scheme: ShuangpinScheme;
+  rulesetVersion?: string;
   events: RankedInputEvent[];
 }
 
@@ -51,6 +52,18 @@ export interface ReplayedScore {
   elapsedMs: number;
   completedLine: boolean;
   suspiciousReason: string | null;
+}
+
+function romanizedTargetFormatForRuleset(
+  mode: RankedMode,
+  rulesetVersion: string | undefined
+) {
+  if (rulesetVersion == null) return "spaced" as const;
+  const usesSpacedTargets =
+    mode === "loop"
+      ? rulesetVersion !== "1"
+      : rulesetVersion !== "1" && rulesetVersion !== "2";
+  return usesSpacedTargets ? ("spaced" as const) : ("compact" as const);
 }
 
 export function resolveRankedStations(
@@ -93,10 +106,15 @@ export function resolveRankedStations(
 
 export function replayRankedRun(input: ReplayRankedRunInput): ReplayedScore {
   const routeStations = resolveRankedStations(input);
+  const romanizedTargetFormat = romanizedTargetFormatForRuleset(
+    input.mode,
+    input.rulesetVersion
+  );
   const targetUnits = countAdventureTargetUnits(
     routeStations,
     input.inputMethod,
-    input.scheme
+    input.scheme,
+    romanizedTargetFormat
   );
   if (!Array.isArray(input.events) || input.events.length > 5_000) {
     throw new ReplayValidationError(
@@ -112,7 +130,12 @@ export function replayRankedRun(input: ReplayRankedRunInput): ReplayedScore {
 
   let stationIndex = 0;
   let matchState = createMatchState(
-    getStationTarget(routeStations[0], input.inputMethod, input.scheme),
+    getStationTarget(
+      routeStations[0],
+      input.inputMethod,
+      input.scheme,
+      romanizedTargetFormat
+    ),
     input.inputMethod === "hanzi"
   );
   let lastAtMs = 0;
@@ -134,7 +157,8 @@ export function replayRankedRun(input: ReplayRankedRunInput): ReplayedScore {
       getStationTarget(
         routeStations[stationIndex],
         input.inputMethod,
-        input.scheme
+        input.scheme,
+        romanizedTargetFormat
       ),
       input.inputMethod === "hanzi"
     );

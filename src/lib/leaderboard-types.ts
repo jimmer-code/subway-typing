@@ -5,8 +5,8 @@ export type RankedMode = "loop" | "adventure";
 export type Arena = "human" | "ai";
 
 export const LEADERBOARD_RULESET_VERSIONS: Record<RankedMode, string> = {
-  loop: "1",
-  adventure: "2",
+  loop: "2",
+  adventure: "3",
 };
 
 /** Compatibility value for callers that still expect the loop/global version. */

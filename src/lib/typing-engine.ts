@@ -36,20 +36,32 @@ export function stripStationNameForInput(name: string): string {
   return name.replace(STATION_NAME_SKIP_CHARS_RE, "").replace(/[A-Z]/g, (c) => c.toLowerCase());
 }
 
-/** London targets ignore case, spacing, accents and passenger-facing punctuation. */
-export function stripEnglishStationNameForInput(name: string): string {
-  return name
+export type RomanizedTargetFormat = "spaced" | "compact";
+
+function normalizeRomanizedWords(value: string): string {
+  const words = value
     .normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
-    .replace(/[^a-z0-9]/g, "");
+    .match(/[a-z0-9]+/g);
+  return words?.join(" ") ?? "";
+}
+
+/**
+ * London targets keep a single space between words while ignoring case,
+ * accents and passenger-facing punctuation. Apostrophes and periods stay
+ * inside the surrounding word rather than creating artificial word breaks.
+ */
+export function stripEnglishStationNameForInput(name: string): string {
+  return normalizeRomanizedWords(name.replace(/['’‘`´.]/g, ""));
 }
 
 /** 根据输入方式生成站点目标串 */
 export function getStationTarget(
   station: Station,
   method: InputMethod,
-  scheme: ShuangpinScheme
+  scheme: ShuangpinScheme,
+  romanizedTargetFormat: RomanizedTargetFormat = "spaced"
 ): string {
   if (method === "hanzi") {
     // 一大会址·黄陂南路 → 一大会址黄陂南路
@@ -65,9 +77,15 @@ export function getStationTarget(
     return (station.jyutping ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
   }
   if (method === "english") {
-    return stripEnglishStationNameForInput(station.name);
+    const target = stripEnglishStationNameForInput(station.name);
+    return romanizedTargetFormat === "compact"
+      ? target.replaceAll(" ", "")
+      : target;
   }
-  return station.pinyin.toLowerCase().replace(/[^a-z0-9]/g, "");
+  if (romanizedTargetFormat === "compact") {
+    return station.pinyin.toLowerCase().replace(/[^a-z0-9]/g, "");
+  }
+  return normalizeRomanizedWords(station.fullPinyin || station.pinyin);
 }
 
 /**
@@ -122,7 +140,7 @@ export function createMatchState(target: string, asHanzi = false): MatchState {
  * 处理单键（对齐 densyatyping Ot）：
  * - 错键：不 append，missFlash=true，missCount+1（同位置只加一次）
  * - 对键：append，清除 missFlash
- * 支持：a-z / 分号（双拼）/ 汉字（汉字模式）
+ * 支持：a-z / 数字 / 空格（全拼、英文）/ 分号（双拼）/ 汉字（汉字模式）
  */
 function normalizeInputChar(char: string): string {
   const keyRaw = [...char][0] ?? "";
@@ -130,6 +148,7 @@ function normalizeInputChar(char: string): string {
   // 全角数字 ０-９ → 0-9
   const fw = "０１２３４５６７８９".indexOf(keyRaw);
   if (fw >= 0) return String(fw);
+  if (keyRaw === " ") return " ";
   if (keyRaw === "；") return ";";
   if (/[\u4e00-\u9fff]/.test(keyRaw)) return keyRaw;
   if (/[0-9;]/.test(keyRaw)) return keyRaw;
@@ -145,7 +164,7 @@ export function matchInput(state: MatchState, char: string): MatchState {
   const isHanzi = /[\u4e00-\u9fff]/.test(key);
 
   if (!key) return state;
-  if (!isHanzi && !/^[a-z;0-9]$/.test(key)) return state;
+  if (!isHanzi && !/^[a-z;0-9 ]$/.test(key)) return state;
 
   const expected = [...state.remaining][0] ?? "";
   if (!expected) return state;

@@ -143,7 +143,7 @@ export default function Home() {
             : `${officialLineCount} 条官方线路 · ${totalLines} 条可玩路径`}{" "}
           · {totalStations} 个车站的真实站名，免费打字练习。
           {selectedCity === "london"
-            ? "使用英文站名，输入时忽略空格、连字符与标点。"
+            ? "使用英文站名，按单词输入空格，忽略其他标点。"
             : `支持全拼、双拼与汉字输入${
                 selectedCity === "hongkong" ? "，香港另有免声调粤拼" : ""
               }。`}
@@ -169,7 +169,7 @@ export default function Home() {
                       method === "jyutping"
                         ? "香港语言学学会粤拼；比赛时不输入声调数字"
                         : method === "english"
-                          ? "英文站名；输入时忽略空格、连字符与标点"
+                          ? "英文站名；单词之间需要输入空格，其他标点忽略"
                           : undefined
                     }
                   >
