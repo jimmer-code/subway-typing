@@ -1,8 +1,8 @@
 openapi: 3.1.0
 info:
   title: Subway Typing Leaderboard API
-  version: 1.4.0
-  description: Anonymous, same-origin leaderboard API. Current loop boards use spaced-input ruleset 2; adventure boards use spaced-input journey-score ruleset 3.
+  version: 1.3.0
+  description: Anonymous, same-origin leaderboard API. Loop boards use ruleset 1; adventure boards use the qualified journey-score ruleset 2.
 servers:
   - url: /api/leaderboard/v1
 paths:
@@ -20,17 +20,17 @@ paths:
                 required: [status, rulesetVersion, rulesetVersions]
                 properties:
                   status: { const: ok }
-                  rulesetVersion: { type: string, description: Compatibility field mirroring the current loop ruleset. }
+                  rulesetVersion: { type: string, description: Compatibility field for loop/r1 callers. }
                   rulesetVersions:
                     type: object
                     required: [loop, adventure]
                     properties:
-                      loop: { const: "2" }
-                      adventure: { const: "3" }
+                      loop: { const: "1" }
+                      adventure: { const: "2" }
   /runs:
     post:
       operationId: createRankedRun
-      description: Creates a one-time ranked run and sets an anonymous guest cookie when needed. Adventure routes must meet the current ruleset-3 target-unit threshold.
+      description: Creates a one-time ranked run and sets an anonymous guest cookie when needed. Adventure routes must meet the ruleset-2 target-unit threshold.
       requestBody:
         required: true
         content:
@@ -226,7 +226,7 @@ components:
         runId: { type: string, format: uuid }
         mode: { $ref: "#/components/schemas/RankedMode" }
         expiresAt: { type: integer }
-        rulesetVersion: { type: string, description: "2 for current loop runs; 3 for current adventure runs." }
+        rulesetVersion: { type: string, description: "1 for loop; 2 for adventure." }
         player: { $ref: "#/components/schemas/PublicPlayer" }
     RankedInputEvent:
       type: object
@@ -238,18 +238,18 @@ components:
           maximum: 2400000
           description: Loop events after 60000 ms are ignored; adventure runs allow up to 40 minutes.
         type: { enum: [key, commit, backspace] }
-        value: { type: string, description: A single key or IME commit; spaced quanpin/English key events use one ASCII space. }
+        value: { type: string, description: A single key or IME commit; English word-space key events use one ASCII space. }
     RankedFinishResult:
       type: object
       required: [status, score, baseScore, wpm, accuracy, stationsCompleted, targetUnits, elapsedMs, player, personalBest, ranks]
       properties:
         status: { enum: [ranked, quarantined] }
-        score: { type: integer, minimum: 0, description: Journey score for adventure/r2+; base score for loop. }
+        score: { type: integer, minimum: 0, description: Journey score for adventure/r2; base score for loop/r1. }
         baseScore: { type: integer, minimum: 0, description: Rounded wpmRaw × accuracy01² score before adventure factors; wpmRaw is unrounded and accuracy01 is 0–1. }
         wpm: { type: integer }
         accuracy: { type: number, minimum: 0, maximum: 100, description: Percentage returned to clients; scoring converts it to 0–1. }
         stationsCompleted: { type: integer }
-        targetUnits: { type: integer, minimum: 0, description: Server-derived canonical target input length; zero for loop. Spaced rulesets include required quanpin syllable and English word spaces. }
+        targetUnits: { type: integer, minimum: 0, description: Server-derived canonical target input length; zero for loop/r1. English targets include required word spaces; Chinese visual syllable gaps are excluded. }
         elapsedMs: { type: integer }
         player: { $ref: "#/components/schemas/PublicPlayer" }
         personalBest:
@@ -272,7 +272,7 @@ components:
         nickname: { type: string }
         playerTag: { type: string }
         scheme: { type: [string, "null"] }
-        score: { type: integer, minimum: 0, description: Journey score for adventure/r2+; base score for loop. }
+        score: { type: integer, minimum: 0, description: Journey score for adventure/r2; base score for loop/r1. }
         baseScore: { type: integer, minimum: 0, description: Rounded wpmRaw × accuracy01² score before adventure factors. }
         wpm: { type: integer }
         accuracy: { type: number, minimum: 0, maximum: 100 }
@@ -302,7 +302,7 @@ components:
         inputMethod: { $ref: "#/components/schemas/InputMethod" }
         period: { enum: [week, all] }
         periodKey: { type: string }
-        rulesetVersion: { type: string, description: "2 for current loop boards; 3 for current adventure boards." }
+        rulesetVersion: { type: string, description: "1 for loop boards; 2 for adventure boards." }
     MeResponse:
       type: object
       required: [player]

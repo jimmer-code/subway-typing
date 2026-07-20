@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { getAllCities, getCityData } from "./metro-data";
 import {
+  buildDisplayTargetUnits,
   createMatchState,
+  getStationDisplayTarget,
   getStationReading,
   getStationTarget,
   handleBackspace,
@@ -62,19 +64,23 @@ describe("station decorative punctuation input", () => {
     assert.ok(!target.includes("·"));
   });
 
-  it("keeps one required space between quanpin syllables", () => {
+  it("keeps quanpin input compact but displays syllable spaces", () => {
     const target = getStationTarget(site1, "quanpin", "xiaohe");
-    assert.equal(target, "yi da hui zhi huang pi nan lu");
+    assert.equal(target, "yidahuizhihuangpinanlu");
     assert.equal(
-      getStationTarget(site1, "quanpin", "xiaohe", "compact"),
-      "yidahuizhihuangpinanlu"
+      getStationDisplayTarget(site1, "quanpin", "xiaohe"),
+      "yi da hui zhi huang pi nan lu"
     );
   });
 
-  it("uses tone-free Jyutping for input and keeps tones in the reading", () => {
+  it("uses compact tone-free Jyutping input and spaced visual syllables", () => {
     assert.equal(
       getStationTarget(hongKongSite, "jyutping", "xiaohe"),
       "ginneideising"
+    );
+    assert.equal(
+      getStationDisplayTarget(hongKongSite, "jyutping", "xiaohe"),
+      "gin nei dei sing"
     );
     assert.equal(
       getStationReading(hongKongSite, "jyutping", "xiaohe"),
@@ -92,10 +98,6 @@ describe("station decorative punctuation input", () => {
       "kings cross st pancras"
     );
     assert.equal(
-      getStationTarget(londonSite, "english", "xiaohe", "compact"),
-      "kingscrossstpancras"
-    );
-    assert.equal(
       stripEnglishStationNameForInput("Harrow & Wealdstone"),
       "harrow wealdstone"
     );
@@ -109,7 +111,7 @@ describe("station decorative punctuation input", () => {
     );
   });
 
-  it("requires, matches, and backspaces romanization spaces", () => {
+  it("requires, matches, and backspaces English word spaces", () => {
     let state = createMatchState("bei jing");
     for (const char of "bei") state = matchInput(state, char);
 
@@ -125,6 +127,45 @@ describe("station decorative punctuation input", () => {
     state = handleBackspace(state);
     assert.equal(state.typed, "bei");
     assert.equal(state.remaining, " jing");
+  });
+
+  it("maps visual-only Chinese spaces without consuming input indices", () => {
+    const chineseUnits = buildDisplayTargetUnits(
+      "jiannidicheng",
+      "jian ni di cheng"
+    );
+    assert.deepEqual(
+      chineseUnits.filter((unit) => unit.char === " "),
+      [
+        { char: " ", inputIndex: null, inputOffset: 4 },
+        { char: " ", inputIndex: null, inputOffset: 6 },
+        { char: " ", inputIndex: null, inputOffset: 8 },
+      ]
+    );
+    assert.equal(
+      chineseUnits
+        .filter((unit) => unit.inputIndex != null)
+        .map((unit) => unit.char)
+        .join(""),
+      "jiannidicheng"
+    );
+
+    const englishUnits = buildDisplayTargetUnits(
+      "harrow wealdstone",
+      "harrow wealdstone"
+    );
+    assert.deepEqual(englishUnits[6], {
+      char: " ",
+      inputIndex: 6,
+      inputOffset: 6,
+    });
+  });
+
+  it("keeps shuangpin input compact while displaying syllable gaps", () => {
+    const target = getStationTarget(site1, "shuangpin", "xiaohe");
+    const display = getStationDisplayTarget(site1, "shuangpin", "xiaohe");
+    assert.ok(display.includes(" "));
+    assert.equal(display.replaceAll(" ", ""), target);
   });
 
   it("hanzi matching completes without typing ·", () => {

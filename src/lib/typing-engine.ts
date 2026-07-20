@@ -36,8 +36,6 @@ export function stripStationNameForInput(name: string): string {
   return name.replace(STATION_NAME_SKIP_CHARS_RE, "").replace(/[A-Z]/g, (c) => c.toLowerCase());
 }
 
-export type RomanizedTargetFormat = "spaced" | "compact";
-
 function normalizeRomanizedWords(value: string): string {
   const words = value
     .normalize("NFKD")
@@ -60,8 +58,7 @@ export function stripEnglishStationNameForInput(name: string): string {
 export function getStationTarget(
   station: Station,
   method: InputMethod,
-  scheme: ShuangpinScheme,
-  romanizedTargetFormat: RomanizedTargetFormat = "spaced"
+  scheme: ShuangpinScheme
 ): string {
   if (method === "hanzi") {
     // 一大会址·黄陂南路 → 一大会址黄陂南路
@@ -77,15 +74,9 @@ export function getStationTarget(
     return (station.jyutping ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
   }
   if (method === "english") {
-    const target = stripEnglishStationNameForInput(station.name);
-    return romanizedTargetFormat === "compact"
-      ? target.replaceAll(" ", "")
-      : target;
+    return stripEnglishStationNameForInput(station.name);
   }
-  if (romanizedTargetFormat === "compact") {
-    return station.pinyin.toLowerCase().replace(/[^a-z0-9]/g, "");
-  }
-  return normalizeRomanizedWords(station.fullPinyin || station.pinyin);
+  return station.pinyin.toLowerCase().replace(/[^a-z0-9]/g, "");
 }
 
 /**
@@ -120,6 +111,84 @@ export function getStationReading(
   return station.fullPinyin || station.pinyin;
 }
 
+/**
+ * 游戏输入行的视觉目标。中文罗马字按音节留空格，但空格不属于输入目标；
+ * 伦敦英文的单词空格既显示，也必须实际输入。
+ */
+export function getStationDisplayTarget(
+  station: Station,
+  method: InputMethod,
+  scheme: ShuangpinScheme
+): string {
+  const inputTarget = getStationTarget(station, method, scheme);
+  if (method === "english" || method === "hanzi") return inputTarget;
+
+  let displayTarget = inputTarget;
+  if (method === "quanpin") {
+    displayTarget = normalizeRomanizedWords(
+      station.fullPinyin || station.pinyin
+    );
+  } else if (method === "jyutping") {
+    const source = station.fullJyutping || station.jyutping || "";
+    displayTarget = source
+      .trim()
+      .toLowerCase()
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((syllable) => syllable.replace(/[1-6]$/, ""))
+      .join(" ");
+  } else if (method === "shuangpin") {
+    displayTarget = getStationReading(station, method, scheme);
+  }
+
+  return displayTarget.replaceAll(" ", "") === inputTarget
+    ? displayTarget
+    : inputTarget;
+}
+
+export interface DisplayTargetUnit {
+  char: string;
+  /** null 表示只用于视觉分音节、不消耗按键的空格 */
+  inputIndex: number | null;
+  /** 渲染到此处之前已经对应了多少个实际输入字符 */
+  inputOffset: number;
+}
+
+/** 将视觉分音节串映射回紧凑输入串；不一致时安全回退为原始输入目标。 */
+export function buildDisplayTargetUnits(
+  inputTarget: string,
+  displayTarget: string
+): DisplayTargetUnit[] {
+  const inputChars = [...inputTarget];
+  const units: DisplayTargetUnit[] = [];
+  let inputIndex = 0;
+
+  for (const char of displayTarget) {
+    if (char === " " && inputChars[inputIndex] !== " ") {
+      units.push({ char, inputIndex: null, inputOffset: inputIndex });
+      continue;
+    }
+    if (char !== inputChars[inputIndex]) {
+      return inputChars.map((inputChar, index) => ({
+        char: inputChar,
+        inputIndex: index,
+        inputOffset: index,
+      }));
+    }
+    units.push({ char, inputIndex, inputOffset: inputIndex });
+    inputIndex += 1;
+  }
+
+  if (inputIndex !== inputChars.length) {
+    return inputChars.map((char, index) => ({
+      char,
+      inputIndex: index,
+      inputOffset: index,
+    }));
+  }
+  return units;
+}
+
 export function createMatchState(target: string, asHanzi = false): MatchState {
   // 汉字模式保留原文（间隔号已在 getStationTarget 去掉）；字母模式统一小写（分号保留）
   const t = asHanzi
@@ -140,7 +209,7 @@ export function createMatchState(target: string, asHanzi = false): MatchState {
  * 处理单键（对齐 densyatyping Ot）：
  * - 错键：不 append，missFlash=true，missCount+1（同位置只加一次）
  * - 对键：append，清除 missFlash
- * 支持：a-z / 数字 / 空格（全拼、英文）/ 分号（双拼）/ 汉字（汉字模式）
+ * 支持：a-z / 数字 / 空格（英文）/ 分号（双拼）/ 汉字（汉字模式）
  */
 function normalizeInputChar(char: string): string {
   const keyRaw = [...char][0] ?? "";

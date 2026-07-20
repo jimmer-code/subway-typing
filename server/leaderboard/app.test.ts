@@ -15,7 +15,6 @@ import type {
 } from "../../src/lib/leaderboard-types";
 import { createLeaderboardApp, shanghaiWeekKey } from "./app";
 import { openLeaderboardDb, type LeaderboardDb } from "./db";
-import { replayRankedRun } from "./scoring";
 
 const databases: LeaderboardDb[] = [];
 
@@ -174,54 +173,15 @@ function qualifyingAdventureRoute(extraStations = 0): string[] {
 }
 
 describe("leaderboard API", () => {
-  it("advertises the spaced-input ruleset versions", async () => {
+  it("advertises the current leaderboard ruleset versions", async () => {
     const { app } = setup();
     const response = await app.request("/api/leaderboard/v1/health");
     assert.equal(response.status, 200);
     assert.deepEqual(await response.json(), {
       status: "ok",
-      rulesetVersion: "2",
-      rulesetVersions: { loop: "2", adventure: "3" },
-    });
-  });
-
-  it("keeps old compact runs replayable after the spacing upgrade", () => {
-    const line = getLineData("shenzhen", "1");
-    assert.ok(line);
-    const compactTarget = getStationTarget(
-      line.stations[0],
-      "quanpin",
-      "xiaohe",
-      "compact"
-    );
-    const events = [...compactTarget].map((value, index) => ({
-      atMs: 1_000 + index * 100,
-      type: "key" as const,
-      value,
-    }));
-
-    const legacy = replayRankedRun({
-      mode: "loop",
-      city: "shenzhen",
-      lineId: "1",
-      inputMethod: "quanpin",
-      scheme: "xiaohe",
       rulesetVersion: "1",
-      events,
+      rulesetVersions: { loop: "1", adventure: "2" },
     });
-    const current = replayRankedRun({
-      mode: "loop",
-      city: "shenzhen",
-      lineId: "1",
-      inputMethod: "quanpin",
-      scheme: "xiaohe",
-      rulesetVersion: "2",
-      events,
-    });
-
-    assert.equal(legacy.stationsCompleted, 1);
-    assert.equal(current.stationsCompleted, 0);
-    assert.ok(current.wrongKeys > 0);
   });
 
   it("supports a replayed Hong Kong Jyutping board and rejects it elsewhere", async () => {
@@ -629,7 +589,7 @@ describe("leaderboard API", () => {
     assert.equal(body.player.tag, run.player.tag);
   });
 
-  it("keeps adventure rankings separate and orders v3 by journey score", async () => {
+  it("keeps adventure rankings separate and orders v2 by journey score", async () => {
     const { app, advance } = setup();
     const shorterRoute = qualifyingAdventureRoute();
     const longerRoute = qualifyingAdventureRoute(8);
@@ -674,7 +634,7 @@ describe("leaderboard API", () => {
     assert.equal(boardResponse.status, 200);
     const board = (await boardResponse.json()) as LeaderboardResponse;
     assert.equal(board.board.mode, "adventure");
-    assert.equal(board.board.rulesetVersion, "3");
+    assert.equal(board.board.rulesetVersion, "2");
     assert.equal(board.board.lineId, "all");
     assert.equal(board.items[0].stationsCompleted, shorterRoute.length);
     assert.equal(board.items[1].stationsCompleted, longerRoute.length);

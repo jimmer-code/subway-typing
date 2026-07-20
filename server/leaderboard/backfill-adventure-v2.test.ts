@@ -27,8 +27,7 @@ describe("adventure r2 backfill", () => {
       countAdventureTargetUnits(
         line.stations.slice(0, qualifyingCount),
         "quanpin",
-        "xiaohe",
-        "compact"
+        "xiaohe"
       ) < ADVENTURE_MIN_TARGET_UNITS.quanpin
     ) {
       qualifyingCount += 1;

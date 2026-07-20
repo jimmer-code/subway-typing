@@ -1,7 +1,15 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import {
+  Fragment,
+  useState,
+  useEffect,
+  useCallback,
+  useRef,
+  useMemo,
+} from "react";
+import {
+  buildDisplayTargetUnits,
   createMatchState,
   matchInput,
   matchHanziChunk,
@@ -12,6 +20,7 @@ import {
   calculateStats,
   finishSession,
   getElapsedSeconds,
+  getStationDisplayTarget,
   getStationTarget,
 } from "@/lib/typing-engine";
 import type { MatchState, TypingSession } from "@/lib/typing-engine";
@@ -689,10 +698,11 @@ export default function TypingGame({
         return;
       }
 
-      // 字母 + 数字（虹桥2号…）+ 空格（全拼/英文）+ 分号（搜狗/微软 ing）
+      // 字母 + 数字（虹桥2号…）+ 空格（仅英文）+ 分号（搜狗/微软 ing）
       if (e.key.length !== 1 || !/^[a-z0-9;； ]$/i.test(e.key)) return;
 
       e.preventDefault();
+      if (e.key === " " && inputMethodRef.current !== "english") return;
 
       const currentMatchState = matchStateRef.current;
       const keyChar =
@@ -758,6 +768,7 @@ export default function TypingGame({
       for (const ch of raw) {
         if (matchStateRef.current.isComplete) break;
         if (!/^[a-z0-9;； ]$/i.test(ch)) continue;
+        if (ch === " " && inputMethodRef.current !== "english") continue;
         const keyChar =
           ch === "；" ? ";" : /[0-9]/.test(ch) ? ch : ch.toLowerCase();
         recordRankedEvent("key", keyChar);
@@ -965,8 +976,14 @@ export default function TypingGame({
   const isErrorFree = matchState.missCount === 0;
   const currentWpm = recentWpm || stats.wpm;
   const resultArena = leaderboardArena(selectedArena, rankedSubmission);
-  const typedChars = [...matchState.typed];
-  const remainingChars = [...matchState.remaining];
+  const displayTarget = currentStation
+    ? getStationDisplayTarget(currentStation, inputMethod, scheme)
+    : matchState.target;
+  const displayUnits = useMemo(
+    () => buildDisplayTargetUnits(matchState.target, displayTarget),
+    [displayTarget, matchState.target]
+  );
+  const typedLength = [...matchState.typed].length;
   const showMiss = matchState.missFlash;
   const opponentProgress = pkOpponent?.progress;
   const opponentRouteProgress = opponentProgress
@@ -1481,7 +1498,7 @@ export default function TypingGame({
             ) : null}
           </div>
 
-          {/* 输入行：全拼/粤拼/双拼=字母；汉字=站名汉字 */}
+          {/* 中文罗马字按音节留视觉空格；只有英文空格属于实际输入目标 */}
           <div
             key={`pinyin-${currentIndex}`}
             className="typing"
@@ -1492,41 +1509,45 @@ export default function TypingGame({
               letterSpacing: isHanziMode ? "0.12em" : undefined,
             }}
           >
-            {typedChars.map((char, i) => {
-              const isLastTyped = i === typedChars.length - 1;
-              const isSpace = char === " ";
+            {displayUnits.map((unit, i) => {
+              const isTyped = unit.inputIndex == null
+                ? typedLength >= unit.inputOffset
+                : unit.inputIndex < typedLength;
+              const isNext =
+                !matchState.isComplete && unit.inputIndex === typedLength;
+              const isLastTyped =
+                unit.inputIndex != null &&
+                unit.inputIndex === typedLength - 1;
+              const isSpace = unit.char === " ";
               return (
-                <span
-                  key={isLastTyped ? `pop-${popKey}` : `typed-${i}`}
-                  className={`ok ${isSpace ? "typing-space" : ""} ${
-                    isLastTyped ? "animate-char-pop" : ""
-                  }`}
+                <Fragment
+                  key={
+                    isLastTyped
+                      ? `pop-${unit.inputIndex}-${popKey}`
+                      : `display-${i}`
+                  }
                 >
-                  {isSpace ? "\u00a0" : char}
-                </span>
-              );
-            })}
-            {!matchState.isComplete && (
-              <span className="caret-svg" style={{ background: lineColor }} />
-            )}
-            {!matchState.isComplete &&
-              remainingChars.map((char, i) => {
-                const isSpace = char === " ";
-                return (
+                  {isNext && (
+                    <span
+                      className="caret-svg"
+                      style={{ background: lineColor }}
+                    />
+                  )}
                   <span
-                    key={`rest-${i}`}
                     className={[
-                      "rest",
+                      isTyped ? "ok" : "rest",
                       isSpace ? "typing-space" : "",
-                      i === 0 && showMiss ? "next-char miss" : "",
+                      isNext && showMiss ? "next-char miss" : "",
+                      isLastTyped ? "animate-char-pop" : "",
                     ]
                       .filter(Boolean)
                       .join(" ")}
                   >
-                    {isSpace ? "\u00a0" : char}
+                    {isSpace ? "\u00a0" : unit.char}
                   </span>
-                );
-              })}
+                </Fragment>
+              );
+            })}
             {matchState.isComplete && isErrorFree && (
               <span className="ok" style={{ marginLeft: 8 }}>
                 ✓

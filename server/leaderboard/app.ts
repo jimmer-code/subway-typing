@@ -779,7 +779,6 @@ export function createLeaderboardApp(options: CreateLeaderboardAppOptions) {
         stationNames,
         inputMethod: run.input_method,
         scheme: run.scheme,
-        rulesetVersion: run.ruleset_version,
         events: events as RankedInputEvent[],
       });
     } catch (error) {

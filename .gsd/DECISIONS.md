@@ -28,10 +28,10 @@ Current product behavior, module responsibilities, verification, and production 
 - Backfill r2 from every successful historical r1 adventure run, not only the old personal-best rows. Recompute weekly and all-time bests transactionally, preserve all r1 data, and guard the migration with an idempotent marker.
 - The full formula, production replay evidence, migration record, and verification cases are recorded in [`tasks/adventure-leaderboard-v2/README.md`](../tasks/adventure-leaderboard-v2/README.md).
 
-## 2026-07-20 — Spaced quanpin and English input
+## 2026-07-20 — Spaced Chinese romanization display and English input
 
-- Make one ASCII space between every full-pinyin syllable a required target key, using the canonical `fullPinyin` field. Keep Jyutping and shuangpin targets compact.
+- Keep quanpin, Jyutping, and shuangpin input targets compact. Display their syllables with non-input visual spaces derived from `fullPinyin`, `fullJyutping`, or the selected shuangpin scheme.
 - Make one ASCII space between London English words a required target key. Lowercase the target, remove apostrophes and periods inside words, and treat hyphens, ampersands, parentheses, and other punctuation as word boundaries without making punctuation itself typeable.
-- Render target spaces at a stable visible width and accept them through desktop keydown, hidden text inputs, and mobile soft-keyboard input. Required spaces count as correct keys for WPM, accuracy, adventure `targetUnits`, and PK progress.
-- Move loop to ruleset 2 and adventure to ruleset 3 because matching and score inputs changed. Do not backfill old results into the new boards: historical players did not type the new spaces.
-- Preserve old open runs and historical replay behavior. Loop r1 and adventure r1/r2 use compact romanized targets; loop r2 and adventure r3 use spaced targets. Adventure r3 otherwise retains the r2 journey-score formula and ranking order.
+- Map visual-only Chinese spaces around the real target indices so the caret and typed/rest colors advance without consuming an input event. Ignore extra Chinese space presses in the client; the server accepts space key events only for English.
+- Render both visual and required spaces at a stable visible width. Only required English spaces count toward WPM, accuracy, adventure `targetUnits`, and PK progress.
+- Keep loop on ruleset 1 and adventure on ruleset 2. Chinese matching and scoring are unchanged, and London English is a new, not-yet-published board rather than a mutation of existing ranked data.

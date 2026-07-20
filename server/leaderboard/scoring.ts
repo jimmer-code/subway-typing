@@ -36,7 +36,6 @@ export interface ReplayRankedRunInput {
   stationNames?: string[];
   inputMethod: InputMethod;
   scheme: ShuangpinScheme;
-  rulesetVersion?: string;
   events: RankedInputEvent[];
 }
 
@@ -52,18 +51,6 @@ export interface ReplayedScore {
   elapsedMs: number;
   completedLine: boolean;
   suspiciousReason: string | null;
-}
-
-function romanizedTargetFormatForRuleset(
-  mode: RankedMode,
-  rulesetVersion: string | undefined
-) {
-  if (rulesetVersion == null) return "spaced" as const;
-  const usesSpacedTargets =
-    mode === "loop"
-      ? rulesetVersion !== "1"
-      : rulesetVersion !== "1" && rulesetVersion !== "2";
-  return usesSpacedTargets ? ("spaced" as const) : ("compact" as const);
 }
 
 export function resolveRankedStations(
@@ -106,15 +93,10 @@ export function resolveRankedStations(
 
 export function replayRankedRun(input: ReplayRankedRunInput): ReplayedScore {
   const routeStations = resolveRankedStations(input);
-  const romanizedTargetFormat = romanizedTargetFormatForRuleset(
-    input.mode,
-    input.rulesetVersion
-  );
   const targetUnits = countAdventureTargetUnits(
     routeStations,
     input.inputMethod,
-    input.scheme,
-    romanizedTargetFormat
+    input.scheme
   );
   if (!Array.isArray(input.events) || input.events.length > 5_000) {
     throw new ReplayValidationError(
@@ -130,12 +112,7 @@ export function replayRankedRun(input: ReplayRankedRunInput): ReplayedScore {
 
   let stationIndex = 0;
   let matchState = createMatchState(
-    getStationTarget(
-      routeStations[0],
-      input.inputMethod,
-      input.scheme,
-      romanizedTargetFormat
-    ),
+    getStationTarget(routeStations[0], input.inputMethod, input.scheme),
     input.inputMethod === "hanzi"
   );
   let lastAtMs = 0;
@@ -157,8 +134,7 @@ export function replayRankedRun(input: ReplayRankedRunInput): ReplayedScore {
       getStationTarget(
         routeStations[stationIndex],
         input.inputMethod,
-        input.scheme,
-        romanizedTargetFormat
+        input.scheme
       ),
       input.inputMethod === "hanzi"
     );
@@ -195,7 +171,10 @@ export function replayRankedRun(input: ReplayRankedRunInput): ReplayedScore {
         );
       }
       const key = event.value?.toLowerCase() ?? "";
-      if (!LATIN_KEY_RE.test(key)) {
+      if (
+        !LATIN_KEY_RE.test(key) ||
+        (key === " " && input.inputMethod !== "english")
+      ) {
         throw new ReplayValidationError("invalid_key", "输入轨迹包含非法按键");
       }
       const beforeLength = matchState.typed.length;

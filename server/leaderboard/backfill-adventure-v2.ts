@@ -139,8 +139,7 @@ export function backfillAdventureV2(
     const targetUnits = countAdventureTargetUnits(
       stations,
       run.input_method,
-      run.scheme,
-      "compact"
+      run.scheme
     );
     if (!adventureRouteIsRanked(targetUnits, run.input_method)) continue;
     eligibleRuns += 1;
