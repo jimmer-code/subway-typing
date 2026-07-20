@@ -6,12 +6,12 @@ import {
   type PkRoomConfig,
 } from "../../src/lib/pk-types";
 import type { InputMethod, ShuangpinScheme } from "../../src/lib/types";
+import {
+  INPUT_METHODS as SUPPORTED_INPUT_METHODS,
+  inputMethodIsAvailable,
+} from "../../src/lib/input-method";
 
-const INPUT_METHODS = new Set<InputMethod>([
-  "quanpin",
-  "shuangpin",
-  "hanzi",
-]);
+const INPUT_METHODS = new Set<InputMethod>(SUPPORTED_INPUT_METHODS);
 const SHUANGPIN_SCHEMES = new Set<ShuangpinScheme>([
   "xiaohe",
   "ziranma",
@@ -55,6 +55,10 @@ function roomConfig(value: unknown): PkRoomConfig | null {
     typeof value.city !== "string" ||
     typeof value.lineId !== "string" ||
     !INPUT_METHODS.has(value.inputMethod as InputMethod) ||
+    !inputMethodIsAvailable(
+      value.city,
+      value.inputMethod as InputMethod
+    ) ||
     !SHUANGPIN_SCHEMES.has(value.shuangpinScheme as ShuangpinScheme) ||
     value.durationSeconds !== PK_DURATION_SECONDS
   ) {

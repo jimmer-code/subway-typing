@@ -1,4 +1,10 @@
-import type { UnlockedData, PlayResult, GameMode } from "./types";
+import type {
+  UnlockedData,
+  PlayResult,
+  GameMode,
+  InputMethod,
+} from "./types";
+import { INPUT_METHODS } from "./input-method";
 
 const STORAGE_KEY = "subway-typing:unlocked";
 const THEME_KEY = "subway-typing:theme";
@@ -178,7 +184,7 @@ export function setTheme(theme: "day" | "night"): void {
 }
 
 export interface GameSettings {
-  inputMethod: "quanpin" | "shuangpin" | "hanzi";
+  inputMethod: InputMethod;
   shuangpinScheme: string;
   soundEnabled: boolean;
   volume: number;
@@ -187,7 +193,7 @@ export interface GameSettings {
 export function getSettings(): GameSettings {
   if (typeof window === "undefined") {
     return {
-      inputMethod: "quanpin",
+      inputMethod: "jyutping",
       shuangpinScheme: "xiaohe",
       soundEnabled: false,
       volume: 0,
@@ -198,7 +204,7 @@ export function getSettings(): GameSettings {
     const raw = localStorage.getItem(SETTINGS_KEY);
     if (!raw) {
       return {
-        inputMethod: "quanpin",
+        inputMethod: "jyutping",
         shuangpinScheme: "xiaohe",
         soundEnabled: false,
         volume: 0,
@@ -206,13 +212,13 @@ export function getSettings(): GameSettings {
     }
     const parsed = JSON.parse(raw) as GameSettings;
     const method = parsed.inputMethod;
-    if (method !== "quanpin" && method !== "shuangpin" && method !== "hanzi") {
-      parsed.inputMethod = "quanpin";
+    if (!INPUT_METHODS.includes(method)) {
+      parsed.inputMethod = "jyutping";
     }
     return parsed;
   } catch {
     return {
-      inputMethod: "quanpin",
+      inputMethod: "jyutping",
       shuangpinScheme: "xiaohe",
       soundEnabled: false,
       volume: 0,

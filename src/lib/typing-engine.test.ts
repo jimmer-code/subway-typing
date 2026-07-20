@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 import { getAllCities, getCityData } from "./metro-data";
 import {
   createMatchState,
+  getStationReading,
   getStationTarget,
   matchHanziChunk,
   stripStationNameForInput,
@@ -13,6 +14,14 @@ const site1: Station = {
   name: "一大会址·黄陂南路",
   pinyin: "yidahuizhihuangpinanlu",
   fullPinyin: "yi da hui zhi huang pi nan lu",
+};
+
+const hongKongSite: Station = {
+  name: "坚尼地城",
+  pinyin: "jiannidicheng",
+  fullPinyin: "jian ni di cheng",
+  jyutping: "ginneideising",
+  fullJyutping: "gin1 nei4 dei6 sing4",
 };
 
 describe("station decorative punctuation input", () => {
@@ -46,6 +55,17 @@ describe("station decorative punctuation input", () => {
   it("quanpin targets stay free of punctuation", () => {
     const target = getStationTarget(site1, "quanpin", "xiaohe");
     assert.equal(target, "yidahuizhihuangpinanlu");
+  });
+
+  it("uses tone-free Jyutping for input and keeps tones in the reading", () => {
+    assert.equal(
+      getStationTarget(hongKongSite, "jyutping", "xiaohe"),
+      "ginneideising"
+    );
+    assert.equal(
+      getStationReading(hongKongSite, "jyutping", "xiaohe"),
+      "gin1 nei4 dei6 sing4"
+    );
   });
 
   it("hanzi matching completes without typing ·", () => {

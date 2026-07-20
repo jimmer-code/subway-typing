@@ -2,6 +2,10 @@ export interface Station {
   name: string;
   pinyin: string;
   fullPinyin: string;
+  /** Tone-free Jyutping input target; currently present on Hong Kong stations. */
+  jyutping?: string;
+  /** LSHK Jyutping with syllable spaces and tone numbers for display/correction. */
+  fullJyutping?: string;
   x?: number;
   y?: number;
 }
@@ -48,8 +52,8 @@ export interface CityData {
   transfers: TransferInfo[];
 }
 
-/** quanpin=全拼字母 · shuangpin=双拼键 · hanzi=站名汉字（系统输入法） */
-export type InputMethod = "quanpin" | "shuangpin" | "hanzi";
+/** jyutping is a tone-free Hong Kong-only Cantonese target. */
+export type InputMethod = "quanpin" | "shuangpin" | "hanzi" | "jyutping";
 export type ShuangpinScheme =
   | "xiaohe"
   | "ziranma"

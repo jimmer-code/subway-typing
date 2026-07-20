@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { CITY_ORDER, getCityData } from "./metro-data";
+import { CITY_ORDER, getCityData, searchStations } from "./metro-data";
+import {
+  inputMethodIsAvailable,
+  inputMethodsForCity,
+  normalizeInputMethodForCity,
+} from "./input-method";
 
 describe("Hong Kong metro data", () => {
   it("registers Amap MTR routes first and keeps branch paths separate", () => {
@@ -33,6 +38,41 @@ describe("Hong Kong metro data", () => {
         )
       ).size,
       97
+    );
+
+    const stations = new Map(
+      city.lines.flatMap((line) =>
+        line.stations.map((station) => [station.name, station] as const)
+      )
+    );
+    assert.equal(stations.size, 97);
+    for (const station of stations.values()) {
+      assert.match(station.fullJyutping ?? "", /^[a-z]+[1-6](?: [a-z]+[1-6])*$/);
+      assert.match(station.jyutping ?? "", /^[a-z]+$/);
+      assert.equal(
+        station.jyutping,
+        station.fullJyutping?.replace(/[1-6\s]/g, "")
+      );
+    }
+    assert.equal(stations.get("粉岭")?.fullJyutping, "fan2 leng5");
+    assert.equal(stations.get("鲗鱼涌")?.jyutping, "zakjyucung");
+    assert.equal(stations.get("锦上路")?.fullJyutping, "gam2 soeng6 lou6");
+    assert.equal(stations.get("柯士甸")?.fullJyutping, "o1 si6 din1");
+    assert.equal(stations.get("车公庙")?.fullJyutping, "ce1 gung1 miu2");
+    assert.equal(
+      searchStations("hongkong", "ginneideising")[0]?.station.name,
+      "坚尼地城"
+    );
+  });
+
+  it("offers Jyutping only in Hong Kong and safely normalizes other cities", () => {
+    assert.equal(inputMethodIsAvailable("hongkong", "jyutping"), true);
+    assert.equal(inputMethodIsAvailable("shenzhen", "jyutping"), false);
+    assert.ok(inputMethodsForCity("hongkong").includes("jyutping"));
+    assert.ok(!inputMethodsForCity("shenzhen").includes("jyutping"));
+    assert.equal(
+      normalizeInputMethodForCity("shenzhen", "jyutping"),
+      "quanpin"
     );
   });
 });

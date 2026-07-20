@@ -37,6 +37,7 @@ import {
   peekCityMapScene,
   preloadCityMapScene,
 } from "@/lib/map-scene-loader";
+import { getStationReading } from "@/lib/typing-engine";
 import TypingGame from "@/components/TypingGame";
 import type {
   Station,
@@ -54,6 +55,7 @@ import {
   type RankedRun,
   type RankedSubmissionState,
 } from "@/lib/leaderboard-types";
+import { normalizeInputMethodForCity } from "@/lib/input-method";
 
 /** 本次站点序列是否覆盖整条线路（正序或逆序） */
 function isFullLineRun(line: MetroLine | undefined, stations: Station[]): boolean {
@@ -173,7 +175,7 @@ function PlayPageInner({ city }: { city: string }) {
   useEffect(() => {
     const settings = getSettings();
     setSetupInput({
-      method: settings.inputMethod as InputMethod,
+      method: normalizeInputMethodForCity(city, settings.inputMethod),
       scheme: settings.shuangpinScheme as ShuangpinScheme,
     });
   }, [city]);
@@ -222,7 +224,10 @@ function PlayPageInner({ city }: { city: string }) {
 
     if ((gameMode === "loop" || gameMode === "adventure") && id) {
       const settings = getSettings();
-      const inputMethod = settings.inputMethod as InputMethod;
+      const inputMethod = normalizeInputMethodForCity(
+        city,
+        settings.inputMethod
+      );
       try {
         const run = await createRankedRun({
           mode: gameMode,
@@ -330,7 +335,9 @@ function PlayPageInner({ city }: { city: string }) {
           result,
         }),
         mode: rankedRun.mode,
-        method: rankedInputMethod ?? getSettings().inputMethod,
+        method:
+          rankedInputMethod ??
+          normalizeInputMethodForCity(city, getSettings().inputMethod),
         period: "week",
       });
       if (rankedRun.mode === "loop") {
@@ -689,17 +696,10 @@ function AdventureSetup({
   shuangpinScheme: ShuangpinScheme;
 }) {
   type Tab = "search" | "line";
-  type PickedStation = {
-    name: string;
-    pinyin: string;
-    fullPinyin: string;
-    x?: number;
-    y?: number;
-  };
 
   const [tab, setTab] = useState<Tab>("line");
   const [query, setQuery] = useState("");
-  const [picked, setPicked] = useState<PickedStation | null>(null);
+  const [picked, setPicked] = useState<Station | null>(null);
   const [selectedLineId, setSelectedLineId] = useState<string | null>(null);
   /** localStorage 通关线，仅客户端读取，避免 SSR 水合不一致 */
   const [clearedLineIds, setClearedLineIds] = useState<string[]>([]);
@@ -825,7 +825,8 @@ function AdventureSetup({
                 color: "var(--text-muted)",
               }}
             >
-              {picked.fullPinyin} · 选择线路与方向
+              {getStationReading(picked, inputMethod, shuangpinScheme)} ·
+              选择线路与方向
             </p>
 
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
@@ -999,7 +1000,8 @@ function AdventureSetup({
                         {last.name}
                       </div>
                       <div style={{ fontSize: 11, color: "var(--text-muted)", marginTop: 4 }}>
-                        {first.fullPinyin} → {last.fullPinyin}
+                        {getStationReading(first, inputMethod, shuangpinScheme)} →{" "}
+                        {getStationReading(last, inputMethod, shuangpinScheme)}
                       </div>
                       <AdventureRankHint
                         stations={selectedLine.stations}
@@ -1032,7 +1034,8 @@ function AdventureSetup({
                         {first.name}
                       </div>
                       <div style={{ fontSize: 11, color: "var(--text-muted)", marginTop: 4 }}>
-                        {last.fullPinyin} → {first.fullPinyin}
+                        {getStationReading(last, inputMethod, shuangpinScheme)} →{" "}
+                        {getStationReading(first, inputMethod, shuangpinScheme)}
                       </div>
                       <AdventureRankHint
                         stations={[...selectedLine.stations].reverse()}
@@ -1250,13 +1253,7 @@ function AdventureSetup({
                         key={s.name}
                         type="button"
                         onClick={() =>
-                          setPicked({
-                            name: s.name,
-                            pinyin: s.pinyin,
-                            fullPinyin: s.fullPinyin,
-                            x: s.x,
-                            y: s.y,
-                          })
+                          setPicked(s)
                         }
                         className="mode-line-btn"
                         style={{ marginBottom: 0 }}
@@ -1270,7 +1267,7 @@ function AdventureSetup({
                               marginTop: 2,
                             }}
                           >
-                            {s.fullPinyin}
+                            {getStationReading(s, inputMethod, shuangpinScheme)}
                             {lines.length > 0 ? ` · ${lines.slice(0, 3).join(" / ")}` : ""}
                           </div>
                         </div>

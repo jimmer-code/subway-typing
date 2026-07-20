@@ -9,7 +9,7 @@ import { quanpinToShuangpin, syllableToShuangpin } from "./shuangpin";
  * 汉字模式：target 为站名汉字，IME 上屏后按字匹配
  */
 export interface MatchState {
-  /** 用户需要敲的完整目标串（全拼/双拼键/汉字） */
+  /** 用户需要敲的完整目标串（全拼/粤拼/双拼键/汉字） */
   target: string;
   /** 已正确输入部分 */
   typed: string;
@@ -52,11 +52,15 @@ export function getStationTarget(
     const source = station.fullPinyin || station.pinyin;
     return quanpinToShuangpin(source, scheme);
   }
+  if (method === "jyutping") {
+    return (station.jyutping ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  }
   return station.pinyin.toLowerCase().replace(/[^a-z0-9]/g, "");
 }
 
 /**
- * 站牌副标题：全拼显示拼音；双拼显示「音节双拼码」（空格分音节）；汉字模式显示拼音作注音
+ * 站牌副标题：全拼显示拼音；粤拼显示带声调的标准注音；
+ * 双拼显示「音节双拼码」（空格分音节）；汉字模式显示拼音作注音
  */
 export function getStationReading(
   station: Station,
@@ -76,6 +80,9 @@ export function getStationReading(
         return syllableToShuangpin(s, scheme);
       })
       .join(" ");
+  }
+  if (method === "jyutping") {
+    return station.fullJyutping || station.jyutping || "";
   }
   return station.fullPinyin || station.pinyin;
 }

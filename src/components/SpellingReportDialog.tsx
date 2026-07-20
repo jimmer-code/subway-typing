@@ -10,6 +10,7 @@ import type { SpellingReportField } from "@/lib/leaderboard-types";
 import type { InputMethod, Station } from "@/lib/types";
 
 const FIELD_OPTIONS: { value: SpellingReportField; label: string }[] = [
+  { value: "jyutping", label: "粤拼（分音节含声调）" },
   { value: "fullPinyin", label: "全拼（分音节）" },
   { value: "pinyin", label: "连写拼音" },
   { value: "name", label: "站名汉字" },
@@ -17,6 +18,7 @@ const FIELD_OPTIONS: { value: SpellingReportField; label: string }[] = [
 ];
 
 function currentForField(station: Station, field: SpellingReportField): string {
+  if (field === "jyutping") return station.fullJyutping || station.jyutping || "";
   if (field === "fullPinyin") return station.fullPinyin || station.pinyin || "";
   if (field === "pinyin") return station.pinyin || "";
   if (field === "name") return station.name;
@@ -57,13 +59,13 @@ export default function SpellingReportDialog({
 
   useEffect(() => {
     if (!open || !station) return;
-    setField("fullPinyin");
+    setField(inputMethod === "jyutping" ? "jyutping" : "fullPinyin");
     setSuggestedValue("");
     setNote("");
     setError("");
     setSubmitting(false);
     setDone(false);
-  }, [open, station?.name, city]);
+  }, [open, station, city, inputMethod]);
 
   useEffect(() => {
     if (!open) return;
@@ -81,6 +83,9 @@ export default function SpellingReportDialog({
   if (!mounted || !open || !station) return null;
 
   const currentValue = currentForField(station, field);
+  const fieldOptions = FIELD_OPTIONS.filter(
+    (option) => option.value !== "jyutping" || Boolean(station.fullJyutping)
+  );
 
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
@@ -168,7 +173,7 @@ export default function SpellingReportDialog({
 
             <fieldset className="spelling-report-fields">
               <legend>问题类型</legend>
-              {FIELD_OPTIONS.map((option) => (
+              {fieldOptions.map((option) => (
                 <label key={option.value}>
                   <input
                     type="radio"
@@ -196,7 +201,9 @@ export default function SpellingReportDialog({
                 value={suggestedValue}
                 onChange={(e) => setSuggestedValue(e.target.value)}
                 placeholder={
-                  field === "fullPinyin"
+                  field === "jyutping"
+                    ? "如 gin1 nei4 dei6 sing4"
+                    : field === "fullPinyin"
                     ? "如 chang ling pi"
                     : field === "pinyin"
                       ? "如 changlingpi"

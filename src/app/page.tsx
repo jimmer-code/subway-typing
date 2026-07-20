@@ -14,13 +14,14 @@ import {
   type GameSettings,
 } from "@/lib/storage";
 import { schemeNames } from "@/lib/shuangpin";
+import { normalizeInputMethodForCity } from "@/lib/input-method";
 import type { Theme } from "@/lib/types";
 import HomeCanvas from "@/components/HomeCanvas";
 
 export default function Home() {
   const [theme, setThemeState] = useState<Theme>("day");
   const [settings, setSettingsState] = useState<GameSettings>({
-    inputMethod: "quanpin",
+    inputMethod: "jyutping",
     shuangpinScheme: "xiaohe",
     soundEnabled: false,
     volume: 0,
@@ -34,8 +35,15 @@ export default function Home() {
   useEffect(() => {
     setMounted(true);
     setThemeState(getTheme());
-    setSettingsState(getSettings());
     const city = getSelectedCity();
+    const storedSettings = getSettings();
+    const inputMethod = normalizeInputMethodForCity(
+      city,
+      storedSettings.inputMethod
+    );
+    const nextSettings = { ...storedSettings, inputMethod };
+    if (inputMethod !== storedSettings.inputMethod) saveSettings(nextSettings);
+    setSettingsState(nextSettings);
     setSelectedCityState(city);
     setClearedLineIds(getClearedLineIds(city));
   }, []);
@@ -64,6 +72,10 @@ export default function Home() {
   };
 
   const selectCity = (id: string) => {
+    const inputMethod = normalizeInputMethodForCity(id, settings.inputMethod);
+    if (inputMethod !== settings.inputMethod) {
+      updateSettings({ inputMethod });
+    }
     setSelectedCity(id);
     setSelectedCityState(id);
   };
@@ -115,7 +127,8 @@ export default function Home() {
         </h1>
         <p className="home-lead">
           {cityData?.city ?? ""}地铁 {totalLines} 条线路 · {totalStations}{" "}
-          个车站的真实站名，免费打字练习。支持全拼、双拼与汉字输入。
+          个车站的真实站名，免费打字练习。支持全拼、双拼与汉字输入
+          {selectedCity === "hongkong" ? "，香港另有免声调粤拼" : ""}。
           {clearedLineIds.length > 0
             ? ` 已点亮 ${clearedLineIds.length} 条线路。`
             : " 打完整条线路后会在地图上按官方色点亮。"}
@@ -135,6 +148,16 @@ export default function Home() {
                 >
                   全拼
                 </button>
+                {selectedCity === "hongkong" && (
+                  <button
+                    type="button"
+                    className={`im-opt ${settings.inputMethod === "jyutping" ? "on" : ""}`}
+                    onClick={() => updateSettings({ inputMethod: "jyutping" })}
+                    title="香港语言学学会粤拼；比赛时不输入声调数字"
+                  >
+                    粤拼
+                  </button>
+                )}
                 <button
                   type="button"
                   className={`im-opt ${settings.inputMethod === "shuangpin" ? "on" : ""}`}

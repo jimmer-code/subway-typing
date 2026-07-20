@@ -41,6 +41,10 @@ import MetroMap, { type MetroMapHandle } from "@/components/MetroMap";
 import SpellingReportDialog from "@/components/SpellingReportDialog";
 import { initAudio, playSfx, setVolume } from "@/lib/sfx";
 import { shouldOfferSoftKeyboard } from "@/lib/input-capabilities";
+import {
+  INPUT_METHOD_LABELS,
+  normalizeInputMethodForCity,
+} from "@/lib/input-method";
 
 interface TypingGameProps {
   stations: Station[];
@@ -119,8 +123,10 @@ export default function TypingGame({
 }: TypingGameProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const settings = getSettings();
-  const inputMethod =
-    inputMethodOverride ?? (settings.inputMethod as InputMethod);
+  const inputMethod = normalizeInputMethodForCity(
+    cityPinyin,
+    inputMethodOverride ?? (settings.inputMethod as InputMethod)
+  );
   const scheme =
     shuangpinSchemeOverride ??
     (settings.shuangpinScheme as ShuangpinScheme);
@@ -1366,7 +1372,7 @@ export default function TypingGame({
                   ? "汉字"
                   : inputMethod === "shuangpin"
                     ? schemeNames[scheme] ?? "双拼"
-                    : "全拼"}
+                    : INPUT_METHOD_LABELS[inputMethod]}
               </span>
             </div>
           </div>
@@ -1457,7 +1463,7 @@ export default function TypingGame({
                   ? "汉字"
                   : inputMethod === "shuangpin"
                     ? schemeNames[scheme] ?? "双拼"
-                    : "全拼"}
+                    : INPUT_METHOD_LABELS[inputMethod]}
               </span>
             </div>
             <div className="name">{currentStation?.name}</div>
@@ -1473,7 +1479,7 @@ export default function TypingGame({
             ) : null}
           </div>
 
-          {/* 输入行：全拼/双拼=字母；汉字=站名汉字 */}
+          {/* 输入行：全拼/粤拼/双拼=字母；汉字=站名汉字 */}
           <div
             key={`pinyin-${currentIndex}`}
             className="typing"

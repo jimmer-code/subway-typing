@@ -36,6 +36,7 @@ except ImportError:  # pragma: no cover
     zhconv = None  # type: ignore
 
 from generate_city_metro import get_pinyin_pair  # noqa: E402
+from hongkong_jyutping import apply_hongkong_jyutping  # noqa: E402
 
 UA = {"User-Agent": "subway-typing-amap-align/1.0"}
 
@@ -722,6 +723,9 @@ def build_city_from_amap(city: str, data: dict) -> dict:
             }
         )
 
+    if city == "hongkong":
+        apply_hongkong_jyutping(lines)
+
     return {
         "city": city_name,
         "cityPinyin": city,
@@ -960,6 +964,9 @@ def align_city(city: str, dry_run: bool = False, add_missing: bool = False) -> d
         new_lines, added_line_logs = add_missing_amap_lines(
             city, new_lines, amap, used_amap_ids
         )
+
+    if city == "hongkong":
+        apply_hongkong_jyutping(new_lines)
 
     # Global: ensure same station name uses consistent simplified form across lines
     # (already amap names within each line)

@@ -159,7 +159,9 @@ export function searchStations(
       if (
         s.name.includes(query) ||
         s.pinyin.includes(q) ||
-        s.fullPinyin.replace(/\s/g, "").includes(q)
+        s.fullPinyin.replace(/\s/g, "").includes(q) ||
+        s.jyutping?.includes(q) ||
+        s.fullJyutping?.replace(/[\s1-6]/g, "").includes(q)
       ) {
         results.push({
           lineId: line.id,

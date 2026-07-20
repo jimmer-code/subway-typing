@@ -38,6 +38,10 @@ import {
 } from "@/lib/storage";
 import type { CityMapScene, ShuangpinScheme } from "@/lib/types";
 import { schemeNames } from "@/lib/shuangpin";
+import {
+  INPUT_METHOD_LABELS,
+  normalizeInputMethodForCity,
+} from "@/lib/input-method";
 
 type PkPhase =
   | "menu"
@@ -180,7 +184,14 @@ export default function PkCityPage({
 
   useEffect(() => {
     setMounted(true);
-    setSettings(getSettings());
+    const storedSettings = getSettings();
+    setSettings({
+      ...storedSettings,
+      inputMethod: normalizeInputMethodForCity(
+        city,
+        storedSettings.inputMethod
+      ),
+    });
     const inviteCode = normalizePkRoomCode(
       new URL(window.location.href).searchParams.get("code")
     );
@@ -193,7 +204,7 @@ export default function PkCityPage({
       setJoinCode(inviteCode);
       setIsInviteEntry(true);
     }
-  }, []);
+  }, [city]);
 
   useEffect(() => {
     if (!isInviteEntry || inviteFocusedRef.current) return;
@@ -595,6 +606,10 @@ export default function PkCityPage({
   )
     ? (settings.shuangpinScheme as ShuangpinScheme)
     : "xiaohe";
+  const createInputMethod = normalizeInputMethodForCity(
+    createCity,
+    settings.inputMethod
+  );
 
   const rememberNickname = () => {
     try {
@@ -651,7 +666,7 @@ export default function PkCityPage({
       config: {
         city: createCity,
         lineId: selectedLineId,
-        inputMethod: settings.inputMethod,
+        inputMethod: createInputMethod,
         shuangpinScheme: pkShuangpinScheme,
         durationSeconds: PK_DURATION_SECONDS,
       },
@@ -781,7 +796,9 @@ export default function PkCityPage({
       ? "汉字"
       : roomConfig?.inputMethod === "shuangpin"
         ? schemeNames[roomConfig.shuangpinScheme]
-        : "全拼";
+        : roomConfig
+          ? INPUT_METHOD_LABELS[roomConfig.inputMethod]
+          : "全拼";
   const showRoomExpiry =
     phase === "waiting" &&
     role === "host" &&
@@ -847,11 +864,11 @@ export default function PkCityPage({
       />
       <span>
         当前输入：
-        {settings.inputMethod === "hanzi"
+        {createInputMethod === "hanzi"
           ? "汉字"
-          : settings.inputMethod === "shuangpin"
+          : createInputMethod === "shuangpin"
             ? schemeNames[pkShuangpinScheme]
-            : "全拼"}
+            : INPUT_METHOD_LABELS[createInputMethod]}
       </span>
     </section>
   );

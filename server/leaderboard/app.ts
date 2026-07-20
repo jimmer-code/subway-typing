@@ -24,6 +24,10 @@ import {
   type SpellingReportField,
 } from "../../src/lib/leaderboard-types";
 import type { InputMethod, ShuangpinScheme } from "../../src/lib/types";
+import {
+  INPUT_METHODS as SUPPORTED_INPUT_METHODS,
+  inputMethodIsAvailable,
+} from "../../src/lib/input-method";
 import type { LeaderboardDb } from "./db";
 import {
   ReplayValidationError,
@@ -38,7 +42,7 @@ const API_BASE = "/api/leaderboard/v1";
 const GUEST_COOKIE = "st_guest";
 const LOOP_RUN_TTL_MS = 5 * 60_000;
 const ADVENTURE_RUN_TTL_MS = 45 * 60_000;
-const INPUT_METHODS = new Set<InputMethod>(["quanpin", "shuangpin", "hanzi"]);
+const INPUT_METHODS = new Set<InputMethod>(SUPPORTED_INPUT_METHODS);
 const SHUANGPIN_SCHEMES = new Set<ShuangpinScheme>([
   "xiaohe",
   "ziranma",
@@ -49,6 +53,7 @@ const SHUANGPIN_SCHEMES = new Set<ShuangpinScheme>([
 ]);
 const CONTROL_OR_FORMAT_RE = /[\p{Cc}\p{Cf}]/u;
 const SPELLING_FIELDS = new Set<SpellingReportField>([
+  "jyutping",
   "fullPinyin",
   "pinyin",
   "name",
@@ -262,6 +267,11 @@ function normalizeSuggestedValue(
     if (!/^[a-z0-9]+(?:\s+[a-z0-9]+)*$/i.test(text)) return null;
     return text.toLowerCase();
   }
+  if (field === "jyutping") {
+    // LSHK 粤拼：空格分音节，每节以 1–6 声调数字结束。
+    if (!/^[a-z]+[1-6](?:\s+[a-z]+[1-6])*$/i.test(text)) return null;
+    return text.toLowerCase();
+  }
   if (field === "pinyin") {
     if (!/^[a-z0-9]+$/i.test(text)) return null;
     return text.toLowerCase();
@@ -424,7 +434,11 @@ export function createLeaderboardApp(options: CreateLeaderboardAppOptions) {
     if (requestedMode !== "loop" && requestedMode !== "adventure") return null;
     const mode = requestedMode as RankedMode;
     const cityData = getCityData(city);
-    if (!cityData || !INPUT_METHODS.has(method as InputMethod)) {
+    if (
+      !cityData ||
+      !INPUT_METHODS.has(method as InputMethod) ||
+      !inputMethodIsAvailable(city, method as InputMethod)
+    ) {
       return null;
     }
     const line = mode === "loop" ? getLineData(city, lineId) : null;

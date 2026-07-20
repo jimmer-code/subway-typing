@@ -173,6 +173,68 @@ function qualifyingAdventureRoute(extraStations = 0): string[] {
 }
 
 describe("leaderboard API", () => {
+  it("supports a replayed Hong Kong Jyutping board and rejects it elsewhere", async () => {
+    const { app, advance } = setup();
+    const create = await app.request("/api/leaderboard/v1/runs", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        city: "hongkong",
+        lineId: "isl",
+        mode: "loop",
+        inputMethod: "jyutping",
+      }),
+    });
+    assert.equal(create.status, 201);
+    const cookie = create.headers.get("set-cookie")?.split(";")[0];
+    assert.ok(cookie);
+    const run = (await create.json()) as RankedRun;
+    const line = getLineData("hongkong", "isl");
+    assert.ok(line);
+    const target = getStationTarget(line.stations[0], "jyutping", "xiaohe");
+    const events = [...target].map((value, index) => ({
+      atMs: 1_000 + index * 100,
+      type: "key" as const,
+      value,
+    }));
+    advance(60_100);
+
+    const finish = await app.request(
+      `/api/leaderboard/v1/runs/${run.runId}/finish`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Cookie: cookie,
+          "Idempotency-Key": "finish-hk-jyutping-0001",
+        },
+        body: JSON.stringify({ events }),
+      }
+    );
+    assert.equal(finish.status, 200);
+
+    const board = await app.request(
+      "/api/leaderboard/v1/entries?city=hongkong&lineId=isl&method=jyutping&period=week&limit=50"
+    );
+    assert.equal(board.status, 200);
+    assert.equal(
+      ((await board.json()) as LeaderboardResponse).totalPlayers,
+      1
+    );
+
+    const unsupported = await app.request("/api/leaderboard/v1/runs", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        city: "shenzhen",
+        lineId: "1",
+        mode: "loop",
+        inputMethod: "jyutping",
+      }),
+    });
+    assert.equal(unsupported.status, 422);
+  });
+
   it("protects a result that switches from the human arena to AI with proof of work", async () => {
     const { app, advance } = setup();
     const { cookie, run } = await createRun(app);
@@ -611,6 +673,29 @@ describe("leaderboard API", () => {
 });
 
 describe("spelling reports", () => {
+  it("accepts reviewed Jyutping suggestions for Hong Kong stations", async () => {
+    const { app } = setup();
+    const line = getLineData("hongkong", "isl");
+    assert.ok(line);
+    const station = line.stations[0];
+    assert.ok(station.fullJyutping);
+
+    const response = await app.request("/api/leaderboard/v1/spelling-reports", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        city: "hongkong",
+        stationName: station.name,
+        lineId: "isl",
+        field: "jyutping",
+        currentValue: station.fullJyutping,
+        suggestedValue: "gin1 nei4 dei6 seng4",
+        context: { page: "play", inputMethod: "jyutping" },
+      }),
+    });
+    assert.equal(response.status, 201);
+  });
+
   it("accepts a valid report with required suggested value", async () => {
     const { app } = setup();
     const line = getLineData("shenzhen", "1");

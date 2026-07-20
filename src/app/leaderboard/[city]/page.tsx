@@ -20,14 +20,14 @@ import type {
   RankedMode,
 } from "@/lib/leaderboard-types";
 import type { InputMethod, ShuangpinScheme } from "@/lib/types";
+import {
+  INPUT_METHOD_LABELS,
+  INPUT_METHODS,
+  inputMethodsForCity,
+  normalizeInputMethodForCity,
+} from "@/lib/input-method";
 
-const INPUT_METHOD_LABELS: Record<InputMethod, string> = {
-  quanpin: "全拼",
-  shuangpin: "双拼",
-  hanzi: "汉字",
-};
-
-const VALID_METHODS = new Set<InputMethod>(["quanpin", "shuangpin", "hanzi"]);
+const VALID_METHODS = new Set<InputMethod>(INPUT_METHODS);
 
 function LeaderboardPageInner({ city }: { city: string }) {
   const router = useRouter();
@@ -42,9 +42,12 @@ function LeaderboardPageInner({ city }: { city: string }) {
     cityData?.lines.some((line) => line.id === requestedLineId)
       ? requestedLineId
       : cityData?.lines[0]?.id ?? "";
-  const method = VALID_METHODS.has(requestedMethod as InputMethod)
-    ? (requestedMethod as InputMethod)
-    : "quanpin";
+  const method = normalizeInputMethodForCity(
+    city,
+    VALID_METHODS.has(requestedMethod as InputMethod)
+      ? (requestedMethod as InputMethod)
+      : "quanpin"
+  );
   const period: LeaderboardPeriod =
     requestedPeriod === "all" ? "all" : "week";
   const mode: RankedMode =
@@ -95,7 +98,10 @@ function LeaderboardPageInner({ city }: { city: string }) {
     const next = new URLSearchParams({
       arena: nextArena,
       mode: nextMode,
-      method: changes.method ?? method,
+      method: normalizeInputMethodForCity(
+        city,
+        changes.method ?? method
+      ),
       period: changes.period ?? period,
     });
     if (nextMode === "loop") next.set("lineId", changes.lineId ?? lineId);
@@ -203,7 +209,7 @@ function LeaderboardPageInner({ city }: { city: string }) {
             <Link
               key={item.id}
               className={item.id === city ? "active" : ""}
-              href={`/leaderboard/${item.id}?arena=${arena}&mode=${mode}&method=${method}&period=${period}`}
+              href={`/leaderboard/${item.id}?arena=${arena}&mode=${mode}&method=${normalizeInputMethodForCity(item.id, method)}&period=${period}`}
             >
               {item.name}
             </Link>
@@ -265,15 +271,15 @@ function LeaderboardPageInner({ city }: { city: string }) {
           ) : null}
 
           <div className="leaderboard-segment" role="group" aria-label="输入方式">
-            {Object.entries(INPUT_METHOD_LABELS).map(([value, label]) => (
+            {inputMethodsForCity(city).map((value) => (
               <button
                 key={value}
                 type="button"
                 className={method === value ? "active" : ""}
                 aria-pressed={method === value}
-                onClick={() => updateBoardQuery({ method: value as InputMethod })}
+                onClick={() => updateBoardQuery({ method: value })}
               >
-                {label}
+                {INPUT_METHOD_LABELS[value]}
               </button>
             ))}
           </div>

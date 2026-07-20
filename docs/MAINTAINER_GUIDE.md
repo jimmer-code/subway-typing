@@ -6,7 +6,7 @@
 
 ## 1. 产品现状
 
-subway-typing 是一个以中国城市地铁线路为场景的站名打字游戏。当前版本支持香港、深圳、北京、上海、广州、成都、西安、重庆、南京、杭州、长沙、青岛、武汉、济南和石家庄十五个城市、三种输入方式、两种单机玩法，以及已上线的 1:1 联机对战。香港位于首页城市列表首位，也是未保存过城市选择的新访客默认城市；已有用户继续沿用 localStorage 中的上次选择。
+subway-typing 是一个以中国城市地铁线路为场景的站名打字游戏。当前版本支持香港、深圳、北京、上海、广州、成都、西安、重庆、南京、杭州、长沙、青岛、武汉、济南和石家庄十五个城市、四种输入方式（粤拼仅香港可用）、两种单机玩法，以及已上线的 1:1 联机对战。香港位于首页城市列表首位；没有保存过设置的新访客默认使用香港粤拼，已有用户继续沿用 localStorage 中的上次选择。
 
 ### 页面与职责
 
@@ -32,7 +32,8 @@ subway-typing 是一个以中国城市地铁线路为场景的站名打字游戏
 
 ### 输入规则
 
-- 全拼和双拼只接受正确的下一个键；错键不写入已输入内容，只触发错误反馈。
+- 全拼、粤拼和双拼只接受正确的下一个键；错键不写入已输入内容，只触发错误反馈。
+- 粤拼采用香港语言学学会 Jyutping。站点保存带声调、分音节的 `fullJyutping`，实际输入目标 `jyutping` 去掉空格与 1–6 声调数字；粤拼只对香港开放，切换到其他城市或伪造非香港请求都会回退或被服务端拒绝。
 - 错误状态下按退格只清除错误反馈，不删除已经正确输入的字符。
 - 汉字模式依赖系统 IME，通过隐藏输入框接收上屏文本。
 - 游戏输入框在所有设备上都保留 `inputmode="text"`。「轻点打开键盘」入口按浏览器平台身份展示：Android、iPhone/iPad 和其他明确的移动 UA 显示；Windows、macOS 和 Linux 桌面浏览器保持桌面输入界面。iPadOS 会用 `MacIntel/Macintosh + maxTouchPoints` 兼容其桌面式 UA。视口宽度、`any-pointer`、`hover` 或单独的 `maxTouchPoints` 都不能作为移动平台判断条件，避免 Windows Chrome 等桌面环境误显示移动入口。
@@ -101,7 +102,8 @@ MetroMap 将站点索引和目标输入比例换算为旅程坐标，以 rAF 平
 | `TypingGame` | 游戏状态机、`gameStarted` 门闩、输入采集、地图联动、统计与结算、站牌旁拼写上报入口；PK 可用服务端开始键自动开局并以 5 Hz 输出进度、接收对手快照 |
 | `SpellingReportDialog` | 拼写反馈弹窗（portal 到 `document.body`），建议写法必填 |
 | `MetroMap`、`map-path` 与 `map-scene-loader` | 游玩地图相机、真实轨道/直线降级、列车沿线采样（与当前输入站对齐）、PK 幽灵车平滑和离屏提示、单城场景按需加载、城市语境图层和屏幕标签 |
-| `typing-engine` | 目标串生成（含装饰标点剥离）、按键匹配、退格、汉字上屏和基础统计 |
+| `typing-engine` | 全拼/粤拼/双拼/汉字目标串生成（含装饰标点剥离）、按键匹配、退格、汉字上屏和基础统计 |
+| `input-method` | 输入方式列表、名称、香港粤拼可用性判断与跨城安全回退 |
 | `shuangpin` | 六套双拼映射与方案名称 |
 | `storage` | localStorage 设置、解锁、`clearLine` / `getClearedLineIds` 通关和本地成绩 |
 | `metro-data` 与城市 JSON | 城市、线路、站序、坐标、线路色和拼音数据 |
@@ -116,7 +118,7 @@ Next.js 使用 `output: "export"`。新增需要服务端运行时的功能时�
 
 ### 城市数据与拼音
 
-城市线路数据来自 `src/data` 中的城市 JSON。每条线路包含稳定的线路 ID、展示名、官方色和有序站点；每个站点包含中文名、连写拼音、分音节全拼及地图坐标。换乘信息由同名站点所属线路生成。
+城市线路数据来自 `src/data` 中的城市 JSON。每条线路包含稳定的线路 ID、展示名、官方色和有序站点；每个站点包含中文名、连写拼音、分音节全拼及地图坐标，香港站点还包含免声调连写粤拼与带声调分音节粤拼。换乘信息由同名站点所属线路生成。
 
 #### 数据权威来源（2026-07-16 起）
 
@@ -125,8 +127,11 @@ Next.js 使用 `output: "export"`。新增需要服务端运行时的功能时�
 | 站名、站序、是否开通 | **高德地铁图** `map.amap.com/service/subway` | 开通站 `su != "0"`；日常校准不自动加线，新城市显式用 `--bootstrap` 初始化 |
 | 轨道几何、站坐标校准 | **OpenStreetMap**（Overpass 缓存） | 场景曲线与 `correct_map_station_outliers` 吸点 |
 | 拼音多音字 | `data/pinyin_overrides.py` | 覆盖 pypinyin 默认读音 |
+| 香港粤拼 | `data/hongkong_jyutping.py` | CanCLID/to-jyutping 生成后按香港语言学学会词表复核的 97 站显式映射；刷新高德数据时自动附加，缺站会直接失败 |
 
 交叉验证与批量对齐脚本：`data/align_metro_to_amap.py`（需 anaconda 的 pypinyin + zhconv）。高德是**展示名与站序**的验收基准；OSM 是**几何**基准。二者站名不一致时优先跟高德，再靠 OSM 名匹配吸坐标。
+
+粤拼库只参与离线制表，不进入前端依赖。浏览器直接读取城市 JSON 中的短字符串，不增加运行时第三方请求、地图请求或转写计算。手工更新香港站名后可运行 `python3 data/hongkong_jyutping.py` 重附字段；正常使用 `align_metro_to_amap.py` 时会自动执行同一校验。
 
 每座城市在数据目录中另有 `{city}-map-scene.json` canonical 场景：它把 OpenStreetMap 轨道 way、水系、主要道路和少量城市地标预处理为与该城站点数据相同的正北朝上坐标。生成器把它们发布为 `public/map-scenes/{city}.{sha256前12位}.json` 及 `.json.gz` 确定性压缩副本，并把 URL、完整 SHA-256 和尺寸写入数据目录中的 `map-scene-manifest.json`。准备页 mount 后只预加载当前城市；开局不等待地图，而是快照已经完成的场景。慢请求若在开局时仍未完成，本局保持降级而不会中途热切换；网络失败或文件异常会在当前页面模块生命周期内缓存为失败，刷新页面后才重新请求。`MetroMap` 自动回退到城市 JSON 内嵌曲线，再回退到相邻站点直线，不阻断游戏。这些请求始终命中本站 Caddy 静态文件，不会在运行时请求 OSM 或占用排行榜 sidecar。高德和 Overpass 只参与离线生成，线上静态前端不加载第三方地图 SDK、瓦片或 API key。**发布目标是 15 城 `quality.summary.fallbacks === 0`**，不要带着大量 straight fallback 上线。
 
@@ -294,6 +299,7 @@ npm run build
 | 输入方式 | `targetUnits` 口径 | 最低参榜 | `referenceUnits` |
 | --- | --- | ---: | ---: |
 | 全拼 | 所有站名规范全拼目标串的字符数 | 100 | 300 |
+| 粤拼（香港） | 所有站名免声调粤拼目标串的字符数 | 100 | 300 |
 | 双拼 | 按本局双拼方案转换后的目标按键数 | 60 | 180 |
 | 汉字 | 所有站名目标汉字和数字的字符数 | 30 | 80 |
 
@@ -327,7 +333,7 @@ API 使用不透明游标分页，每次最多返回 100 条；当前页面只�
 
 服务端不接受客户端提供的分数。提交内容是带相对时间的输入事件：
 
-- `key`：全拼或双拼按键；
+- `key`：全拼、粤拼或双拼按键；
 - `commit`：系统 IME 上屏内容；
 - `backspace`：退格。
 
@@ -339,7 +345,7 @@ API 使用不透明游标分页，每次最多返回 100 条；当前页面只�
 
 ### 拼写反馈（拼音纠错）
 
-游戏页顶部模式标签下方提供唯一的「拼写有误？」入口；弹窗经 portal 挂到 `document.body`。用户可上报当前站的 `fullPinyin` / `pinyin` / `name` / `other` 问题；**建议写法必填**。接口为 `POST /api/leaderboard/v1/spelling-reports`，写入 SQLite 表 `spelling_reports`（status=`open`）。不公开列表、不自动改生产数据。
+游戏页顶部模式标签下方提供唯一的「拼写有误？」入口；弹窗经 portal 挂到 `document.body`。用户可上报当前站的 `jyutping` / `fullPinyin` / `pinyin` / `name` / `other` 问题；**建议写法必填**。粤拼建议必须是空格分音节且每节带 1–6 声调数字。接口为 `POST /api/leaderboard/v1/spelling-reports`，写入 SQLite 表 `spelling_reports`（status=`open`）。不公开列表、不自动改生产数据。
 
 处理流程：查 open 记录 → 核对后写入 `data/pinyin_overrides.py` 或城市 JSON → 重生数据并发版 → 把记录标为 accepted/rejected。
 

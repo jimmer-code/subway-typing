@@ -5,12 +5,14 @@ export const ADVENTURE_MIN_TARGET_UNITS: Record<InputMethod, number> = {
   quanpin: 100,
   shuangpin: 60,
   hanzi: 30,
+  jyutping: 100,
 };
 
 export const ADVENTURE_REFERENCE_UNITS: Record<InputMethod, number> = {
   quanpin: 300,
   shuangpin: 180,
   hanzi: 80,
+  jyutping: 300,
 };
 
 export function countAdventureTargetUnits(

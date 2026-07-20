@@ -119,6 +119,7 @@ export interface LeaderboardApiErrorBody {
 
 /** 游戏页「拼写有误」反馈字段 */
 export type SpellingReportField =
+  | "jyutping"
   | "fullPinyin"
   | "pinyin"
   | "name"

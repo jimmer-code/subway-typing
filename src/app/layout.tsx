@@ -9,7 +9,7 @@ const UMAMI_SCRIPT_SRC = "https://analytics.kangupiao.cn/script.js";
 export const metadata: Metadata = {
   title: "地铁打字 | 站名打字练习",
   description:
-    "用中国城市地铁站名练习打字的免费网站。支持全拼、双拼和汉字输入，在「坐地铁」过程中提升打字速度。",
+    "用中国城市地铁站名练习打字的免费网站。支持全拼、香港粤拼、双拼和汉字输入，在「坐地铁」过程中提升打字速度。",
 };
 
 export const viewport: Viewport = {
