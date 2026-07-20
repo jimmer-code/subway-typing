@@ -62,6 +62,21 @@ CITY_SCENE_CONFIG = {
             ("迪士尼", "香港迪士尼", "district"),
         ),
     },
+    "london": {
+        "bbox": (51.35, -0.55, 51.75, 0.20),
+        "water": "River Thames|Thames|River Lea|River Lee|Regent's Canal|Grand Union Canal",
+        "roads": "M25|North Circular Road|South Circular Road|Westway|A40|A406|A205",
+        "landmarks": (
+            ("Westminster", "Westminster", "center"),
+            ("Waterloo", "Waterloo", "rail"),
+            ("King's Cross St. Pancras", "King's Cross", "rail"),
+            ("Paddington", "Paddington", "rail"),
+            ("Stratford", "Stratford", "rail"),
+            ("Bank", "Bank", "district"),
+            ("Heathrow Terminals 2 & 3", "Heathrow", "airport"),
+            ("Canary Wharf", "Canary Wharf", "district"),
+        ),
+    },
     "shenzhen": {
         "bbox": (22.35, 113.70, 22.90, 114.70),
         "water": "深圳河|茅洲河|观澜河|大沙河|龙岗河|坪山河",
@@ -554,7 +569,8 @@ def fit_axis(samples: list[tuple[float, float]]) -> tuple[float, float]:
 
 
 def station_match_key(name: str) -> str:
-    return re.sub(r"[（(].*?[）)]", "", re.sub(r"\s+", "", name)).strip()
+    without_qualifier = re.sub(r"[（(].*?[）)]", "", name)
+    return re.sub(r"[^\w\u4e00-\u9fff]", "", without_qualifier).casefold()
 
 
 def build_projection(
@@ -730,6 +746,32 @@ def scene_line_identity(city: str, tags: dict) -> str:
         for key in ("name:zh", "name", "name:en", "ref", "from", "to")
     )
 
+    if city == "london":
+        # Prefer ``ref``/route name over endpoints: stations such as
+        # Walthamstow Central would otherwise misclassify the Victoria line.
+        reference = re.sub(
+            r"[^a-z0-9]+",
+            " ",
+            str(tags.get("ref") or tags.get("name") or "").casefold(),
+        ).strip()
+        if "hammersmith" in reference and "city" in reference:
+            return "hammersmith-city"
+        if "waterloo" in reference and "city" in reference:
+            return "waterloo-city"
+        for runtime_id in (
+            "bakerloo",
+            "central",
+            "circle",
+            "district",
+            "jubilee",
+            "metropolitan",
+            "northern",
+            "piccadilly",
+            "victoria",
+        ):
+            if runtime_id in reference.split():
+                return runtime_id
+
     if city == "hongkong":
         ref = str(tags.get("ref") or "").strip().upper()
         if ref == "EAL":
@@ -822,6 +864,20 @@ def build_line_groups(
         if tags.get("construction") or tags.get("proposed"):
             continue
         line_id = scene_line_identity(city, tags)
+        if city == "london":
+            for runtime_line_id, runtime_station_names in runtime_lines_by_id.items():
+                if (
+                    runtime_line_id == line_id
+                    or runtime_line_id.startswith(f"{line_id}-")
+                ) and relation_station_match(
+                    city,
+                    relation,
+                    runtime_station_names,
+                    nodes,
+                    ways,
+                ):
+                    groups[runtime_line_id].append(relation)
+            continue
         if line_id in runtime_lines_by_id and relation_station_match(
             city,
             relation,

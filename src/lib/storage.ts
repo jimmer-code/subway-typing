@@ -19,6 +19,7 @@ export function getSelectedCity(): string {
       c &&
       [
         "hongkong",
+        "london",
         "shenzhen",
         "beijing",
         "shanghai",

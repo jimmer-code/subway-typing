@@ -6,6 +6,7 @@ export const ADVENTURE_MIN_TARGET_UNITS: Record<InputMethod, number> = {
   shuangpin: 60,
   hanzi: 30,
   jyutping: 100,
+  english: 100,
 };
 
 export const ADVENTURE_REFERENCE_UNITS: Record<InputMethod, number> = {
@@ -13,6 +14,7 @@ export const ADVENTURE_REFERENCE_UNITS: Record<InputMethod, number> = {
   shuangpin: 180,
   hanzi: 80,
   jyutping: 300,
+  english: 300,
 };
 
 export function countAdventureTargetUnits(

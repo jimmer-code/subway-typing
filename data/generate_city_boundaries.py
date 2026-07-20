@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -36,6 +37,12 @@ CITY_ADCODES = {
     "jinan": "370100",
     "shijiazhuang": "130100",
 }
+
+CITY_OSM_QUERIES = {
+    "london": "Greater London, United Kingdom",
+}
+
+SUPPORTED_CITIES = tuple((*CITY_ADCODES, *CITY_OSM_QUERIES))
 
 OUTLINE_TO_METRO_RATIO = 1.34
 SIMPLIFY_EPSILON = 34.0
@@ -131,8 +138,34 @@ def fetch_boundary(adcode: str) -> tuple[list[list[list[list[float]]]], str]:
     return geometry_polygons(feature["geometry"]), url
 
 
-def build_city(city_id: str, adcode: str) -> dict:
-    source_polygons, source = fetch_boundary(adcode)
+def fetch_osm_boundary(query: str) -> tuple[list[list[list[list[float]]]], str]:
+    url = (
+        "https://nominatim.openstreetmap.org/search?"
+        + urllib.parse.urlencode(
+            {
+                "format": "jsonv2",
+                "polygon_geojson": "1",
+                "limit": "1",
+                "q": query,
+            }
+        )
+    )
+    request = urllib.request.Request(
+        url,
+        headers={"User-Agent": "subway-typing-boundary-gen/1.0"},
+    )
+    with urllib.request.urlopen(request, timeout=45) as response:
+        data = json.loads(response.read())
+    if not data or not data[0].get("geojson"):
+        raise ValueError(f"Nominatim returned no boundary for {query}")
+    return geometry_polygons(data[0]["geojson"]), url
+
+
+def project_city_boundary(
+    city_id: str,
+    source_polygons: list[list[list[list[float]]]],
+    source: str,
+) -> dict:
     source_points = [
         point
         for polygon in source_polygons
@@ -192,16 +225,31 @@ def build_city(city_id: str, adcode: str) -> dict:
     return {"polygons": polygons, "source": source}
 
 
+def build_city(city_id: str, adcode: str) -> dict:
+    source_polygons, source = fetch_boundary(adcode)
+    return project_city_boundary(city_id, source_polygons, source)
+
+
+def build_osm_city(city_id: str, query: str) -> dict:
+    source_polygons, source = fetch_osm_boundary(query)
+    return project_city_boundary(city_id, source_polygons, source)
+
+
 def generate_boundaries(
     city_ids: tuple[str, ...], output_path: Path = OUT_PATH
 ) -> dict:
     result = {}
-    if set(city_ids) != set(CITY_ADCODES) and output_path.exists():
+    if set(city_ids) != set(SUPPORTED_CITIES) and output_path.exists():
         result = json.loads(output_path.read_text(encoding="utf-8"))
     for city_id in city_ids:
-        adcode = CITY_ADCODES[city_id]
         print(f"Generating {city_id} boundary...")
-        result[city_id] = build_city(city_id, adcode)
+        if city_id in CITY_ADCODES:
+            result[city_id] = build_city(city_id, CITY_ADCODES[city_id])
+        else:
+            result[city_id] = build_osm_city(
+                city_id,
+                CITY_OSM_QUERIES[city_id],
+            )
     output_path.write_text(
         json.dumps(result, ensure_ascii=False, separators=(",", ":")),
         encoding="utf-8",
@@ -215,11 +263,11 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument(
         "--city",
         action="append",
-        choices=tuple(CITY_ADCODES),
+        choices=SUPPORTED_CITIES,
         help="Generate only the selected city and preserve existing boundaries",
     )
     args = parser.parse_args(argv)
-    generate_boundaries(tuple(args.city or CITY_ADCODES))
+    generate_boundaries(tuple(args.city or SUPPORTED_CITIES))
 
 
 if __name__ == "__main__":

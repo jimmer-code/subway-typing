@@ -375,6 +375,14 @@ def station_name(tags: dict) -> str | None:
                 # Keep as-is for Chinese metro names (usually without 站)
                 pass
             return v
+    # Non-Chinese systems (currently London) use the passenger-facing English
+    # OSM name for build-time geometry matching.
+    for k in ("name:en", "name"):
+        v = tags.get(k)
+        if v:
+            v = re.sub(r"\s+", " ", v).strip()
+            v = re.sub(r"\s+(?:Underground\s+)?Station$", "", v, flags=re.I)
+            return v
     return None
 
 

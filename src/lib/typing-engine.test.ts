@@ -6,9 +6,11 @@ import {
   getStationReading,
   getStationTarget,
   matchHanziChunk,
+  stripEnglishStationNameForInput,
   stripStationNameForInput,
 } from "./typing-engine";
 import type { Station } from "./types";
+import { inputMethodIsAvailable } from "./input-method";
 
 const site1: Station = {
   name: "一大会址·黄陂南路",
@@ -22,6 +24,12 @@ const hongKongSite: Station = {
   fullPinyin: "jian ni di cheng",
   jyutping: "ginneideising",
   fullJyutping: "gin1 nei4 dei6 sing4",
+};
+
+const londonSite: Station = {
+  name: "King's Cross St. Pancras",
+  pinyin: "kingscrossstpancras",
+  fullPinyin: "King's Cross St. Pancras",
 };
 
 describe("station decorative punctuation input", () => {
@@ -68,6 +76,21 @@ describe("station decorative punctuation input", () => {
     );
   });
 
+  it("normalizes London English without changing the displayed station name", () => {
+    assert.equal(
+      stripEnglishStationNameForInput("King's Cross St. Pancras"),
+      "kingscrossstpancras"
+    );
+    assert.equal(
+      getStationTarget(londonSite, "english", "xiaohe"),
+      "kingscrossstpancras"
+    );
+    assert.equal(
+      getStationReading(londonSite, "english", "xiaohe"),
+      "King's Cross St. Pancras"
+    );
+  });
+
   it("hanzi matching completes without typing ·", () => {
     const initial = createMatchState(
       getStationTarget(site1, "hanzi", "xiaohe"),
@@ -96,6 +119,7 @@ describe("station decorative punctuation input", () => {
   it("covers every real metro station with decorative punctuation", () => {
     const decorated: { city: string; name: string; target: string }[] = [];
     for (const { id, name: cityName } of getAllCities()) {
+      if (!inputMethodIsAvailable(id, "hanzi")) continue;
       const data = getCityData(id);
       if (!data) continue;
       const seen = new Set<string>();

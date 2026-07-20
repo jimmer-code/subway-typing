@@ -10,7 +10,12 @@ function createRoom(city: string, inputMethod: string) {
       nickname: "粤拼玩家",
       config: {
         city,
-        lineId: city === "hongkong" ? "isl" : "1",
+        lineId:
+          city === "hongkong"
+            ? "isl"
+            : city === "london"
+              ? "bakerloo"
+              : "1",
         inputMethod,
         shuangpinScheme: "xiaohe",
         durationSeconds: PK_DURATION_SECONDS,
@@ -35,5 +40,13 @@ describe("PK input method validation", () => {
     const result = createRoom("shenzhen", "jyutping");
     assert.equal(result.ok, false);
     if (!result.ok) assert.equal(result.code, "invalid_create_room");
+  });
+
+  it("accepts English friend rooms only in London", () => {
+    const london = createRoom("london", "english");
+    assert.equal(london.ok, true);
+    const shenzhen = createRoom("shenzhen", "english");
+    assert.equal(shenzhen.ok, false);
+    if (!shenzhen.ok) assert.equal(shenzhen.code, "invalid_create_room");
   });
 });

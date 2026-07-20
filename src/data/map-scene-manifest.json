@@ -8,6 +8,12 @@
       "bytes": 75587,
       "gzipBytes": 24904
     },
+    "london": {
+      "url": "/map-scenes/london.8159f6b0408f.json",
+      "sha256": "8159f6b0408fab80ca8142752fe970e3fba5aca7a7feb0a11907a4f4dc00eb05",
+      "bytes": 146849,
+      "gzipBytes": 29823
+    },
     "shenzhen": {
       "url": "/map-scenes/shenzhen.be71a86fe244.json",
       "sha256": "be71a86fe2445d3da85feb9c8c481005dbc810ec222bb5b74db8db215c448c01",

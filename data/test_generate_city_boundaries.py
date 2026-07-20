@@ -14,6 +14,13 @@ class TargetedBoundaryGenerationTests(unittest.TestCase):
     def test_shijiazhuang_uses_the_prefecture_boundary(self) -> None:
         self.assertEqual("130100", boundaries.CITY_ADCODES["shijiazhuang"])
 
+    def test_london_uses_the_greater_london_osm_boundary(self) -> None:
+        self.assertEqual(
+            "Greater London, United Kingdom",
+            boundaries.CITY_OSM_QUERIES["london"],
+        )
+        self.assertIn("london", boundaries.SUPPORTED_CITIES)
+
     def test_targeted_generation_preserves_unselected_cities(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             output_path = Path(directory) / "city-boundaries.json"

@@ -15,6 +15,8 @@ import {
 } from "@/lib/storage";
 import { schemeNames } from "@/lib/shuangpin";
 import {
+  INPUT_METHOD_LABELS,
+  inputMethodsForCity,
   normalizeInputMethodForCity,
   preferredInputMethodForCitySelection,
 } from "@/lib/input-method";
@@ -68,6 +70,9 @@ export default function Home() {
     ? new Set(cityData.lines.flatMap((l) => l.stations.map((s) => s.name))).size
     : 0;
   const totalLines = cityData?.lines.length ?? 0;
+  const officialLineCount = cityData
+    ? new Set(cityData.lines.map((line) => line.sourceLineId ?? line.id)).size
+    : 0;
 
   const applyTheme = (next: Theme) => {
     setTheme(next);
@@ -132,9 +137,16 @@ export default function Home() {
           地铁<em>打字</em>
         </h1>
         <p className="home-lead">
-          {cityData?.city ?? ""}地铁 {totalLines} 条线路 · {totalStations}{" "}
-          个车站的真实站名，免费打字练习。支持全拼、双拼与汉字输入
-          {selectedCity === "hongkong" ? "，香港另有免声调粤拼" : ""}。
+          {cityData?.city ?? ""}地铁{" "}
+          {officialLineCount === totalLines
+            ? `${totalLines} 条可玩线路`
+            : `${officialLineCount} 条官方线路 · ${totalLines} 条可玩路径`}{" "}
+          · {totalStations} 个车站的真实站名，免费打字练习。
+          {selectedCity === "london"
+            ? "使用英文站名，输入时忽略空格、连字符与标点。"
+            : `支持全拼、双拼与汉字输入${
+                selectedCity === "hongkong" ? "，香港另有免声调粤拼" : ""
+              }。`}
           {clearedLineIds.length > 0
             ? ` 已点亮 ${clearedLineIds.length} 条线路。`
             : " 打完整条线路后会在地图上按官方色点亮。"}
@@ -147,37 +159,23 @@ export default function Home() {
             <div className="home-control-group">
               <span className="im-label">输入方式</span>
               <div className="im-toggle">
-                <button
-                  type="button"
-                  className={`im-opt ${settings.inputMethod === "quanpin" ? "on" : ""}`}
-                  onClick={() => updateSettings({ inputMethod: "quanpin" })}
-                >
-                  全拼
-                </button>
-                {selectedCity === "hongkong" && (
+                {inputMethodsForCity(selectedCity).map((method) => (
                   <button
+                    key={method}
                     type="button"
-                    className={`im-opt ${settings.inputMethod === "jyutping" ? "on" : ""}`}
-                    onClick={() => updateSettings({ inputMethod: "jyutping" })}
-                    title="香港语言学学会粤拼；比赛时不输入声调数字"
+                    className={`im-opt ${settings.inputMethod === method ? "on" : ""}`}
+                    onClick={() => updateSettings({ inputMethod: method })}
+                    title={
+                      method === "jyutping"
+                        ? "香港语言学学会粤拼；比赛时不输入声调数字"
+                        : method === "english"
+                          ? "英文站名；输入时忽略空格、连字符与标点"
+                          : undefined
+                    }
                   >
-                    粤拼
+                    {INPUT_METHOD_LABELS[method]}
                   </button>
-                )}
-                <button
-                  type="button"
-                  className={`im-opt ${settings.inputMethod === "shuangpin" ? "on" : ""}`}
-                  onClick={() => updateSettings({ inputMethod: "shuangpin" })}
-                >
-                  双拼
-                </button>
-                <button
-                  type="button"
-                  className={`im-opt ${settings.inputMethod === "hanzi" ? "on" : ""}`}
-                  onClick={() => updateSettings({ inputMethod: "hanzi" })}
-                >
-                  汉字
-                </button>
+                ))}
               </div>
             </div>
             <div className="home-control-group">

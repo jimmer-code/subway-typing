@@ -7,6 +7,7 @@ import {
   type PkServerMessage,
 } from "../../src/lib/pk-types";
 import { getStationTarget } from "../../src/lib/typing-engine";
+import { inputMethodIsAvailable } from "../../src/lib/input-method";
 import {
   buildQuickRoutePool,
   QUICK_ROUTE_MIN_CHARS,
@@ -408,7 +409,9 @@ describe("PK quick matchmaking", () => {
     const pool = buildQuickRoutePool();
     assert.deepEqual(
       pool.map((entry) => entry.city),
-      CITY_ORDER.map((city) => city.id)
+      CITY_ORDER.filter((city) =>
+        inputMethodIsAvailable(city.id, "quanpin")
+      ).map((city) => city.id)
     );
     for (const entry of pool) {
       assert.ok(entry.lineIds.length > 0);

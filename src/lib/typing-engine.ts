@@ -36,6 +36,15 @@ export function stripStationNameForInput(name: string): string {
   return name.replace(STATION_NAME_SKIP_CHARS_RE, "").replace(/[A-Z]/g, (c) => c.toLowerCase());
 }
 
+/** London targets ignore case, spacing, accents and passenger-facing punctuation. */
+export function stripEnglishStationNameForInput(name: string): string {
+  return name
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "");
+}
+
 /** 根据输入方式生成站点目标串 */
 export function getStationTarget(
   station: Station,
@@ -54,6 +63,9 @@ export function getStationTarget(
   }
   if (method === "jyutping") {
     return (station.jyutping ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  }
+  if (method === "english") {
+    return stripEnglishStationNameForInput(station.name);
   }
   return station.pinyin.toLowerCase().replace(/[^a-z0-9]/g, "");
 }
@@ -83,6 +95,9 @@ export function getStationReading(
   }
   if (method === "jyutping") {
     return station.fullJyutping || station.jyutping || "";
+  }
+  if (method === "english") {
+    return station.name;
   }
   return station.fullPinyin || station.pinyin;
 }

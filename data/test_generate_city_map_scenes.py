@@ -105,6 +105,32 @@ class RelationStationMatchTests(unittest.TestCase):
             scenes.city_bbox("hongkong"),
         )
 
+    def test_london_scene_covers_the_underground_network(self) -> None:
+        self.assertIn("london", scenes.SUPPORTED_CITIES)
+        self.assertEqual(
+            (51.35, -0.55, 51.75, 0.20),
+            scenes.city_bbox("london"),
+        )
+
+    def test_london_scene_recognizes_official_line_names(self) -> None:
+        cases = [
+            ({"ref": "Central", "name": "Central line"}, "central"),
+            (
+                {"ref": "Hammersmith & City", "name": "Hammersmith & City line"},
+                "hammersmith-city",
+            ),
+            (
+                {"ref": "Waterloo & City", "name": "Waterloo & City line"},
+                "waterloo-city",
+            ),
+        ]
+        for tags, expected in cases:
+            with self.subTest(tags=tags):
+                self.assertEqual(
+                    expected,
+                    scenes.scene_line_identity("london", tags),
+                )
+
     def test_hong_kong_scene_ids_distinguish_branched_routes(self) -> None:
         cases = [
             ({"ref": "EAL", "to": "落馬洲 Lok Ma Chau"}, "eal-lokmachau"),

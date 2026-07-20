@@ -86,6 +86,48 @@ describe("Hong Kong metro data", () => {
   });
 });
 
+describe("London Underground data", () => {
+  it("registers London second with TfL branch paths and English input", () => {
+    const city = getCityData("london");
+
+    assert.ok(city);
+    assert.equal(city.city, "伦敦");
+    assert.equal(CITY_ORDER[1]?.id, "london");
+    assert.equal(city.lines.length, 33);
+    assert.equal(
+      new Set(
+        city.lines.flatMap((line) =>
+          line.stations.map((station) => station.name)
+        )
+      ).size,
+      272
+    );
+    assert.equal(
+      city.lines.find((line) => line.id === "waterloo-city")?.stations.length,
+      2
+    );
+    assert.equal(
+      searchStations("london", "kingscross")[0]?.station.name,
+      "King's Cross St. Pancras"
+    );
+  });
+
+  it("offers English only in London and selects it by default", () => {
+    assert.deepEqual(inputMethodsForCity("london"), ["english"]);
+    assert.equal(inputMethodIsAvailable("london", "english"), true);
+    assert.equal(inputMethodIsAvailable("shenzhen", "english"), false);
+    assert.equal(normalizeInputMethodForCity("london", "hanzi"), "english");
+    assert.equal(
+      preferredInputMethodForCitySelection("london", "jyutping"),
+      "english"
+    );
+    assert.equal(
+      preferredInputMethodForCitySelection("shenzhen", "english"),
+      "quanpin"
+    );
+  });
+});
+
 describe("Jinan metro data", () => {
   it("registers the playable Amap metro lines without the Yunba network", () => {
     const city = getCityData("jinan");

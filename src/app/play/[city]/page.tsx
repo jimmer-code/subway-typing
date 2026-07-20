@@ -864,7 +864,7 @@ function AdventureSetup({
                       }}
                     >
                       <span className="line-badge" style={{ background: line.color }}>
-                        {line.id}
+                        {line.shortName ?? line.id}
                       </span>
                       <span style={{ fontWeight: 800, fontSize: 14 }}>{line.name}</span>
                     </div>
@@ -955,7 +955,7 @@ function AdventureSetup({
               }}
             >
               <span className="line-badge" style={{ background: selectedLine.color }}>
-                {selectedLine.id}
+                {selectedLine.shortName ?? selectedLine.id}
               </span>
               <h2
                 className="font-display"
@@ -1172,7 +1172,7 @@ function AdventureSetup({
                             opacity: lit ? 1 : 0.72,
                           }}
                         >
-                          {line.id}
+                          {line.shortName ?? line.id}
                         </span>
                         <span style={{ fontWeight: 900, fontSize: 14, flex: 1 }}>
                           {line.name}

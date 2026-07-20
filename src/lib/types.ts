@@ -12,6 +12,10 @@ export interface Station {
 
 export interface MetroLine {
   id: string;
+  /** Compact passenger-facing route badge when the stable ID is verbose. */
+  shortName?: string;
+  /** Official source line ID shared by multiple playable branch paths. */
+  sourceLineId?: string;
   name: string;
   nameEn: string;
   color: string;
@@ -52,8 +56,13 @@ export interface CityData {
   transfers: TransferInfo[];
 }
 
-/** jyutping is a tone-free Hong Kong-only Cantonese target. */
-export type InputMethod = "quanpin" | "shuangpin" | "hanzi" | "jyutping";
+/** Jyutping is Hong Kong-only; English is London-only. */
+export type InputMethod =
+  | "quanpin"
+  | "shuangpin"
+  | "hanzi"
+  | "jyutping"
+  | "english";
 export type ShuangpinScheme =
   | "xiaohe"
   | "ziranma"

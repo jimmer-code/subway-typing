@@ -65,7 +65,7 @@ export default function LinesPage({
                   className="line-badge flex-shrink-0"
                   style={{ background: line.color }}
                 >
-                  {line.id}
+                  {line.shortName ?? line.id}
                 </span>
                 <div className="flex-1">
                   <div className="font-bold text-[var(--fg)]">{line.name}</div>

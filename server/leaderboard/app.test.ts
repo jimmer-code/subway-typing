@@ -235,6 +235,68 @@ describe("leaderboard API", () => {
     assert.equal(unsupported.status, 422);
   });
 
+  it("replays London English boards and rejects English elsewhere", async () => {
+    const { app, advance } = setup();
+    const create = await app.request("/api/leaderboard/v1/runs", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        city: "london",
+        lineId: "bakerloo",
+        mode: "loop",
+        inputMethod: "english",
+      }),
+    });
+    assert.equal(create.status, 201);
+    const cookie = create.headers.get("set-cookie")?.split(";")[0];
+    assert.ok(cookie);
+    const run = (await create.json()) as RankedRun;
+    const line = getLineData("london", "bakerloo");
+    assert.ok(line);
+    const target = getStationTarget(line.stations[0], "english", "xiaohe");
+    const events = [...target].map((value, index) => ({
+      atMs: 1_000 + index * 100,
+      type: "key" as const,
+      value,
+    }));
+    advance(60_100);
+
+    const finish = await app.request(
+      `/api/leaderboard/v1/runs/${run.runId}/finish`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Cookie: cookie,
+          "Idempotency-Key": "finish-london-english-0001",
+        },
+        body: JSON.stringify({ events }),
+      }
+    );
+    assert.equal(finish.status, 200);
+
+    const board = await app.request(
+      "/api/leaderboard/v1/entries?city=london&lineId=bakerloo&method=english&period=week&limit=50"
+    );
+    assert.equal(board.status, 200);
+    assert.equal(
+      ((await board.json()) as LeaderboardResponse).totalPlayers,
+      1
+    );
+
+    const unsupported = await app.request("/api/leaderboard/v1/runs", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        city: "shenzhen",
+        lineId: "1",
+        mode: "loop",
+        inputMethod: "english",
+      }),
+    });
+    assert.equal(unsupported.status, 422);
+  });
+
   it("protects a result that switches from the human arena to AI with proof of work", async () => {
     const { app, advance } = setup();
     const { cookie, run } = await createRun(app);

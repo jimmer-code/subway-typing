@@ -1,0 +1,7383 @@
+{
+  "city": "伦敦",
+  "cityPinyin": "london",
+  "lines": [
+    {
+      "id": "bakerloo",
+      "shortName": "BAK",
+      "sourceLineId": "bakerloo",
+      "name": "Bakerloo",
+      "nameEn": "Bakerloo",
+      "color": "#B36305",
+      "stations": [
+        {
+          "name": "Harrow & Wealdstone",
+          "pinyin": "harrowwealdstone",
+          "fullPinyin": "Harrow & Wealdstone",
+          "x": 4826.3,
+          "y": 3550.0
+        },
+        {
+          "name": "Kenton",
+          "pinyin": "kenton",
+          "fullPinyin": "Kenton",
+          "x": 5106.6,
+          "y": 3808.8
+        },
+        {
+          "name": "South Kenton",
+          "pinyin": "southkenton",
+          "fullPinyin": "South Kenton",
+          "x": 5236.4,
+          "y": 4092.4
+        },
+        {
+          "name": "North Wembley",
+          "pinyin": "northwembley",
+          "fullPinyin": "North Wembley",
+          "x": 5304.2,
+          "y": 4281.5
+        },
+        {
+          "name": "Wembley Central",
+          "pinyin": "wembleycentral",
+          "fullPinyin": "Wembley Central",
+          "x": 5413.7,
+          "y": 4533.7
+        },
+        {
+          "name": "Stonebridge Park",
+          "pinyin": "stonebridgepark",
+          "fullPinyin": "Stonebridge Park",
+          "x": 5734.6,
+          "y": 4739.2
+        },
+        {
+          "name": "Harlesden",
+          "pinyin": "harlesden",
+          "fullPinyin": "Harlesden",
+          "x": 6010.3,
+          "y": 4927.5
+        },
+        {
+          "name": "Willesden Junction",
+          "pinyin": "willesdenjunction",
+          "fullPinyin": "Willesden Junction",
+          "x": 6218.6,
+          "y": 5027.2
+        },
+        {
+          "name": "Kensal Green",
+          "pinyin": "kensalgreen",
+          "fullPinyin": "Kensal Green",
+          "x": 6513.6,
+          "y": 5069.5
+        },
+        {
+          "name": "Queen's Park",
+          "pinyin": "queenspark",
+          "fullPinyin": "Queen's Park",
+          "x": 6826.5,
+          "y": 4980.4
+        },
+        {
+          "name": "Kilburn Park",
+          "pinyin": "kilburnpark",
+          "fullPinyin": "Kilburn Park",
+          "x": 6984.9,
+          "y": 4960.2
+        },
+        {
+          "name": "Maida Vale",
+          "pinyin": "maidavale",
+          "fullPinyin": "Maida Vale",
+          "x": 7114.6,
+          "y": 5088.3
+        },
+        {
+          "name": "Warwick Avenue",
+          "pinyin": "warwickavenue",
+          "fullPinyin": "Warwick Avenue",
+          "x": 7144.9,
+          "y": 5248.6
+        },
+        {
+          "name": "Paddington",
+          "pinyin": "paddington",
+          "fullPinyin": "Paddington",
+          "x": 7268.8,
+          "y": 5413.1
+        },
+        {
+          "name": "Edgware Road (Bakerloo)",
+          "pinyin": "edgwareroadbakerloo",
+          "fullPinyin": "Edgware Road (Bakerloo)",
+          "x": 7353.6,
+          "y": 5321.6
+        },
+        {
+          "name": "Marylebone",
+          "pinyin": "marylebone",
+          "fullPinyin": "Marylebone",
+          "x": 7459.9,
+          "y": 5271.8
+        },
+        {
+          "name": "Baker Street",
+          "pinyin": "bakerstreet",
+          "fullPinyin": "Baker Street",
+          "x": 7553.0,
+          "y": 5258.0
+        },
+        {
+          "name": "Regent's Park",
+          "pinyin": "regentspark",
+          "fullPinyin": "Regent's Park",
+          "x": 7716.6,
+          "y": 5246.6
+        },
+        {
+          "name": "Oxford Circus",
+          "pinyin": "oxfordcircus",
+          "fullPinyin": "Oxford Circus",
+          "x": 7786.1,
+          "y": 5446.5
+        },
+        {
+          "name": "Piccadilly Circus",
+          "pinyin": "piccadillycircus",
+          "fullPinyin": "Piccadilly Circus",
+          "x": 7910.2,
+          "y": 5573.9
+        },
+        {
+          "name": "Charing Cross",
+          "pinyin": "charingcross",
+          "fullPinyin": "Charing Cross",
+          "x": 8010.0,
+          "y": 5638.8
+        },
+        {
+          "name": "Embankment",
+          "pinyin": "embankment",
+          "fullPinyin": "Embankment",
+          "x": 8080.6,
+          "y": 5647.5
+        },
+        {
+          "name": "Waterloo",
+          "pinyin": "waterloo",
+          "fullPinyin": "Waterloo",
+          "x": 8201.4,
+          "y": 5740.0
+        },
+        {
+          "name": "Lambeth North",
+          "pinyin": "lambethnorth",
+          "fullPinyin": "Lambeth North",
+          "x": 8239.1,
+          "y": 5850.6
+        },
+        {
+          "name": "Elephant & Castle",
+          "pinyin": "elephantcastle",
+          "fullPinyin": "Elephant & Castle",
+          "x": 8418.4,
+          "y": 5955.7
+        }
+      ]
+    },
+    {
+      "id": "central-epping-west-ruislip",
+      "shortName": "CEN1",
+      "sourceLineId": "central",
+      "name": "Central",
+      "nameEn": "Central",
+      "color": "#E32017",
+      "stations": [
+        {
+          "name": "Epping",
+          "pinyin": "epping",
+          "fullPinyin": "Epping",
+          "x": 11700.6,
+          "y": 1053.7
+        },
+        {
+          "name": "Theydon Bois",
+          "pinyin": "theydonbois",
+          "fullPinyin": "Theydon Bois",
+          "x": 11537.1,
+          "y": 1593.3
+        },
+        {
+          "name": "Debden",
+          "pinyin": "debden",
+          "fullPinyin": "Debden",
+          "x": 11241.5,
+          "y": 2242.5
+        },
+        {
+          "name": "Loughton",
+          "pinyin": "loughton",
+          "fullPinyin": "Loughton",
+          "x": 10808.2,
+          "y": 2339.5
+        },
+        {
+          "name": "Buckhurst Hill",
+          "pinyin": "buckhursthill",
+          "fullPinyin": "Buckhurst Hill",
+          "x": 10674.7,
+          "y": 2704.8
+        },
+        {
+          "name": "Woodford",
+          "pinyin": "woodford",
+          "fullPinyin": "Woodford",
+          "x": 10478.9,
+          "y": 3189.9
+        },
+        {
+          "name": "South Woodford",
+          "pinyin": "southwoodford",
+          "fullPinyin": "South Woodford",
+          "x": 10377.3,
+          "y": 3558.9
+        },
+        {
+          "name": "Snaresbrook",
+          "pinyin": "snaresbrook",
+          "fullPinyin": "Snaresbrook",
+          "x": 10287.0,
+          "y": 3835.3
+        },
+        {
+          "name": "Leytonstone",
+          "pinyin": "leytonstone",
+          "fullPinyin": "Leytonstone",
+          "x": 10084.2,
+          "y": 4139.4
+        },
+        {
+          "name": "Leyton",
+          "pinyin": "leyton",
+          "fullPinyin": "Leyton",
+          "x": 9874.2,
+          "y": 4428.3
+        },
+        {
+          "name": "Stratford",
+          "pinyin": "stratford",
+          "fullPinyin": "Stratford",
+          "x": 9905.8,
+          "y": 4792.2
+        },
+        {
+          "name": "Mile End",
+          "pinyin": "mileend",
+          "fullPinyin": "Mile End",
+          "x": 9443.7,
+          "y": 5202.9
+        },
+        {
+          "name": "Bethnal Green",
+          "pinyin": "bethnalgreen",
+          "fullPinyin": "Bethnal Green",
+          "x": 9108.9,
+          "y": 5151.2
+        },
+        {
+          "name": "Liverpool Street",
+          "pinyin": "liverpoolstreet",
+          "fullPinyin": "Liverpool Street",
+          "x": 8685.2,
+          "y": 5393.6
+        },
+        {
+          "name": "Bank",
+          "pinyin": "bank",
+          "fullPinyin": "Bank",
+          "x": 8597.6,
+          "y": 5492.5
+        },
+        {
+          "name": "St. Paul's",
+          "pinyin": "stpauls",
+          "fullPinyin": "St. Paul's",
+          "x": 8464.9,
+          "y": 5453.6
+        },
+        {
+          "name": "Chancery Lane",
+          "pinyin": "chancerylane",
+          "fullPinyin": "Chancery Lane",
+          "x": 8250.3,
+          "y": 5372.1
+        },
+        {
+          "name": "Holborn",
+          "pinyin": "holborn",
+          "fullPinyin": "Holborn",
+          "x": 8114.2,
+          "y": 5388.5
+        },
+        {
+          "name": "Tottenham Court Road",
+          "pinyin": "tottenhamcourtroad",
+          "fullPinyin": "Tottenham Court Road",
+          "x": 7962.1,
+          "y": 5416.9
+        },
+        {
+          "name": "Oxford Circus",
+          "pinyin": "oxfordcircus",
+          "fullPinyin": "Oxford Circus",
+          "x": 7786.1,
+          "y": 5446.5
+        },
+        {
+          "name": "Bond Street",
+          "pinyin": "bondstreet",
+          "fullPinyin": "Bond Street",
+          "x": 7666.4,
+          "y": 5469.1
+        },
+        {
+          "name": "Marble Arch",
+          "pinyin": "marblearch",
+          "fullPinyin": "Marble Arch",
+          "x": 7525.0,
+          "y": 5490.8
+        },
+        {
+          "name": "Lancaster Gate",
+          "pinyin": "lancastergate",
+          "fullPinyin": "Lancaster Gate",
+          "x": 7271.8,
+          "y": 5532.7
+        },
+        {
+          "name": "Queensway",
+          "pinyin": "queensway",
+          "fullPinyin": "Queensway",
+          "x": 7093.3,
+          "y": 5567.4
+        },
+        {
+          "name": "Notting Hill Gate",
+          "pinyin": "nottinghillgate",
+          "fullPinyin": "Notting Hill Gate",
+          "x": 6956.2,
+          "y": 5596.6
+        },
+        {
+          "name": "Holland Park",
+          "pinyin": "hollandpark",
+          "fullPinyin": "Holland Park",
+          "x": 6809.6,
+          "y": 5645.4
+        },
+        {
+          "name": "Shepherd's Bush (Central)",
+          "pinyin": "shepherdsbushcentral",
+          "fullPinyin": "Shepherd's Bush (Central)",
+          "x": 6608.5,
+          "y": 5713.5
+        },
+        {
+          "name": "White City",
+          "pinyin": "whitecity",
+          "fullPinyin": "White City",
+          "x": 6524.6,
+          "y": 5526.9
+        },
+        {
+          "name": "East Acton",
+          "pinyin": "eastacton",
+          "fullPinyin": "East Acton",
+          "x": 6173.2,
+          "y": 5412.3
+        },
+        {
+          "name": "North Acton",
+          "pinyin": "northacton",
+          "fullPinyin": "North Acton",
+          "x": 5981.7,
+          "y": 5242.2
+        },
+        {
+          "name": "Hanger Lane",
+          "pinyin": "hangerlane",
+          "fullPinyin": "Hanger Lane",
+          "x": 5477.2,
+          "y": 5078.4
+        },
+        {
+          "name": "Perivale",
+          "pinyin": "perivale",
+          "fullPinyin": "Perivale",
+          "x": 5006.5,
+          "y": 4917.4
+        },
+        {
+          "name": "Greenford",
+          "pinyin": "greenford",
+          "fullPinyin": "Greenford",
+          "x": 4660.4,
+          "y": 4777.0
+        },
+        {
+          "name": "Northolt",
+          "pinyin": "northolt",
+          "fullPinyin": "Northolt",
+          "x": 4313.6,
+          "y": 4633.9
+        },
+        {
+          "name": "South Ruislip",
+          "pinyin": "southruislip",
+          "fullPinyin": "South Ruislip",
+          "x": 3851.0,
+          "y": 4421.8
+        },
+        {
+          "name": "Ruislip Gardens",
+          "pinyin": "ruislipgardens",
+          "fullPinyin": "Ruislip Gardens",
+          "x": 3670.4,
+          "y": 4326.2
+        },
+        {
+          "name": "West Ruislip",
+          "pinyin": "westruislip",
+          "fullPinyin": "West Ruislip",
+          "x": 3254.3,
+          "y": 4105.8
+        }
+      ]
+    },
+    {
+      "id": "central-epping-ealing-broadway",
+      "shortName": "CEN2",
+      "sourceLineId": "central",
+      "name": "Central",
+      "nameEn": "Central",
+      "color": "#E32017",
+      "stations": [
+        {
+          "name": "Epping",
+          "pinyin": "epping",
+          "fullPinyin": "Epping",
+          "x": 11700.6,
+          "y": 1053.7
+        },
+        {
+          "name": "Theydon Bois",
+          "pinyin": "theydonbois",
+          "fullPinyin": "Theydon Bois",
+          "x": 11537.1,
+          "y": 1593.3
+        },
+        {
+          "name": "Debden",
+          "pinyin": "debden",
+          "fullPinyin": "Debden",
+          "x": 11241.5,
+          "y": 2242.5
+        },
+        {
+          "name": "Loughton",
+          "pinyin": "loughton",
+          "fullPinyin": "Loughton",
+          "x": 10808.2,
+          "y": 2339.5
+        },
+        {
+          "name": "Buckhurst Hill",
+          "pinyin": "buckhursthill",
+          "fullPinyin": "Buckhurst Hill",
+          "x": 10674.7,
+          "y": 2704.8
+        },
+        {
+          "name": "Woodford",
+          "pinyin": "woodford",
+          "fullPinyin": "Woodford",
+          "x": 10478.9,
+          "y": 3189.9
+        },
+        {
+          "name": "South Woodford",
+          "pinyin": "southwoodford",
+          "fullPinyin": "South Woodford",
+          "x": 10377.3,
+          "y": 3558.9
+        },
+        {
+          "name": "Snaresbrook",
+          "pinyin": "snaresbrook",
+          "fullPinyin": "Snaresbrook",
+          "x": 10287.0,
+          "y": 3835.3
+        },
+        {
+          "name": "Leytonstone",
+          "pinyin": "leytonstone",
+          "fullPinyin": "Leytonstone",
+          "x": 10084.2,
+          "y": 4139.4
+        },
+        {
+          "name": "Leyton",
+          "pinyin": "leyton",
+          "fullPinyin": "Leyton",
+          "x": 9874.2,
+          "y": 4428.3
+        },
+        {
+          "name": "Stratford",
+          "pinyin": "stratford",
+          "fullPinyin": "Stratford",
+          "x": 9905.8,
+          "y": 4792.2
+        },
+        {
+          "name": "Mile End",
+          "pinyin": "mileend",
+          "fullPinyin": "Mile End",
+          "x": 9443.7,
+          "y": 5202.9
+        },
+        {
+          "name": "Bethnal Green",
+          "pinyin": "bethnalgreen",
+          "fullPinyin": "Bethnal Green",
+          "x": 9108.9,
+          "y": 5151.2
+        },
+        {
+          "name": "Liverpool Street",
+          "pinyin": "liverpoolstreet",
+          "fullPinyin": "Liverpool Street",
+          "x": 8685.2,
+          "y": 5393.6
+        },
+        {
+          "name": "Bank",
+          "pinyin": "bank",
+          "fullPinyin": "Bank",
+          "x": 8597.6,
+          "y": 5492.5
+        },
+        {
+          "name": "St. Paul's",
+          "pinyin": "stpauls",
+          "fullPinyin": "St. Paul's",
+          "x": 8464.9,
+          "y": 5453.6
+        },
+        {
+          "name": "Chancery Lane",
+          "pinyin": "chancerylane",
+          "fullPinyin": "Chancery Lane",
+          "x": 8250.3,
+          "y": 5372.1
+        },
+        {
+          "name": "Holborn",
+          "pinyin": "holborn",
+          "fullPinyin": "Holborn",
+          "x": 8114.2,
+          "y": 5388.5
+        },
+        {
+          "name": "Tottenham Court Road",
+          "pinyin": "tottenhamcourtroad",
+          "fullPinyin": "Tottenham Court Road",
+          "x": 7962.1,
+          "y": 5416.9
+        },
+        {
+          "name": "Oxford Circus",
+          "pinyin": "oxfordcircus",
+          "fullPinyin": "Oxford Circus",
+          "x": 7786.1,
+          "y": 5446.5
+        },
+        {
+          "name": "Bond Street",
+          "pinyin": "bondstreet",
+          "fullPinyin": "Bond Street",
+          "x": 7666.4,
+          "y": 5469.1
+        },
+        {
+          "name": "Marble Arch",
+          "pinyin": "marblearch",
+          "fullPinyin": "Marble Arch",
+          "x": 7525.0,
+          "y": 5490.8
+        },
+        {
+          "name": "Lancaster Gate",
+          "pinyin": "lancastergate",
+          "fullPinyin": "Lancaster Gate",
+          "x": 7271.8,
+          "y": 5532.7
+        },
+        {
+          "name": "Queensway",
+          "pinyin": "queensway",
+          "fullPinyin": "Queensway",
+          "x": 7093.3,
+          "y": 5567.4
+        },
+        {
+          "name": "Notting Hill Gate",
+          "pinyin": "nottinghillgate",
+          "fullPinyin": "Notting Hill Gate",
+          "x": 6956.2,
+          "y": 5596.6
+        },
+        {
+          "name": "Holland Park",
+          "pinyin": "hollandpark",
+          "fullPinyin": "Holland Park",
+          "x": 6809.6,
+          "y": 5645.4
+        },
+        {
+          "name": "Shepherd's Bush (Central)",
+          "pinyin": "shepherdsbushcentral",
+          "fullPinyin": "Shepherd's Bush (Central)",
+          "x": 6608.5,
+          "y": 5713.5
+        },
+        {
+          "name": "White City",
+          "pinyin": "whitecity",
+          "fullPinyin": "White City",
+          "x": 6524.6,
+          "y": 5526.9
+        },
+        {
+          "name": "East Acton",
+          "pinyin": "eastacton",
+          "fullPinyin": "East Acton",
+          "x": 6173.2,
+          "y": 5412.3
+        },
+        {
+          "name": "North Acton",
+          "pinyin": "northacton",
+          "fullPinyin": "North Acton",
+          "x": 5981.7,
+          "y": 5242.2
+        },
+        {
+          "name": "West Acton",
+          "pinyin": "westacton",
+          "fullPinyin": "West Acton",
+          "x": 5656.7,
+          "y": 5378.1
+        },
+        {
+          "name": "Ealing Broadway",
+          "pinyin": "ealingbroadway",
+          "fullPinyin": "Ealing Broadway",
+          "x": 5343.2,
+          "y": 5451.6
+        }
+      ]
+    },
+    {
+      "id": "central-hainault-west-ruislip-via-newbury-park",
+      "shortName": "CEN3",
+      "sourceLineId": "central",
+      "name": "Central · via Newbury Park",
+      "nameEn": "Central",
+      "color": "#E32017",
+      "stations": [
+        {
+          "name": "Hainault",
+          "pinyin": "hainault",
+          "fullPinyin": "Hainault",
+          "x": 11390.1,
+          "y": 3269.6
+        },
+        {
+          "name": "Fairlop",
+          "pinyin": "fairlop",
+          "fullPinyin": "Fairlop",
+          "x": 11352.1,
+          "y": 3467.5
+        },
+        {
+          "name": "Barkingside",
+          "pinyin": "barkingside",
+          "fullPinyin": "Barkingside",
+          "x": 11315.1,
+          "y": 3712.0
+        },
+        {
+          "name": "Newbury Park",
+          "pinyin": "newburypark",
+          "fullPinyin": "Newbury Park",
+          "x": 11336.8,
+          "y": 3957.2
+        },
+        {
+          "name": "Gants Hill",
+          "pinyin": "gantshill",
+          "fullPinyin": "Gants Hill",
+          "x": 10972.1,
+          "y": 3937.1
+        },
+        {
+          "name": "Redbridge",
+          "pinyin": "redbridge",
+          "fullPinyin": "Redbridge",
+          "x": 10653.3,
+          "y": 3944.5
+        },
+        {
+          "name": "Wanstead",
+          "pinyin": "wanstead",
+          "fullPinyin": "Wanstead",
+          "x": 10395.5,
+          "y": 3962.7
+        },
+        {
+          "name": "Leytonstone",
+          "pinyin": "leytonstone",
+          "fullPinyin": "Leytonstone",
+          "x": 10084.2,
+          "y": 4139.4
+        },
+        {
+          "name": "Leyton",
+          "pinyin": "leyton",
+          "fullPinyin": "Leyton",
+          "x": 9874.2,
+          "y": 4428.3
+        },
+        {
+          "name": "Stratford",
+          "pinyin": "stratford",
+          "fullPinyin": "Stratford",
+          "x": 9905.8,
+          "y": 4792.2
+        },
+        {
+          "name": "Mile End",
+          "pinyin": "mileend",
+          "fullPinyin": "Mile End",
+          "x": 9443.7,
+          "y": 5202.9
+        },
+        {
+          "name": "Bethnal Green",
+          "pinyin": "bethnalgreen",
+          "fullPinyin": "Bethnal Green",
+          "x": 9108.9,
+          "y": 5151.2
+        },
+        {
+          "name": "Liverpool Street",
+          "pinyin": "liverpoolstreet",
+          "fullPinyin": "Liverpool Street",
+          "x": 8685.2,
+          "y": 5393.6
+        },
+        {
+          "name": "Bank",
+          "pinyin": "bank",
+          "fullPinyin": "Bank",
+          "x": 8597.6,
+          "y": 5492.5
+        },
+        {
+          "name": "St. Paul's",
+          "pinyin": "stpauls",
+          "fullPinyin": "St. Paul's",
+          "x": 8464.9,
+          "y": 5453.6
+        },
+        {
+          "name": "Chancery Lane",
+          "pinyin": "chancerylane",
+          "fullPinyin": "Chancery Lane",
+          "x": 8250.3,
+          "y": 5372.1
+        },
+        {
+          "name": "Holborn",
+          "pinyin": "holborn",
+          "fullPinyin": "Holborn",
+          "x": 8114.2,
+          "y": 5388.5
+        },
+        {
+          "name": "Tottenham Court Road",
+          "pinyin": "tottenhamcourtroad",
+          "fullPinyin": "Tottenham Court Road",
+          "x": 7962.1,
+          "y": 5416.9
+        },
+        {
+          "name": "Oxford Circus",
+          "pinyin": "oxfordcircus",
+          "fullPinyin": "Oxford Circus",
+          "x": 7786.1,
+          "y": 5446.5
+        },
+        {
+          "name": "Bond Street",
+          "pinyin": "bondstreet",
+          "fullPinyin": "Bond Street",
+          "x": 7666.4,
+          "y": 5469.1
+        },
+        {
+          "name": "Marble Arch",
+          "pinyin": "marblearch",
+          "fullPinyin": "Marble Arch",
+          "x": 7525.0,
+          "y": 5490.8
+        },
+        {
+          "name": "Lancaster Gate",
+          "pinyin": "lancastergate",
+          "fullPinyin": "Lancaster Gate",
+          "x": 7271.8,
+          "y": 5532.7
+        },
+        {
+          "name": "Queensway",
+          "pinyin": "queensway",
+          "fullPinyin": "Queensway",
+          "x": 7093.3,
+          "y": 5567.4
+        },
+        {
+          "name": "Notting Hill Gate",
+          "pinyin": "nottinghillgate",
+          "fullPinyin": "Notting Hill Gate",
+          "x": 6956.2,
+          "y": 5596.6
+        },
+        {
+          "name": "Holland Park",
+          "pinyin": "hollandpark",
+          "fullPinyin": "Holland Park",
+          "x": 6809.6,
+          "y": 5645.4
+        },
+        {
+          "name": "Shepherd's Bush (Central)",
+          "pinyin": "shepherdsbushcentral",
+          "fullPinyin": "Shepherd's Bush (Central)",
+          "x": 6608.5,
+          "y": 5713.5
+        },
+        {
+          "name": "White City",
+          "pinyin": "whitecity",
+          "fullPinyin": "White City",
+          "x": 6524.6,
+          "y": 5526.9
+        },
+        {
+          "name": "East Acton",
+          "pinyin": "eastacton",
+          "fullPinyin": "East Acton",
+          "x": 6173.2,
+          "y": 5412.3
+        },
+        {
+          "name": "North Acton",
+          "pinyin": "northacton",
+          "fullPinyin": "North Acton",
+          "x": 5981.7,
+          "y": 5242.2
+        },
+        {
+          "name": "Hanger Lane",
+          "pinyin": "hangerlane",
+          "fullPinyin": "Hanger Lane",
+          "x": 5477.2,
+          "y": 5078.4
+        },
+        {
+          "name": "Perivale",
+          "pinyin": "perivale",
+          "fullPinyin": "Perivale",
+          "x": 5006.5,
+          "y": 4917.4
+        },
+        {
+          "name": "Greenford",
+          "pinyin": "greenford",
+          "fullPinyin": "Greenford",
+          "x": 4660.4,
+          "y": 4777.0
+        },
+        {
+          "name": "Northolt",
+          "pinyin": "northolt",
+          "fullPinyin": "Northolt",
+          "x": 4313.6,
+          "y": 4633.9
+        },
+        {
+          "name": "South Ruislip",
+          "pinyin": "southruislip",
+          "fullPinyin": "South Ruislip",
+          "x": 3851.0,
+          "y": 4421.8
+        },
+        {
+          "name": "Ruislip Gardens",
+          "pinyin": "ruislipgardens",
+          "fullPinyin": "Ruislip Gardens",
+          "x": 3670.4,
+          "y": 4326.2
+        },
+        {
+          "name": "West Ruislip",
+          "pinyin": "westruislip",
+          "fullPinyin": "West Ruislip",
+          "x": 3254.3,
+          "y": 4105.8
+        }
+      ]
+    },
+    {
+      "id": "central-hainault-ealing-broadway",
+      "shortName": "CEN4",
+      "sourceLineId": "central",
+      "name": "Central",
+      "nameEn": "Central",
+      "color": "#E32017",
+      "stations": [
+        {
+          "name": "Hainault",
+          "pinyin": "hainault",
+          "fullPinyin": "Hainault",
+          "x": 11390.1,
+          "y": 3269.6
+        },
+        {
+          "name": "Fairlop",
+          "pinyin": "fairlop",
+          "fullPinyin": "Fairlop",
+          "x": 11352.1,
+          "y": 3467.5
+        },
+        {
+          "name": "Barkingside",
+          "pinyin": "barkingside",
+          "fullPinyin": "Barkingside",
+          "x": 11315.1,
+          "y": 3712.0
+        },
+        {
+          "name": "Newbury Park",
+          "pinyin": "newburypark",
+          "fullPinyin": "Newbury Park",
+          "x": 11336.8,
+          "y": 3957.2
+        },
+        {
+          "name": "Gants Hill",
+          "pinyin": "gantshill",
+          "fullPinyin": "Gants Hill",
+          "x": 10972.1,
+          "y": 3937.1
+        },
+        {
+          "name": "Redbridge",
+          "pinyin": "redbridge",
+          "fullPinyin": "Redbridge",
+          "x": 10653.3,
+          "y": 3944.5
+        },
+        {
+          "name": "Wanstead",
+          "pinyin": "wanstead",
+          "fullPinyin": "Wanstead",
+          "x": 10395.5,
+          "y": 3962.7
+        },
+        {
+          "name": "Leytonstone",
+          "pinyin": "leytonstone",
+          "fullPinyin": "Leytonstone",
+          "x": 10084.2,
+          "y": 4139.4
+        },
+        {
+          "name": "Leyton",
+          "pinyin": "leyton",
+          "fullPinyin": "Leyton",
+          "x": 9874.2,
+          "y": 4428.3
+        },
+        {
+          "name": "Stratford",
+          "pinyin": "stratford",
+          "fullPinyin": "Stratford",
+          "x": 9905.8,
+          "y": 4792.2
+        },
+        {
+          "name": "Mile End",
+          "pinyin": "mileend",
+          "fullPinyin": "Mile End",
+          "x": 9443.7,
+          "y": 5202.9
+        },
+        {
+          "name": "Bethnal Green",
+          "pinyin": "bethnalgreen",
+          "fullPinyin": "Bethnal Green",
+          "x": 9108.9,
+          "y": 5151.2
+        },
+        {
+          "name": "Liverpool Street",
+          "pinyin": "liverpoolstreet",
+          "fullPinyin": "Liverpool Street",
+          "x": 8685.2,
+          "y": 5393.6
+        },
+        {
+          "name": "Bank",
+          "pinyin": "bank",
+          "fullPinyin": "Bank",
+          "x": 8597.6,
+          "y": 5492.5
+        },
+        {
+          "name": "St. Paul's",
+          "pinyin": "stpauls",
+          "fullPinyin": "St. Paul's",
+          "x": 8464.9,
+          "y": 5453.6
+        },
+        {
+          "name": "Chancery Lane",
+          "pinyin": "chancerylane",
+          "fullPinyin": "Chancery Lane",
+          "x": 8250.3,
+          "y": 5372.1
+        },
+        {
+          "name": "Holborn",
+          "pinyin": "holborn",
+          "fullPinyin": "Holborn",
+          "x": 8114.2,
+          "y": 5388.5
+        },
+        {
+          "name": "Tottenham Court Road",
+          "pinyin": "tottenhamcourtroad",
+          "fullPinyin": "Tottenham Court Road",
+          "x": 7962.1,
+          "y": 5416.9
+        },
+        {
+          "name": "Oxford Circus",
+          "pinyin": "oxfordcircus",
+          "fullPinyin": "Oxford Circus",
+          "x": 7786.1,
+          "y": 5446.5
+        },
+        {
+          "name": "Bond Street",
+          "pinyin": "bondstreet",
+          "fullPinyin": "Bond Street",
+          "x": 7666.4,
+          "y": 5469.1
+        },
+        {
+          "name": "Marble Arch",
+          "pinyin": "marblearch",
+          "fullPinyin": "Marble Arch",
+          "x": 7525.0,
+          "y": 5490.8
+        },
+        {
+          "name": "Lancaster Gate",
+          "pinyin": "lancastergate",
+          "fullPinyin": "Lancaster Gate",
+          "x": 7271.8,
+          "y": 5532.7
+        },
+        {
+          "name": "Queensway",
+          "pinyin": "queensway",
+          "fullPinyin": "Queensway",
+          "x": 7093.3,
+          "y": 5567.4
+        },
+        {
+          "name": "Notting Hill Gate",
+          "pinyin": "nottinghillgate",
+          "fullPinyin": "Notting Hill Gate",
+          "x": 6956.2,
+          "y": 5596.6
+        },
+        {
+          "name": "Holland Park",
+          "pinyin": "hollandpark",
+          "fullPinyin": "Holland Park",
+          "x": 6809.6,
+          "y": 5645.4
+        },
+        {
+          "name": "Shepherd's Bush (Central)",
+          "pinyin": "shepherdsbushcentral",
+          "fullPinyin": "Shepherd's Bush (Central)",
+          "x": 6608.5,
+          "y": 5713.5
+        },
+        {
+          "name": "White City",
+          "pinyin": "whitecity",
+          "fullPinyin": "White City",
+          "x": 6524.6,
+          "y": 5526.9
+        },
+        {
+          "name": "East Acton",
+          "pinyin": "eastacton",
+          "fullPinyin": "East Acton",
+          "x": 6173.2,
+          "y": 5412.3
+        },
+        {
+          "name": "North Acton",
+          "pinyin": "northacton",
+          "fullPinyin": "North Acton",
+          "x": 5981.7,
+          "y": 5242.2
+        },
+        {
+          "name": "West Acton",
+          "pinyin": "westacton",
+          "fullPinyin": "West Acton",
+          "x": 5656.7,
+          "y": 5378.1
+        },
+        {
+          "name": "Ealing Broadway",
+          "pinyin": "ealingbroadway",
+          "fullPinyin": "Ealing Broadway",
+          "x": 5343.2,
+          "y": 5451.6
+        }
+      ]
+    },
+    {
+      "id": "central-hainault-west-ruislip-via-woodford",
+      "shortName": "CEN5",
+      "sourceLineId": "central",
+      "name": "Central · via Woodford",
+      "nameEn": "Central",
+      "color": "#E32017",
+      "stations": [
+        {
+          "name": "Hainault",
+          "pinyin": "hainault",
+          "fullPinyin": "Hainault",
+          "x": 11390.1,
+          "y": 3269.6
+        },
+        {
+          "name": "Grange Hill",
+          "pinyin": "grangehill",
+          "fullPinyin": "Grange Hill",
+          "x": 11368.4,
+          "y": 3030.4
+        },
+        {
+          "name": "Chigwell",
+          "pinyin": "chigwell",
+          "fullPinyin": "Chigwell",
+          "x": 11107.7,
+          "y": 2918.7
+        },
+        {
+          "name": "Roding Valley",
+          "pinyin": "rodingvalley",
+          "fullPinyin": "Roding Valley",
+          "x": 10627.0,
+          "y": 2936.3
+        },
+        {
+          "name": "Woodford",
+          "pinyin": "woodford",
+          "fullPinyin": "Woodford",
+          "x": 10478.9,
+          "y": 3189.9
+        },
+        {
+          "name": "South Woodford",
+          "pinyin": "southwoodford",
+          "fullPinyin": "South Woodford",
+          "x": 10377.3,
+          "y": 3558.9
+        },
+        {
+          "name": "Snaresbrook",
+          "pinyin": "snaresbrook",
+          "fullPinyin": "Snaresbrook",
+          "x": 10287.0,
+          "y": 3835.3
+        },
+        {
+          "name": "Leytonstone",
+          "pinyin": "leytonstone",
+          "fullPinyin": "Leytonstone",
+          "x": 10084.2,
+          "y": 4139.4
+        },
+        {
+          "name": "Leyton",
+          "pinyin": "leyton",
+          "fullPinyin": "Leyton",
+          "x": 9874.2,
+          "y": 4428.3
+        },
+        {
+          "name": "Stratford",
+          "pinyin": "stratford",
+          "fullPinyin": "Stratford",
+          "x": 9905.8,
+          "y": 4792.2
+        },
+        {
+          "name": "Mile End",
+          "pinyin": "mileend",
+          "fullPinyin": "Mile End",
+          "x": 9443.7,
+          "y": 5202.9
+        },
+        {
+          "name": "Bethnal Green",
+          "pinyin": "bethnalgreen",
+          "fullPinyin": "Bethnal Green",
+          "x": 9108.9,
+          "y": 5151.2
+        },
+        {
+          "name": "Liverpool Street",
+          "pinyin": "liverpoolstreet",
+          "fullPinyin": "Liverpool Street",
+          "x": 8685.2,
+          "y": 5393.6
+        },
+        {
+          "name": "Bank",
+          "pinyin": "bank",
+          "fullPinyin": "Bank",
+          "x": 8597.6,
+          "y": 5492.5
+        },
+        {
+          "name": "St. Paul's",
+          "pinyin": "stpauls",
+          "fullPinyin": "St. Paul's",
+          "x": 8464.9,
+          "y": 5453.6
+        },
+        {
+          "name": "Chancery Lane",
+          "pinyin": "chancerylane",
+          "fullPinyin": "Chancery Lane",
+          "x": 8250.3,
+          "y": 5372.1
+        },
+        {
+          "name": "Holborn",
+          "pinyin": "holborn",
+          "fullPinyin": "Holborn",
+          "x": 8114.2,
+          "y": 5388.5
+        },
+        {
+          "name": "Tottenham Court Road",
+          "pinyin": "tottenhamcourtroad",
+          "fullPinyin": "Tottenham Court Road",
+          "x": 7962.1,
+          "y": 5416.9
+        },
+        {
+          "name": "Oxford Circus",
+          "pinyin": "oxfordcircus",
+          "fullPinyin": "Oxford Circus",
+          "x": 7786.1,
+          "y": 5446.5
+        },
+        {
+          "name": "Bond Street",
+          "pinyin": "bondstreet",
+          "fullPinyin": "Bond Street",
+          "x": 7666.4,
+          "y": 5469.1
+        },
+        {
+          "name": "Marble Arch",
+          "pinyin": "marblearch",
+          "fullPinyin": "Marble Arch",
+          "x": 7525.0,
+          "y": 5490.8
+        },
+        {
+          "name": "Lancaster Gate",
+          "pinyin": "lancastergate",
+          "fullPinyin": "Lancaster Gate",
+          "x": 7271.8,
+          "y": 5532.7
+        },
+        {
+          "name": "Queensway",
+          "pinyin": "queensway",
+          "fullPinyin": "Queensway",
+          "x": 7093.3,
+          "y": 5567.4
+        },
+        {
+          "name": "Notting Hill Gate",
+          "pinyin": "nottinghillgate",
+          "fullPinyin": "Notting Hill Gate",
+          "x": 6956.2,
+          "y": 5596.6
+        },
+        {
+          "name": "Holland Park",
+          "pinyin": "hollandpark",
+          "fullPinyin": "Holland Park",
+          "x": 6809.6,
+          "y": 5645.4
+        },
+        {
+          "name": "Shepherd's Bush (Central)",
+          "pinyin": "shepherdsbushcentral",
+          "fullPinyin": "Shepherd's Bush (Central)",
+          "x": 6608.5,
+          "y": 5713.5
+        },
+        {
+          "name": "White City",
+          "pinyin": "whitecity",
+          "fullPinyin": "White City",
+          "x": 6524.6,
+          "y": 5526.9
+        },
+        {
+          "name": "East Acton",
+          "pinyin": "eastacton",
+          "fullPinyin": "East Acton",
+          "x": 6173.2,
+          "y": 5412.3
+        },
+        {
+          "name": "North Acton",
+          "pinyin": "northacton",
+          "fullPinyin": "North Acton",
+          "x": 5981.7,
+          "y": 5242.2
+        },
+        {
+          "name": "Hanger Lane",
+          "pinyin": "hangerlane",
+          "fullPinyin": "Hanger Lane",
+          "x": 5477.2,
+          "y": 5078.4
+        },
+        {
+          "name": "Perivale",
+          "pinyin": "perivale",
+          "fullPinyin": "Perivale",
+          "x": 5006.5,
+          "y": 4917.4
+        },
+        {
+          "name": "Greenford",
+          "pinyin": "greenford",
+          "fullPinyin": "Greenford",
+          "x": 4660.4,
+          "y": 4777.0
+        },
+        {
+          "name": "Northolt",
+          "pinyin": "northolt",
+          "fullPinyin": "Northolt",
+          "x": 4313.6,
+          "y": 4633.9
+        },
+        {
+          "name": "South Ruislip",
+          "pinyin": "southruislip",
+          "fullPinyin": "South Ruislip",
+          "x": 3851.0,
+          "y": 4421.8
+        },
+        {
+          "name": "Ruislip Gardens",
+          "pinyin": "ruislipgardens",
+          "fullPinyin": "Ruislip Gardens",
+          "x": 3670.4,
+          "y": 4326.2
+        },
+        {
+          "name": "West Ruislip",
+          "pinyin": "westruislip",
+          "fullPinyin": "West Ruislip",
+          "x": 3254.3,
+          "y": 4105.8
+        }
+      ]
+    },
+    {
+      "id": "circle",
+      "shortName": "CIR",
+      "sourceLineId": "circle",
+      "name": "Circle",
+      "nameEn": "Circle",
+      "color": "#FFD300",
+      "stations": [
+        {
+          "name": "Edgware Road (Circle Line)",
+          "pinyin": "edgwareroadcircleline",
+          "fullPinyin": "Edgware Road (Circle Line)",
+          "x": 7389.1,
+          "y": 5332.4
+        },
+        {
+          "name": "Paddington",
+          "pinyin": "paddington",
+          "fullPinyin": "Paddington",
+          "x": 7268.8,
+          "y": 5413.1
+        },
+        {
+          "name": "Bayswater",
+          "pinyin": "bayswater",
+          "fullPinyin": "Bayswater",
+          "x": 7081.3,
+          "y": 5518.9
+        },
+        {
+          "name": "Notting Hill Gate",
+          "pinyin": "nottinghillgate",
+          "fullPinyin": "Notting Hill Gate",
+          "x": 6956.2,
+          "y": 5596.6
+        },
+        {
+          "name": "High Street Kensington",
+          "pinyin": "highstreetkensington",
+          "fullPinyin": "High Street Kensington",
+          "x": 7006.9,
+          "y": 5795.3
+        },
+        {
+          "name": "Gloucester Road",
+          "pinyin": "gloucesterroad",
+          "fullPinyin": "Gloucester Road",
+          "x": 7162.1,
+          "y": 5961.2
+        },
+        {
+          "name": "South Kensington",
+          "pinyin": "southkensington",
+          "fullPinyin": "South Kensington",
+          "x": 7292.5,
+          "y": 5966.6
+        },
+        {
+          "name": "Sloane Square",
+          "pinyin": "sloanesquare",
+          "fullPinyin": "Sloane Square",
+          "x": 7564.5,
+          "y": 6011.5
+        },
+        {
+          "name": "Victoria",
+          "pinyin": "victoria",
+          "fullPinyin": "Victoria",
+          "x": 7767.7,
+          "y": 5910.9
+        },
+        {
+          "name": "St. James's Park",
+          "pinyin": "stjamesspark",
+          "fullPinyin": "St. James's Park",
+          "x": 7913.1,
+          "y": 5832.5
+        },
+        {
+          "name": "Westminster",
+          "pinyin": "westminster",
+          "fullPinyin": "Westminster",
+          "x": 8047.0,
+          "y": 5788.8
+        },
+        {
+          "name": "Embankment",
+          "pinyin": "embankment",
+          "fullPinyin": "Embankment",
+          "x": 8080.6,
+          "y": 5647.5
+        },
+        {
+          "name": "Temple",
+          "pinyin": "temple",
+          "fullPinyin": "Temple",
+          "x": 8209.3,
+          "y": 5550.3
+        },
+        {
+          "name": "Blackfriars",
+          "pinyin": "blackfriars",
+          "fullPinyin": "Blackfriars",
+          "x": 8371.6,
+          "y": 5536.2
+        },
+        {
+          "name": "Mansion House",
+          "pinyin": "mansionhouse",
+          "fullPinyin": "Mansion House",
+          "x": 8519.4,
+          "y": 5523.0
+        },
+        {
+          "name": "Cannon Street",
+          "pinyin": "cannonstreet",
+          "fullPinyin": "Cannon Street",
+          "x": 8574.2,
+          "y": 5537.9
+        },
+        {
+          "name": "Monument",
+          "pinyin": "monument",
+          "fullPinyin": "Monument",
+          "x": 8642.5,
+          "y": 5557.9
+        },
+        {
+          "name": "Tower Hill",
+          "pinyin": "towerhill",
+          "fullPinyin": "Tower Hill",
+          "x": 8786.8,
+          "y": 5575.8
+        },
+        {
+          "name": "Aldgate",
+          "pinyin": "aldgate",
+          "fullPinyin": "Aldgate",
+          "x": 8799.9,
+          "y": 5470.6
+        },
+        {
+          "name": "Liverpool Street",
+          "pinyin": "liverpoolstreet",
+          "fullPinyin": "Liverpool Street",
+          "x": 8685.2,
+          "y": 5393.6
+        },
+        {
+          "name": "Moorgate",
+          "pinyin": "moorgate",
+          "fullPinyin": "Moorgate",
+          "x": 8606.5,
+          "y": 5373.8
+        },
+        {
+          "name": "Barbican",
+          "pinyin": "barbican",
+          "fullPinyin": "Barbican",
+          "x": 8458.4,
+          "y": 5322.2
+        },
+        {
+          "name": "Farringdon",
+          "pinyin": "farringdon",
+          "fullPinyin": "Farringdon",
+          "x": 8352.4,
+          "y": 5322.7
+        },
+        {
+          "name": "King's Cross St. Pancras",
+          "pinyin": "kingscrossstpancras",
+          "fullPinyin": "King's Cross St. Pancras",
+          "x": 8072.5,
+          "y": 5066.5
+        },
+        {
+          "name": "Euston Square",
+          "pinyin": "eustonsquare",
+          "fullPinyin": "Euston Square",
+          "x": 7879.1,
+          "y": 5191.0
+        },
+        {
+          "name": "Great Portland Street",
+          "pinyin": "greatportlandstreet",
+          "fullPinyin": "Great Portland Street",
+          "x": 7750.0,
+          "y": 5234.4
+        },
+        {
+          "name": "Baker Street",
+          "pinyin": "bakerstreet",
+          "fullPinyin": "Baker Street",
+          "x": 7553.0,
+          "y": 5258.0
+        },
+        {
+          "name": "Edgware Road (Circle Line)",
+          "pinyin": "edgwareroadcircleline",
+          "fullPinyin": "Edgware Road (Circle Line)",
+          "x": 7389.1,
+          "y": 5332.4
+        },
+        {
+          "name": "Paddington (H&C Line)-Underground",
+          "pinyin": "paddingtonhclineunderground",
+          "fullPinyin": "Paddington (H&C Line)-Underground",
+          "x": 7228.7,
+          "y": 5373.6
+        },
+        {
+          "name": "Royal Oak",
+          "pinyin": "royaloak",
+          "fullPinyin": "Royal Oak",
+          "x": 7068.9,
+          "y": 5350.8
+        },
+        {
+          "name": "Westbourne Park",
+          "pinyin": "westbournepark",
+          "fullPinyin": "Westbourne Park",
+          "x": 6880.3,
+          "y": 5301.6
+        },
+        {
+          "name": "Ladbroke Grove",
+          "pinyin": "ladbrokegrove",
+          "fullPinyin": "Ladbroke Grove",
+          "x": 6737.5,
+          "y": 5391.7
+        },
+        {
+          "name": "Latimer Road",
+          "pinyin": "latimerroad",
+          "fullPinyin": "Latimer Road",
+          "x": 6624.1,
+          "y": 5491.7
+        },
+        {
+          "name": "Wood Lane",
+          "pinyin": "woodlane",
+          "fullPinyin": "Wood Lane",
+          "x": 6521.0,
+          "y": 5583.2
+        },
+        {
+          "name": "Shepherd's Bush Market",
+          "pinyin": "shepherdsbushmarket",
+          "fullPinyin": "Shepherd's Bush Market",
+          "x": 6492.7,
+          "y": 5683.9
+        },
+        {
+          "name": "Goldhawk Road",
+          "pinyin": "goldhawkroad",
+          "fullPinyin": "Goldhawk Road",
+          "x": 6487.5,
+          "y": 5771.9
+        },
+        {
+          "name": "Hammersmith (H&C Line)",
+          "pinyin": "hammersmithhcline",
+          "fullPinyin": "Hammersmith (H&C Line)",
+          "x": 6513.3,
+          "y": 5984.0
+        }
+      ]
+    },
+    {
+      "id": "district-edgware-road-circle-line-kensington-olympia",
+      "shortName": "DIS1",
+      "sourceLineId": "district",
+      "name": "District",
+      "nameEn": "District",
+      "color": "#00782A",
+      "stations": [
+        {
+          "name": "Edgware Road (Circle Line)",
+          "pinyin": "edgwareroadcircleline",
+          "fullPinyin": "Edgware Road (Circle Line)",
+          "x": 7389.1,
+          "y": 5332.4
+        },
+        {
+          "name": "Paddington",
+          "pinyin": "paddington",
+          "fullPinyin": "Paddington",
+          "x": 7268.8,
+          "y": 5413.1
+        },
+        {
+          "name": "Bayswater",
+          "pinyin": "bayswater",
+          "fullPinyin": "Bayswater",
+          "x": 7081.3,
+          "y": 5518.9
+        },
+        {
+          "name": "Notting Hill Gate",
+          "pinyin": "nottinghillgate",
+          "fullPinyin": "Notting Hill Gate",
+          "x": 6956.2,
+          "y": 5596.6
+        },
+        {
+          "name": "High Street Kensington",
+          "pinyin": "highstreetkensington",
+          "fullPinyin": "High Street Kensington",
+          "x": 7006.9,
+          "y": 5795.3
+        },
+        {
+          "name": "Earl's Court",
+          "pinyin": "earlscourt",
+          "fullPinyin": "Earl's Court",
+          "x": 6998.0,
+          "y": 6016.6
+        },
+        {
+          "name": "Kensington (Olympia)",
+          "pinyin": "kensingtonolympia",
+          "fullPinyin": "Kensington (Olympia)",
+          "x": 6743.2,
+          "y": 5879.7
+        }
+      ]
+    },
+    {
+      "id": "district-edgware-road-circle-line-wimbledon",
+      "shortName": "DIS2",
+      "sourceLineId": "district",
+      "name": "District",
+      "nameEn": "District",
+      "color": "#00782A",
+      "stations": [
+        {
+          "name": "Edgware Road (Circle Line)",
+          "pinyin": "edgwareroadcircleline",
+          "fullPinyin": "Edgware Road (Circle Line)",
+          "x": 7389.1,
+          "y": 5332.4
+        },
+        {
+          "name": "Paddington",
+          "pinyin": "paddington",
+          "fullPinyin": "Paddington",
+          "x": 7268.8,
+          "y": 5413.1
+        },
+        {
+          "name": "Bayswater",
+          "pinyin": "bayswater",
+          "fullPinyin": "Bayswater",
+          "x": 7081.3,
+          "y": 5518.9
+        },
+        {
+          "name": "Notting Hill Gate",
+          "pinyin": "nottinghillgate",
+          "fullPinyin": "Notting Hill Gate",
+          "x": 6956.2,
+          "y": 5596.6
+        },
+        {
+          "name": "High Street Kensington",
+          "pinyin": "highstreetkensington",
+          "fullPinyin": "High Street Kensington",
+          "x": 7006.9,
+          "y": 5795.3
+        },
+        {
+          "name": "Earl's Court",
+          "pinyin": "earlscourt",
+          "fullPinyin": "Earl's Court",
+          "x": 6998.0,
+          "y": 6016.6
+        },
+        {
+          "name": "West Brompton",
+          "pinyin": "westbrompton",
+          "fullPinyin": "West Brompton",
+          "x": 6964.0,
+          "y": 6134.7
+        },
+        {
+          "name": "Fulham Broadway",
+          "pinyin": "fulhambroadway",
+          "fullPinyin": "Fulham Broadway",
+          "x": 6966.7,
+          "y": 6311.6
+        },
+        {
+          "name": "Parsons Green",
+          "pinyin": "parsonsgreen",
+          "fullPinyin": "Parsons Green",
+          "x": 6878.7,
+          "y": 6429.8
+        },
+        {
+          "name": "Putney Bridge",
+          "pinyin": "putneybridge",
+          "fullPinyin": "Putney Bridge",
+          "x": 6762.9,
+          "y": 6602.5
+        },
+        {
+          "name": "East Putney",
+          "pinyin": "eastputney",
+          "fullPinyin": "East Putney",
+          "x": 6728.2,
+          "y": 6825.4
+        },
+        {
+          "name": "Southfields",
+          "pinyin": "southfields",
+          "fullPinyin": "Southfields",
+          "x": 6795.5,
+          "y": 7173.3
+        },
+        {
+          "name": "Wimbledon Park",
+          "pinyin": "wimbledonpark",
+          "fullPinyin": "Wimbledon Park",
+          "x": 6900.9,
+          "y": 7431.8
+        },
+        {
+          "name": "Wimbledon",
+          "pinyin": "wimbledon",
+          "fullPinyin": "Wimbledon",
+          "x": 6795.9,
+          "y": 7760.8
+        }
+      ]
+    },
+    {
+      "id": "district-edgware-road-circle-line-ealing-broadway",
+      "shortName": "DIS3",
+      "sourceLineId": "district",
+      "name": "District",
+      "nameEn": "District",
+      "color": "#00782A",
+      "stations": [
+        {
+          "name": "Edgware Road (Circle Line)",
+          "pinyin": "edgwareroadcircleline",
+          "fullPinyin": "Edgware Road (Circle Line)",
+          "x": 7389.1,
+          "y": 5332.4
+        },
+        {
+          "name": "Paddington",
+          "pinyin": "paddington",
+          "fullPinyin": "Paddington",
+          "x": 7268.8,
+          "y": 5413.1
+        },
+        {
+          "name": "Bayswater",
+          "pinyin": "bayswater",
+          "fullPinyin": "Bayswater",
+          "x": 7081.3,
+          "y": 5518.9
+        },
+        {
+          "name": "Notting Hill Gate",
+          "pinyin": "nottinghillgate",
+          "fullPinyin": "Notting Hill Gate",
+          "x": 6956.2,
+          "y": 5596.6
+        },
+        {
+          "name": "High Street Kensington",
+          "pinyin": "highstreetkensington",
+          "fullPinyin": "High Street Kensington",
+          "x": 7006.9,
+          "y": 5795.3
+        },
+        {
+          "name": "Earl's Court",
+          "pinyin": "earlscourt",
+          "fullPinyin": "Earl's Court",
+          "x": 6998.0,
+          "y": 6016.6
+        },
+        {
+          "name": "West Kensington",
+          "pinyin": "westkensington",
+          "fullPinyin": "West Kensington",
+          "x": 6795.0,
+          "y": 6056.1
+        },
+        {
+          "name": "Barons Court",
+          "pinyin": "baronscourt",
+          "fullPinyin": "Barons Court",
+          "x": 6691.0,
+          "y": 6059.7
+        },
+        {
+          "name": "Hammersmith (Dist&Picc Line)",
+          "pinyin": "hammersmithdistpiccline",
+          "fullPinyin": "Hammersmith (Dist&Picc Line)",
+          "x": 6534.9,
+          "y": 6010.8
+        },
+        {
+          "name": "Ravenscourt Park",
+          "pinyin": "ravenscourtpark",
+          "fullPinyin": "Ravenscourt Park",
+          "x": 6347.2,
+          "y": 5965.9
+        },
+        {
+          "name": "Stamford Brook",
+          "pinyin": "stamfordbrook",
+          "fullPinyin": "Stamford Brook",
+          "x": 6196.8,
+          "y": 5946.4
+        },
+        {
+          "name": "Turnham Green",
+          "pinyin": "turnhamgreen",
+          "fullPinyin": "Turnham Green",
+          "x": 6061.3,
+          "y": 5940.7
+        },
+        {
+          "name": "Chiswick Park",
+          "pinyin": "chiswickpark",
+          "fullPinyin": "Chiswick Park",
+          "x": 5855.9,
+          "y": 5953.5
+        },
+        {
+          "name": "Acton Town",
+          "pinyin": "actontown",
+          "fullPinyin": "Acton Town",
+          "x": 5664.6,
+          "y": 5746.0
+        },
+        {
+          "name": "Ealing Common",
+          "pinyin": "ealingcommon",
+          "fullPinyin": "Ealing Common",
+          "x": 5545.2,
+          "y": 5571.6
+        },
+        {
+          "name": "Ealing Broadway",
+          "pinyin": "ealingbroadway",
+          "fullPinyin": "Ealing Broadway",
+          "x": 5343.2,
+          "y": 5451.6
+        }
+      ]
+    },
+    {
+      "id": "district-edgware-road-circle-line-richmond",
+      "shortName": "DIS4",
+      "sourceLineId": "district",
+      "name": "District",
+      "nameEn": "District",
+      "color": "#00782A",
+      "stations": [
+        {
+          "name": "Edgware Road (Circle Line)",
+          "pinyin": "edgwareroadcircleline",
+          "fullPinyin": "Edgware Road (Circle Line)",
+          "x": 7389.1,
+          "y": 5332.4
+        },
+        {
+          "name": "Paddington",
+          "pinyin": "paddington",
+          "fullPinyin": "Paddington",
+          "x": 7268.8,
+          "y": 5413.1
+        },
+        {
+          "name": "Bayswater",
+          "pinyin": "bayswater",
+          "fullPinyin": "Bayswater",
+          "x": 7081.3,
+          "y": 5518.9
+        },
+        {
+          "name": "Notting Hill Gate",
+          "pinyin": "nottinghillgate",
+          "fullPinyin": "Notting Hill Gate",
+          "x": 6956.2,
+          "y": 5596.6
+        },
+        {
+          "name": "High Street Kensington",
+          "pinyin": "highstreetkensington",
+          "fullPinyin": "High Street Kensington",
+          "x": 7006.9,
+          "y": 5795.3
+        },
+        {
+          "name": "Earl's Court",
+          "pinyin": "earlscourt",
+          "fullPinyin": "Earl's Court",
+          "x": 6998.0,
+          "y": 6016.6
+        },
+        {
+          "name": "West Kensington",
+          "pinyin": "westkensington",
+          "fullPinyin": "West Kensington",
+          "x": 6795.0,
+          "y": 6056.1
+        },
+        {
+          "name": "Barons Court",
+          "pinyin": "baronscourt",
+          "fullPinyin": "Barons Court",
+          "x": 6691.0,
+          "y": 6059.7
+        },
+        {
+          "name": "Hammersmith (Dist&Picc Line)",
+          "pinyin": "hammersmithdistpiccline",
+          "fullPinyin": "Hammersmith (Dist&Picc Line)",
+          "x": 6534.9,
+          "y": 6010.8
+        },
+        {
+          "name": "Ravenscourt Park",
+          "pinyin": "ravenscourtpark",
+          "fullPinyin": "Ravenscourt Park",
+          "x": 6347.2,
+          "y": 5965.9
+        },
+        {
+          "name": "Stamford Brook",
+          "pinyin": "stamfordbrook",
+          "fullPinyin": "Stamford Brook",
+          "x": 6196.8,
+          "y": 5946.4
+        },
+        {
+          "name": "Turnham Green",
+          "pinyin": "turnhamgreen",
+          "fullPinyin": "Turnham Green",
+          "x": 6061.3,
+          "y": 5940.7
+        },
+        {
+          "name": "Gunnersbury",
+          "pinyin": "gunnersbury",
+          "fullPinyin": "Gunnersbury",
+          "x": 5744.2,
+          "y": 6023.0
+        },
+        {
+          "name": "Kew Gardens",
+          "pinyin": "kewgardens",
+          "fullPinyin": "Kew Gardens",
+          "x": 5591.5,
+          "y": 6386.0
+        },
+        {
+          "name": "Richmond",
+          "pinyin": "richmond",
+          "fullPinyin": "Richmond",
+          "x": 5345.0,
+          "y": 6726.2
+        }
+      ]
+    },
+    {
+      "id": "district-upminster-wimbledon",
+      "shortName": "DIS5",
+      "sourceLineId": "district",
+      "name": "District",
+      "nameEn": "District",
+      "color": "#00782A",
+      "stations": [
+        {
+          "name": "Upminster",
+          "pinyin": "upminster",
+          "fullPinyin": "Upminster",
+          "x": 13800.0,
+          "y": 4367.4
+        },
+        {
+          "name": "Upminster Bridge",
+          "pinyin": "upminsterbridge",
+          "fullPinyin": "Upminster Bridge",
+          "x": 13569.2,
+          "y": 4379.8
+        },
+        {
+          "name": "Hornchurch",
+          "pinyin": "hornchurch",
+          "fullPinyin": "Hornchurch",
+          "x": 13313.6,
+          "y": 4489.7
+        },
+        {
+          "name": "Elm Park",
+          "pinyin": "elmpark",
+          "fullPinyin": "Elm Park",
+          "x": 13000.1,
+          "y": 4596.0
+        },
+        {
+          "name": "Dagenham East",
+          "pinyin": "dagenhameast",
+          "fullPinyin": "Dagenham East",
+          "x": 12500.6,
+          "y": 4735.8
+        },
+        {
+          "name": "Dagenham Heathway",
+          "pinyin": "dagenhamheathway",
+          "fullPinyin": "Dagenham Heathway",
+          "x": 12217.5,
+          "y": 4796.3
+        },
+        {
+          "name": "Becontree",
+          "pinyin": "becontree",
+          "fullPinyin": "Becontree",
+          "x": 11903.5,
+          "y": 4828.5
+        },
+        {
+          "name": "Upney",
+          "pinyin": "upney",
+          "fullPinyin": "Upney",
+          "x": 11513.3,
+          "y": 4876.7
+        },
+        {
+          "name": "Barking",
+          "pinyin": "barking",
+          "fullPinyin": "Barking",
+          "x": 11199.8,
+          "y": 4853.3
+        },
+        {
+          "name": "East Ham",
+          "pinyin": "eastham",
+          "fullPinyin": "East Ham",
+          "x": 10742.5,
+          "y": 4862.5
+        },
+        {
+          "name": "Upton Park",
+          "pinyin": "uptonpark",
+          "fullPinyin": "Upton Park",
+          "x": 10498.7,
+          "y": 4951.3
+        },
+        {
+          "name": "Plaistow",
+          "pinyin": "plaistow",
+          "fullPinyin": "Plaistow",
+          "x": 10226.0,
+          "y": 5049.8
+        },
+        {
+          "name": "West Ham",
+          "pinyin": "westham",
+          "fullPinyin": "West Ham",
+          "x": 10036.2,
+          "y": 5128.7
+        },
+        {
+          "name": "Bromley-by-Bow",
+          "pinyin": "bromleybybow",
+          "fullPinyin": "Bromley-by-Bow",
+          "x": 9782.1,
+          "y": 5209.8
+        },
+        {
+          "name": "Bow Road",
+          "pinyin": "bowroad",
+          "fullPinyin": "Bow Road",
+          "x": 9574.0,
+          "y": 5158.1
+        },
+        {
+          "name": "Mile End",
+          "pinyin": "mileend",
+          "fullPinyin": "Mile End",
+          "x": 9443.7,
+          "y": 5202.9
+        },
+        {
+          "name": "Stepney Green",
+          "pinyin": "stepneygreen",
+          "fullPinyin": "Stepney Green",
+          "x": 9245.3,
+          "y": 5283.2
+        },
+        {
+          "name": "Whitechapel",
+          "pinyin": "whitechapel",
+          "fullPinyin": "Whitechapel",
+          "x": 9040.6,
+          "y": 5340.8
+        },
+        {
+          "name": "Aldgate East",
+          "pinyin": "aldgateeast",
+          "fullPinyin": "Aldgate East",
+          "x": 8850.5,
+          "y": 5451.1
+        },
+        {
+          "name": "Tower Hill",
+          "pinyin": "towerhill",
+          "fullPinyin": "Tower Hill",
+          "x": 8786.8,
+          "y": 5575.8
+        },
+        {
+          "name": "Monument",
+          "pinyin": "monument",
+          "fullPinyin": "Monument",
+          "x": 8642.5,
+          "y": 5557.9
+        },
+        {
+          "name": "Cannon Street",
+          "pinyin": "cannonstreet",
+          "fullPinyin": "Cannon Street",
+          "x": 8574.2,
+          "y": 5537.9
+        },
+        {
+          "name": "Mansion House",
+          "pinyin": "mansionhouse",
+          "fullPinyin": "Mansion House",
+          "x": 8519.4,
+          "y": 5523.0
+        },
+        {
+          "name": "Blackfriars",
+          "pinyin": "blackfriars",
+          "fullPinyin": "Blackfriars",
+          "x": 8371.6,
+          "y": 5536.2
+        },
+        {
+          "name": "Temple",
+          "pinyin": "temple",
+          "fullPinyin": "Temple",
+          "x": 8209.3,
+          "y": 5550.3
+        },
+        {
+          "name": "Embankment",
+          "pinyin": "embankment",
+          "fullPinyin": "Embankment",
+          "x": 8080.6,
+          "y": 5647.5
+        },
+        {
+          "name": "Westminster",
+          "pinyin": "westminster",
+          "fullPinyin": "Westminster",
+          "x": 8047.0,
+          "y": 5788.8
+        },
+        {
+          "name": "St. James's Park",
+          "pinyin": "stjamesspark",
+          "fullPinyin": "St. James's Park",
+          "x": 7913.1,
+          "y": 5832.5
+        },
+        {
+          "name": "Victoria",
+          "pinyin": "victoria",
+          "fullPinyin": "Victoria",
+          "x": 7767.7,
+          "y": 5910.9
+        },
+        {
+          "name": "Sloane Square",
+          "pinyin": "sloanesquare",
+          "fullPinyin": "Sloane Square",
+          "x": 7564.5,
+          "y": 6011.5
+        },
+        {
+          "name": "South Kensington",
+          "pinyin": "southkensington",
+          "fullPinyin": "South Kensington",
+          "x": 7292.5,
+          "y": 5966.6
+        },
+        {
+          "name": "Gloucester Road",
+          "pinyin": "gloucesterroad",
+          "fullPinyin": "Gloucester Road",
+          "x": 7162.1,
+          "y": 5961.2
+        },
+        {
+          "name": "Earl's Court",
+          "pinyin": "earlscourt",
+          "fullPinyin": "Earl's Court",
+          "x": 6998.0,
+          "y": 6016.6
+        },
+        {
+          "name": "West Brompton",
+          "pinyin": "westbrompton",
+          "fullPinyin": "West Brompton",
+          "x": 6964.0,
+          "y": 6134.7
+        },
+        {
+          "name": "Fulham Broadway",
+          "pinyin": "fulhambroadway",
+          "fullPinyin": "Fulham Broadway",
+          "x": 6966.7,
+          "y": 6311.6
+        },
+        {
+          "name": "Parsons Green",
+          "pinyin": "parsonsgreen",
+          "fullPinyin": "Parsons Green",
+          "x": 6878.7,
+          "y": 6429.8
+        },
+        {
+          "name": "Putney Bridge",
+          "pinyin": "putneybridge",
+          "fullPinyin": "Putney Bridge",
+          "x": 6762.9,
+          "y": 6602.5
+        },
+        {
+          "name": "East Putney",
+          "pinyin": "eastputney",
+          "fullPinyin": "East Putney",
+          "x": 6728.2,
+          "y": 6825.4
+        },
+        {
+          "name": "Southfields",
+          "pinyin": "southfields",
+          "fullPinyin": "Southfields",
+          "x": 6795.5,
+          "y": 7173.3
+        },
+        {
+          "name": "Wimbledon Park",
+          "pinyin": "wimbledonpark",
+          "fullPinyin": "Wimbledon Park",
+          "x": 6900.9,
+          "y": 7431.8
+        },
+        {
+          "name": "Wimbledon",
+          "pinyin": "wimbledon",
+          "fullPinyin": "Wimbledon",
+          "x": 6795.9,
+          "y": 7760.8
+        }
+      ]
+    },
+    {
+      "id": "district-upminster-ealing-broadway",
+      "shortName": "DIS6",
+      "sourceLineId": "district",
+      "name": "District",
+      "nameEn": "District",
+      "color": "#00782A",
+      "stations": [
+        {
+          "name": "Upminster",
+          "pinyin": "upminster",
+          "fullPinyin": "Upminster",
+          "x": 13800.0,
+          "y": 4367.4
+        },
+        {
+          "name": "Upminster Bridge",
+          "pinyin": "upminsterbridge",
+          "fullPinyin": "Upminster Bridge",
+          "x": 13569.2,
+          "y": 4379.8
+        },
+        {
+          "name": "Hornchurch",
+          "pinyin": "hornchurch",
+          "fullPinyin": "Hornchurch",
+          "x": 13313.6,
+          "y": 4489.7
+        },
+        {
+          "name": "Elm Park",
+          "pinyin": "elmpark",
+          "fullPinyin": "Elm Park",
+          "x": 13000.1,
+          "y": 4596.0
+        },
+        {
+          "name": "Dagenham East",
+          "pinyin": "dagenhameast",
+          "fullPinyin": "Dagenham East",
+          "x": 12500.6,
+          "y": 4735.8
+        },
+        {
+          "name": "Dagenham Heathway",
+          "pinyin": "dagenhamheathway",
+          "fullPinyin": "Dagenham Heathway",
+          "x": 12217.5,
+          "y": 4796.3
+        },
+        {
+          "name": "Becontree",
+          "pinyin": "becontree",
+          "fullPinyin": "Becontree",
+          "x": 11903.5,
+          "y": 4828.5
+        },
+        {
+          "name": "Upney",
+          "pinyin": "upney",
+          "fullPinyin": "Upney",
+          "x": 11513.3,
+          "y": 4876.7
+        },
+        {
+          "name": "Barking",
+          "pinyin": "barking",
+          "fullPinyin": "Barking",
+          "x": 11199.8,
+          "y": 4853.3
+        },
+        {
+          "name": "East Ham",
+          "pinyin": "eastham",
+          "fullPinyin": "East Ham",
+          "x": 10742.5,
+          "y": 4862.5
+        },
+        {
+          "name": "Upton Park",
+          "pinyin": "uptonpark",
+          "fullPinyin": "Upton Park",
+          "x": 10498.7,
+          "y": 4951.3
+        },
+        {
+          "name": "Plaistow",
+          "pinyin": "plaistow",
+          "fullPinyin": "Plaistow",
+          "x": 10226.0,
+          "y": 5049.8
+        },
+        {
+          "name": "West Ham",
+          "pinyin": "westham",
+          "fullPinyin": "West Ham",
+          "x": 10036.2,
+          "y": 5128.7
+        },
+        {
+          "name": "Bromley-by-Bow",
+          "pinyin": "bromleybybow",
+          "fullPinyin": "Bromley-by-Bow",
+          "x": 9782.1,
+          "y": 5209.8
+        },
+        {
+          "name": "Bow Road",
+          "pinyin": "bowroad",
+          "fullPinyin": "Bow Road",
+          "x": 9574.0,
+          "y": 5158.1
+        },
+        {
+          "name": "Mile End",
+          "pinyin": "mileend",
+          "fullPinyin": "Mile End",
+          "x": 9443.7,
+          "y": 5202.9
+        },
+        {
+          "name": "Stepney Green",
+          "pinyin": "stepneygreen",
+          "fullPinyin": "Stepney Green",
+          "x": 9245.3,
+          "y": 5283.2
+        },
+        {
+          "name": "Whitechapel",
+          "pinyin": "whitechapel",
+          "fullPinyin": "Whitechapel",
+          "x": 9040.6,
+          "y": 5340.8
+        },
+        {
+          "name": "Aldgate East",
+          "pinyin": "aldgateeast",
+          "fullPinyin": "Aldgate East",
+          "x": 8850.5,
+          "y": 5451.1
+        },
+        {
+          "name": "Tower Hill",
+          "pinyin": "towerhill",
+          "fullPinyin": "Tower Hill",
+          "x": 8786.8,
+          "y": 5575.8
+        },
+        {
+          "name": "Monument",
+          "pinyin": "monument",
+          "fullPinyin": "Monument",
+          "x": 8642.5,
+          "y": 5557.9
+        },
+        {
+          "name": "Cannon Street",
+          "pinyin": "cannonstreet",
+          "fullPinyin": "Cannon Street",
+          "x": 8574.2,
+          "y": 5537.9
+        },
+        {
+          "name": "Mansion House",
+          "pinyin": "mansionhouse",
+          "fullPinyin": "Mansion House",
+          "x": 8519.4,
+          "y": 5523.0
+        },
+        {
+          "name": "Blackfriars",
+          "pinyin": "blackfriars",
+          "fullPinyin": "Blackfriars",
+          "x": 8371.6,
+          "y": 5536.2
+        },
+        {
+          "name": "Temple",
+          "pinyin": "temple",
+          "fullPinyin": "Temple",
+          "x": 8209.3,
+          "y": 5550.3
+        },
+        {
+          "name": "Embankment",
+          "pinyin": "embankment",
+          "fullPinyin": "Embankment",
+          "x": 8080.6,
+          "y": 5647.5
+        },
+        {
+          "name": "Westminster",
+          "pinyin": "westminster",
+          "fullPinyin": "Westminster",
+          "x": 8047.0,
+          "y": 5788.8
+        },
+        {
+          "name": "St. James's Park",
+          "pinyin": "stjamesspark",
+          "fullPinyin": "St. James's Park",
+          "x": 7913.1,
+          "y": 5832.5
+        },
+        {
+          "name": "Victoria",
+          "pinyin": "victoria",
+          "fullPinyin": "Victoria",
+          "x": 7767.7,
+          "y": 5910.9
+        },
+        {
+          "name": "Sloane Square",
+          "pinyin": "sloanesquare",
+          "fullPinyin": "Sloane Square",
+          "x": 7564.5,
+          "y": 6011.5
+        },
+        {
+          "name": "South Kensington",
+          "pinyin": "southkensington",
+          "fullPinyin": "South Kensington",
+          "x": 7292.5,
+          "y": 5966.6
+        },
+        {
+          "name": "Gloucester Road",
+          "pinyin": "gloucesterroad",
+          "fullPinyin": "Gloucester Road",
+          "x": 7162.1,
+          "y": 5961.2
+        },
+        {
+          "name": "Earl's Court",
+          "pinyin": "earlscourt",
+          "fullPinyin": "Earl's Court",
+          "x": 6998.0,
+          "y": 6016.6
+        },
+        {
+          "name": "West Kensington",
+          "pinyin": "westkensington",
+          "fullPinyin": "West Kensington",
+          "x": 6795.0,
+          "y": 6056.1
+        },
+        {
+          "name": "Barons Court",
+          "pinyin": "baronscourt",
+          "fullPinyin": "Barons Court",
+          "x": 6691.0,
+          "y": 6059.7
+        },
+        {
+          "name": "Hammersmith (Dist&Picc Line)",
+          "pinyin": "hammersmithdistpiccline",
+          "fullPinyin": "Hammersmith (Dist&Picc Line)",
+          "x": 6534.9,
+          "y": 6010.8
+        },
+        {
+          "name": "Ravenscourt Park",
+          "pinyin": "ravenscourtpark",
+          "fullPinyin": "Ravenscourt Park",
+          "x": 6347.2,
+          "y": 5965.9
+        },
+        {
+          "name": "Stamford Brook",
+          "pinyin": "stamfordbrook",
+          "fullPinyin": "Stamford Brook",
+          "x": 6196.8,
+          "y": 5946.4
+        },
+        {
+          "name": "Turnham Green",
+          "pinyin": "turnhamgreen",
+          "fullPinyin": "Turnham Green",
+          "x": 6061.3,
+          "y": 5940.7
+        },
+        {
+          "name": "Chiswick Park",
+          "pinyin": "chiswickpark",
+          "fullPinyin": "Chiswick Park",
+          "x": 5855.9,
+          "y": 5953.5
+        },
+        {
+          "name": "Acton Town",
+          "pinyin": "actontown",
+          "fullPinyin": "Acton Town",
+          "x": 5664.6,
+          "y": 5746.0
+        },
+        {
+          "name": "Ealing Common",
+          "pinyin": "ealingcommon",
+          "fullPinyin": "Ealing Common",
+          "x": 5545.2,
+          "y": 5571.6
+        },
+        {
+          "name": "Ealing Broadway",
+          "pinyin": "ealingbroadway",
+          "fullPinyin": "Ealing Broadway",
+          "x": 5343.2,
+          "y": 5451.6
+        }
+      ]
+    },
+    {
+      "id": "district-upminster-richmond",
+      "shortName": "DIS7",
+      "sourceLineId": "district",
+      "name": "District",
+      "nameEn": "District",
+      "color": "#00782A",
+      "stations": [
+        {
+          "name": "Upminster",
+          "pinyin": "upminster",
+          "fullPinyin": "Upminster",
+          "x": 13800.0,
+          "y": 4367.4
+        },
+        {
+          "name": "Upminster Bridge",
+          "pinyin": "upminsterbridge",
+          "fullPinyin": "Upminster Bridge",
+          "x": 13569.2,
+          "y": 4379.8
+        },
+        {
+          "name": "Hornchurch",
+          "pinyin": "hornchurch",
+          "fullPinyin": "Hornchurch",
+          "x": 13313.6,
+          "y": 4489.7
+        },
+        {
+          "name": "Elm Park",
+          "pinyin": "elmpark",
+          "fullPinyin": "Elm Park",
+          "x": 13000.1,
+          "y": 4596.0
+        },
+        {
+          "name": "Dagenham East",
+          "pinyin": "dagenhameast",
+          "fullPinyin": "Dagenham East",
+          "x": 12500.6,
+          "y": 4735.8
+        },
+        {
+          "name": "Dagenham Heathway",
+          "pinyin": "dagenhamheathway",
+          "fullPinyin": "Dagenham Heathway",
+          "x": 12217.5,
+          "y": 4796.3
+        },
+        {
+          "name": "Becontree",
+          "pinyin": "becontree",
+          "fullPinyin": "Becontree",
+          "x": 11903.5,
+          "y": 4828.5
+        },
+        {
+          "name": "Upney",
+          "pinyin": "upney",
+          "fullPinyin": "Upney",
+          "x": 11513.3,
+          "y": 4876.7
+        },
+        {
+          "name": "Barking",
+          "pinyin": "barking",
+          "fullPinyin": "Barking",
+          "x": 11199.8,
+          "y": 4853.3
+        },
+        {
+          "name": "East Ham",
+          "pinyin": "eastham",
+          "fullPinyin": "East Ham",
+          "x": 10742.5,
+          "y": 4862.5
+        },
+        {
+          "name": "Upton Park",
+          "pinyin": "uptonpark",
+          "fullPinyin": "Upton Park",
+          "x": 10498.7,
+          "y": 4951.3
+        },
+        {
+          "name": "Plaistow",
+          "pinyin": "plaistow",
+          "fullPinyin": "Plaistow",
+          "x": 10226.0,
+          "y": 5049.8
+        },
+        {
+          "name": "West Ham",
+          "pinyin": "westham",
+          "fullPinyin": "West Ham",
+          "x": 10036.2,
+          "y": 5128.7
+        },
+        {
+          "name": "Bromley-by-Bow",
+          "pinyin": "bromleybybow",
+          "fullPinyin": "Bromley-by-Bow",
+          "x": 9782.1,
+          "y": 5209.8
+        },
+        {
+          "name": "Bow Road",
+          "pinyin": "bowroad",
+          "fullPinyin": "Bow Road",
+          "x": 9574.0,
+          "y": 5158.1
+        },
+        {
+          "name": "Mile End",
+          "pinyin": "mileend",
+          "fullPinyin": "Mile End",
+          "x": 9443.7,
+          "y": 5202.9
+        },
+        {
+          "name": "Stepney Green",
+          "pinyin": "stepneygreen",
+          "fullPinyin": "Stepney Green",
+          "x": 9245.3,
+          "y": 5283.2
+        },
+        {
+          "name": "Whitechapel",
+          "pinyin": "whitechapel",
+          "fullPinyin": "Whitechapel",
+          "x": 9040.6,
+          "y": 5340.8
+        },
+        {
+          "name": "Aldgate East",
+          "pinyin": "aldgateeast",
+          "fullPinyin": "Aldgate East",
+          "x": 8850.5,
+          "y": 5451.1
+        },
+        {
+          "name": "Tower Hill",
+          "pinyin": "towerhill",
+          "fullPinyin": "Tower Hill",
+          "x": 8786.8,
+          "y": 5575.8
+        },
+        {
+          "name": "Monument",
+          "pinyin": "monument",
+          "fullPinyin": "Monument",
+          "x": 8642.5,
+          "y": 5557.9
+        },
+        {
+          "name": "Cannon Street",
+          "pinyin": "cannonstreet",
+          "fullPinyin": "Cannon Street",
+          "x": 8574.2,
+          "y": 5537.9
+        },
+        {
+          "name": "Mansion House",
+          "pinyin": "mansionhouse",
+          "fullPinyin": "Mansion House",
+          "x": 8519.4,
+          "y": 5523.0
+        },
+        {
+          "name": "Blackfriars",
+          "pinyin": "blackfriars",
+          "fullPinyin": "Blackfriars",
+          "x": 8371.6,
+          "y": 5536.2
+        },
+        {
+          "name": "Temple",
+          "pinyin": "temple",
+          "fullPinyin": "Temple",
+          "x": 8209.3,
+          "y": 5550.3
+        },
+        {
+          "name": "Embankment",
+          "pinyin": "embankment",
+          "fullPinyin": "Embankment",
+          "x": 8080.6,
+          "y": 5647.5
+        },
+        {
+          "name": "Westminster",
+          "pinyin": "westminster",
+          "fullPinyin": "Westminster",
+          "x": 8047.0,
+          "y": 5788.8
+        },
+        {
+          "name": "St. James's Park",
+          "pinyin": "stjamesspark",
+          "fullPinyin": "St. James's Park",
+          "x": 7913.1,
+          "y": 5832.5
+        },
+        {
+          "name": "Victoria",
+          "pinyin": "victoria",
+          "fullPinyin": "Victoria",
+          "x": 7767.7,
+          "y": 5910.9
+        },
+        {
+          "name": "Sloane Square",
+          "pinyin": "sloanesquare",
+          "fullPinyin": "Sloane Square",
+          "x": 7564.5,
+          "y": 6011.5
+        },
+        {
+          "name": "South Kensington",
+          "pinyin": "southkensington",
+          "fullPinyin": "South Kensington",
+          "x": 7292.5,
+          "y": 5966.6
+        },
+        {
+          "name": "Gloucester Road",
+          "pinyin": "gloucesterroad",
+          "fullPinyin": "Gloucester Road",
+          "x": 7162.1,
+          "y": 5961.2
+        },
+        {
+          "name": "Earl's Court",
+          "pinyin": "earlscourt",
+          "fullPinyin": "Earl's Court",
+          "x": 6998.0,
+          "y": 6016.6
+        },
+        {
+          "name": "West Kensington",
+          "pinyin": "westkensington",
+          "fullPinyin": "West Kensington",
+          "x": 6795.0,
+          "y": 6056.1
+        },
+        {
+          "name": "Barons Court",
+          "pinyin": "baronscourt",
+          "fullPinyin": "Barons Court",
+          "x": 6691.0,
+          "y": 6059.7
+        },
+        {
+          "name": "Hammersmith (Dist&Picc Line)",
+          "pinyin": "hammersmithdistpiccline",
+          "fullPinyin": "Hammersmith (Dist&Picc Line)",
+          "x": 6534.9,
+          "y": 6010.8
+        },
+        {
+          "name": "Ravenscourt Park",
+          "pinyin": "ravenscourtpark",
+          "fullPinyin": "Ravenscourt Park",
+          "x": 6347.2,
+          "y": 5965.9
+        },
+        {
+          "name": "Stamford Brook",
+          "pinyin": "stamfordbrook",
+          "fullPinyin": "Stamford Brook",
+          "x": 6196.8,
+          "y": 5946.4
+        },
+        {
+          "name": "Turnham Green",
+          "pinyin": "turnhamgreen",
+          "fullPinyin": "Turnham Green",
+          "x": 6061.3,
+          "y": 5940.7
+        },
+        {
+          "name": "Gunnersbury",
+          "pinyin": "gunnersbury",
+          "fullPinyin": "Gunnersbury",
+          "x": 5744.2,
+          "y": 6023.0
+        },
+        {
+          "name": "Kew Gardens",
+          "pinyin": "kewgardens",
+          "fullPinyin": "Kew Gardens",
+          "x": 5591.5,
+          "y": 6386.0
+        },
+        {
+          "name": "Richmond",
+          "pinyin": "richmond",
+          "fullPinyin": "Richmond",
+          "x": 5345.0,
+          "y": 6726.2
+        }
+      ]
+    },
+    {
+      "id": "hammersmith-city",
+      "shortName": "HAC",
+      "sourceLineId": "hammersmith-city",
+      "name": "Hammersmith & City",
+      "nameEn": "Hammersmith & City",
+      "color": "#F3A9BB",
+      "stations": [
+        {
+          "name": "Barking",
+          "pinyin": "barking",
+          "fullPinyin": "Barking",
+          "x": 11199.8,
+          "y": 4853.3
+        },
+        {
+          "name": "East Ham",
+          "pinyin": "eastham",
+          "fullPinyin": "East Ham",
+          "x": 10742.5,
+          "y": 4862.5
+        },
+        {
+          "name": "Upton Park",
+          "pinyin": "uptonpark",
+          "fullPinyin": "Upton Park",
+          "x": 10498.7,
+          "y": 4951.3
+        },
+        {
+          "name": "Plaistow",
+          "pinyin": "plaistow",
+          "fullPinyin": "Plaistow",
+          "x": 10226.0,
+          "y": 5049.8
+        },
+        {
+          "name": "West Ham",
+          "pinyin": "westham",
+          "fullPinyin": "West Ham",
+          "x": 10036.2,
+          "y": 5128.7
+        },
+        {
+          "name": "Bromley-by-Bow",
+          "pinyin": "bromleybybow",
+          "fullPinyin": "Bromley-by-Bow",
+          "x": 9782.1,
+          "y": 5209.8
+        },
+        {
+          "name": "Bow Road",
+          "pinyin": "bowroad",
+          "fullPinyin": "Bow Road",
+          "x": 9574.0,
+          "y": 5158.1
+        },
+        {
+          "name": "Mile End",
+          "pinyin": "mileend",
+          "fullPinyin": "Mile End",
+          "x": 9443.7,
+          "y": 5202.9
+        },
+        {
+          "name": "Stepney Green",
+          "pinyin": "stepneygreen",
+          "fullPinyin": "Stepney Green",
+          "x": 9245.3,
+          "y": 5283.2
+        },
+        {
+          "name": "Whitechapel",
+          "pinyin": "whitechapel",
+          "fullPinyin": "Whitechapel",
+          "x": 9040.6,
+          "y": 5340.8
+        },
+        {
+          "name": "Aldgate East",
+          "pinyin": "aldgateeast",
+          "fullPinyin": "Aldgate East",
+          "x": 8850.5,
+          "y": 5451.1
+        },
+        {
+          "name": "Liverpool Street",
+          "pinyin": "liverpoolstreet",
+          "fullPinyin": "Liverpool Street",
+          "x": 8685.2,
+          "y": 5393.6
+        },
+        {
+          "name": "Moorgate",
+          "pinyin": "moorgate",
+          "fullPinyin": "Moorgate",
+          "x": 8606.5,
+          "y": 5373.8
+        },
+        {
+          "name": "Barbican",
+          "pinyin": "barbican",
+          "fullPinyin": "Barbican",
+          "x": 8458.4,
+          "y": 5322.2
+        },
+        {
+          "name": "Farringdon",
+          "pinyin": "farringdon",
+          "fullPinyin": "Farringdon",
+          "x": 8352.4,
+          "y": 5322.7
+        },
+        {
+          "name": "King's Cross St. Pancras",
+          "pinyin": "kingscrossstpancras",
+          "fullPinyin": "King's Cross St. Pancras",
+          "x": 8072.5,
+          "y": 5066.5
+        },
+        {
+          "name": "Euston Square",
+          "pinyin": "eustonsquare",
+          "fullPinyin": "Euston Square",
+          "x": 7879.1,
+          "y": 5191.0
+        },
+        {
+          "name": "Great Portland Street",
+          "pinyin": "greatportlandstreet",
+          "fullPinyin": "Great Portland Street",
+          "x": 7750.0,
+          "y": 5234.4
+        },
+        {
+          "name": "Baker Street",
+          "pinyin": "bakerstreet",
+          "fullPinyin": "Baker Street",
+          "x": 7553.0,
+          "y": 5258.0
+        },
+        {
+          "name": "Edgware Road (Circle Line)",
+          "pinyin": "edgwareroadcircleline",
+          "fullPinyin": "Edgware Road (Circle Line)",
+          "x": 7389.1,
+          "y": 5332.4
+        },
+        {
+          "name": "Paddington (H&C Line)-Underground",
+          "pinyin": "paddingtonhclineunderground",
+          "fullPinyin": "Paddington (H&C Line)-Underground",
+          "x": 7228.7,
+          "y": 5373.6
+        },
+        {
+          "name": "Royal Oak",
+          "pinyin": "royaloak",
+          "fullPinyin": "Royal Oak",
+          "x": 7068.9,
+          "y": 5350.8
+        },
+        {
+          "name": "Westbourne Park",
+          "pinyin": "westbournepark",
+          "fullPinyin": "Westbourne Park",
+          "x": 6880.3,
+          "y": 5301.6
+        },
+        {
+          "name": "Ladbroke Grove",
+          "pinyin": "ladbrokegrove",
+          "fullPinyin": "Ladbroke Grove",
+          "x": 6737.5,
+          "y": 5391.7
+        },
+        {
+          "name": "Latimer Road",
+          "pinyin": "latimerroad",
+          "fullPinyin": "Latimer Road",
+          "x": 6624.1,
+          "y": 5491.7
+        },
+        {
+          "name": "Wood Lane",
+          "pinyin": "woodlane",
+          "fullPinyin": "Wood Lane",
+          "x": 6521.0,
+          "y": 5583.2
+        },
+        {
+          "name": "Shepherd's Bush Market",
+          "pinyin": "shepherdsbushmarket",
+          "fullPinyin": "Shepherd's Bush Market",
+          "x": 6492.7,
+          "y": 5683.9
+        },
+        {
+          "name": "Goldhawk Road",
+          "pinyin": "goldhawkroad",
+          "fullPinyin": "Goldhawk Road",
+          "x": 6487.5,
+          "y": 5771.9
+        },
+        {
+          "name": "Hammersmith (H&C Line)",
+          "pinyin": "hammersmithhcline",
+          "fullPinyin": "Hammersmith (H&C Line)",
+          "x": 6513.3,
+          "y": 5984.0
+        }
+      ]
+    },
+    {
+      "id": "jubilee",
+      "shortName": "JUB",
+      "sourceLineId": "jubilee",
+      "name": "Jubilee",
+      "nameEn": "Jubilee",
+      "color": "#A0A5A9",
+      "stations": [
+        {
+          "name": "Stratford",
+          "pinyin": "stratford",
+          "fullPinyin": "Stratford",
+          "x": 9905.8,
+          "y": 4792.2
+        },
+        {
+          "name": "West Ham",
+          "pinyin": "westham",
+          "fullPinyin": "West Ham",
+          "x": 10036.2,
+          "y": 5128.7
+        },
+        {
+          "name": "Canning Town",
+          "pinyin": "canningtown",
+          "fullPinyin": "Canning Town",
+          "x": 10086.2,
+          "y": 5486.9
+        },
+        {
+          "name": "North Greenwich",
+          "pinyin": "northgreenwich",
+          "fullPinyin": "North Greenwich",
+          "x": 10024.4,
+          "y": 5809.7
+        },
+        {
+          "name": "Canary Wharf",
+          "pinyin": "canarywharf",
+          "fullPinyin": "Canary Wharf",
+          "x": 9679.4,
+          "y": 5735.4
+        },
+        {
+          "name": "Canada Water",
+          "pinyin": "canadawater",
+          "fullPinyin": "Canada Water",
+          "x": 9202.3,
+          "y": 5872.2
+        },
+        {
+          "name": "Bermondsey",
+          "pinyin": "bermondsey",
+          "fullPinyin": "Bermondsey",
+          "x": 8979.0,
+          "y": 5876.6
+        },
+        {
+          "name": "London Bridge",
+          "pinyin": "londonbridge",
+          "fullPinyin": "London Bridge",
+          "x": 8598.0,
+          "y": 5680.4
+        },
+        {
+          "name": "Southwark",
+          "pinyin": "southwark",
+          "fullPinyin": "Southwark",
+          "x": 8346.0,
+          "y": 5716.1
+        },
+        {
+          "name": "Waterloo",
+          "pinyin": "waterloo",
+          "fullPinyin": "Waterloo",
+          "x": 8201.4,
+          "y": 5740.0
+        },
+        {
+          "name": "Westminster",
+          "pinyin": "westminster",
+          "fullPinyin": "Westminster",
+          "x": 8047.0,
+          "y": 5788.8
+        },
+        {
+          "name": "Green Park",
+          "pinyin": "greenpark",
+          "fullPinyin": "Green Park",
+          "x": 7772.6,
+          "y": 5650.2
+        },
+        {
+          "name": "Bond Street",
+          "pinyin": "bondstreet",
+          "fullPinyin": "Bond Street",
+          "x": 7666.4,
+          "y": 5469.1
+        },
+        {
+          "name": "Baker Street",
+          "pinyin": "bakerstreet",
+          "fullPinyin": "Baker Street",
+          "x": 7553.0,
+          "y": 5258.0
+        },
+        {
+          "name": "St. John's Wood",
+          "pinyin": "stjohnswood",
+          "fullPinyin": "St. John's Wood",
+          "x": 7295.5,
+          "y": 4971.5
+        },
+        {
+          "name": "Swiss Cottage",
+          "pinyin": "swisscottage",
+          "fullPinyin": "Swiss Cottage",
+          "x": 7281.0,
+          "y": 4746.0
+        },
+        {
+          "name": "Finchley Road",
+          "pinyin": "finchleyroad",
+          "fullPinyin": "Finchley Road",
+          "x": 7205.2,
+          "y": 4668.6
+        },
+        {
+          "name": "West Hampstead",
+          "pinyin": "westhampstead",
+          "fullPinyin": "West Hampstead",
+          "x": 7033.5,
+          "y": 4673.2
+        },
+        {
+          "name": "Kilburn",
+          "pinyin": "kilburn",
+          "fullPinyin": "Kilburn",
+          "x": 6831.5,
+          "y": 4659.8
+        },
+        {
+          "name": "Willesden Green",
+          "pinyin": "willesdengreen",
+          "fullPinyin": "Willesden Green",
+          "x": 6566.8,
+          "y": 4611.5
+        },
+        {
+          "name": "Dollis Hill",
+          "pinyin": "dollishill",
+          "fullPinyin": "Dollis Hill",
+          "x": 6298.4,
+          "y": 4542.3
+        },
+        {
+          "name": "Neasden",
+          "pinyin": "neasden",
+          "fullPinyin": "Neasden",
+          "x": 6133.5,
+          "y": 4492.3
+        },
+        {
+          "name": "Wembley Park",
+          "pinyin": "wembleypark",
+          "fullPinyin": "Wembley Park",
+          "x": 5683.0,
+          "y": 4265.6
+        },
+        {
+          "name": "Kingsbury",
+          "pinyin": "kingsbury",
+          "fullPinyin": "Kingsbury",
+          "x": 5690.2,
+          "y": 3732.7
+        },
+        {
+          "name": "Queensbury",
+          "pinyin": "queensbury",
+          "fullPinyin": "Queensbury",
+          "x": 5576.5,
+          "y": 3502.7
+        },
+        {
+          "name": "Canons Park",
+          "pinyin": "canonspark",
+          "fullPinyin": "Canons Park",
+          "x": 5446.7,
+          "y": 3170.1
+        },
+        {
+          "name": "Stanmore",
+          "pinyin": "stanmore",
+          "fullPinyin": "Stanmore",
+          "x": 5315.5,
+          "y": 2871.3
+        }
+      ]
+    },
+    {
+      "id": "metropolitan-aldgate-watford",
+      "shortName": "MET1",
+      "sourceLineId": "metropolitan",
+      "name": "Metropolitan",
+      "nameEn": "Metropolitan",
+      "color": "#9B0056",
+      "stations": [
+        {
+          "name": "Aldgate",
+          "pinyin": "aldgate",
+          "fullPinyin": "Aldgate",
+          "x": 8799.9,
+          "y": 5470.6
+        },
+        {
+          "name": "Liverpool Street",
+          "pinyin": "liverpoolstreet",
+          "fullPinyin": "Liverpool Street",
+          "x": 8685.2,
+          "y": 5393.6
+        },
+        {
+          "name": "Moorgate",
+          "pinyin": "moorgate",
+          "fullPinyin": "Moorgate",
+          "x": 8606.5,
+          "y": 5373.8
+        },
+        {
+          "name": "Barbican",
+          "pinyin": "barbican",
+          "fullPinyin": "Barbican",
+          "x": 8458.4,
+          "y": 5322.2
+        },
+        {
+          "name": "Farringdon",
+          "pinyin": "farringdon",
+          "fullPinyin": "Farringdon",
+          "x": 8352.4,
+          "y": 5322.7
+        },
+        {
+          "name": "King's Cross St. Pancras",
+          "pinyin": "kingscrossstpancras",
+          "fullPinyin": "King's Cross St. Pancras",
+          "x": 8072.5,
+          "y": 5066.5
+        },
+        {
+          "name": "Euston Square",
+          "pinyin": "eustonsquare",
+          "fullPinyin": "Euston Square",
+          "x": 7879.1,
+          "y": 5191.0
+        },
+        {
+          "name": "Great Portland Street",
+          "pinyin": "greatportlandstreet",
+          "fullPinyin": "Great Portland Street",
+          "x": 7750.0,
+          "y": 5234.4
+        },
+        {
+          "name": "Baker Street",
+          "pinyin": "bakerstreet",
+          "fullPinyin": "Baker Street",
+          "x": 7553.0,
+          "y": 5258.0
+        },
+        {
+          "name": "Finchley Road",
+          "pinyin": "finchleyroad",
+          "fullPinyin": "Finchley Road",
+          "x": 7205.2,
+          "y": 4668.6
+        },
+        {
+          "name": "Wembley Park",
+          "pinyin": "wembleypark",
+          "fullPinyin": "Wembley Park",
+          "x": 5683.0,
+          "y": 4265.6
+        },
+        {
+          "name": "Preston Road",
+          "pinyin": "prestonroad",
+          "fullPinyin": "Preston Road",
+          "x": 5440.4,
+          "y": 4049.6
+        },
+        {
+          "name": "Northwick Park",
+          "pinyin": "northwickpark",
+          "fullPinyin": "Northwick Park",
+          "x": 5089.0,
+          "y": 3889.4
+        },
+        {
+          "name": "Harrow-on-the-Hill",
+          "pinyin": "harrowonthehill",
+          "fullPinyin": "Harrow-on-the-Hill",
+          "x": 4795.5,
+          "y": 3871.8
+        },
+        {
+          "name": "North Harrow",
+          "pinyin": "northharrow",
+          "fullPinyin": "North Harrow",
+          "x": 4410.0,
+          "y": 3732.1
+        },
+        {
+          "name": "Pinner",
+          "pinyin": "pinner",
+          "fullPinyin": "Pinner",
+          "x": 4122.8,
+          "y": 3534.4
+        },
+        {
+          "name": "Northwood Hills",
+          "pinyin": "northwoodhills",
+          "fullPinyin": "Northwood Hills",
+          "x": 3689.5,
+          "y": 3345.6
+        },
+        {
+          "name": "Northwood",
+          "pinyin": "northwood",
+          "fullPinyin": "Northwood",
+          "x": 3469.5,
+          "y": 3087.6
+        },
+        {
+          "name": "Moor Park",
+          "pinyin": "moorpark",
+          "fullPinyin": "Moor Park",
+          "x": 3337.5,
+          "y": 2625.0
+        },
+        {
+          "name": "Croxley",
+          "pinyin": "croxley",
+          "fullPinyin": "Croxley",
+          "x": 3195.6,
+          "y": 2201.7
+        },
+        {
+          "name": "Watford",
+          "pinyin": "watford",
+          "fullPinyin": "Watford",
+          "x": 3568.3,
+          "y": 1945.6
+        }
+      ]
+    },
+    {
+      "id": "metropolitan-aldgate-amersham",
+      "shortName": "MET2",
+      "sourceLineId": "metropolitan",
+      "name": "Metropolitan",
+      "nameEn": "Metropolitan",
+      "color": "#9B0056",
+      "stations": [
+        {
+          "name": "Aldgate",
+          "pinyin": "aldgate",
+          "fullPinyin": "Aldgate",
+          "x": 8799.9,
+          "y": 5470.6
+        },
+        {
+          "name": "Liverpool Street",
+          "pinyin": "liverpoolstreet",
+          "fullPinyin": "Liverpool Street",
+          "x": 8685.2,
+          "y": 5393.6
+        },
+        {
+          "name": "Moorgate",
+          "pinyin": "moorgate",
+          "fullPinyin": "Moorgate",
+          "x": 8606.5,
+          "y": 5373.8
+        },
+        {
+          "name": "Barbican",
+          "pinyin": "barbican",
+          "fullPinyin": "Barbican",
+          "x": 8458.4,
+          "y": 5322.2
+        },
+        {
+          "name": "Farringdon",
+          "pinyin": "farringdon",
+          "fullPinyin": "Farringdon",
+          "x": 8352.4,
+          "y": 5322.7
+        },
+        {
+          "name": "King's Cross St. Pancras",
+          "pinyin": "kingscrossstpancras",
+          "fullPinyin": "King's Cross St. Pancras",
+          "x": 8072.5,
+          "y": 5066.5
+        },
+        {
+          "name": "Euston Square",
+          "pinyin": "eustonsquare",
+          "fullPinyin": "Euston Square",
+          "x": 7879.1,
+          "y": 5191.0
+        },
+        {
+          "name": "Great Portland Street",
+          "pinyin": "greatportlandstreet",
+          "fullPinyin": "Great Portland Street",
+          "x": 7750.0,
+          "y": 5234.4
+        },
+        {
+          "name": "Baker Street",
+          "pinyin": "bakerstreet",
+          "fullPinyin": "Baker Street",
+          "x": 7553.0,
+          "y": 5258.0
+        },
+        {
+          "name": "Finchley Road",
+          "pinyin": "finchleyroad",
+          "fullPinyin": "Finchley Road",
+          "x": 7205.2,
+          "y": 4668.6
+        },
+        {
+          "name": "Wembley Park",
+          "pinyin": "wembleypark",
+          "fullPinyin": "Wembley Park",
+          "x": 5683.0,
+          "y": 4265.6
+        },
+        {
+          "name": "Preston Road",
+          "pinyin": "prestonroad",
+          "fullPinyin": "Preston Road",
+          "x": 5440.4,
+          "y": 4049.6
+        },
+        {
+          "name": "Northwick Park",
+          "pinyin": "northwickpark",
+          "fullPinyin": "Northwick Park",
+          "x": 5089.0,
+          "y": 3889.4
+        },
+        {
+          "name": "Harrow-on-the-Hill",
+          "pinyin": "harrowonthehill",
+          "fullPinyin": "Harrow-on-the-Hill",
+          "x": 4795.5,
+          "y": 3871.8
+        },
+        {
+          "name": "North Harrow",
+          "pinyin": "northharrow",
+          "fullPinyin": "North Harrow",
+          "x": 4410.0,
+          "y": 3732.1
+        },
+        {
+          "name": "Pinner",
+          "pinyin": "pinner",
+          "fullPinyin": "Pinner",
+          "x": 4122.8,
+          "y": 3534.4
+        },
+        {
+          "name": "Northwood Hills",
+          "pinyin": "northwoodhills",
+          "fullPinyin": "Northwood Hills",
+          "x": 3689.5,
+          "y": 3345.6
+        },
+        {
+          "name": "Northwood",
+          "pinyin": "northwood",
+          "fullPinyin": "Northwood",
+          "x": 3469.5,
+          "y": 3087.6
+        },
+        {
+          "name": "Moor Park",
+          "pinyin": "moorpark",
+          "fullPinyin": "Moor Park",
+          "x": 3337.5,
+          "y": 2625.0
+        },
+        {
+          "name": "Rickmansworth",
+          "pinyin": "rickmansworth",
+          "fullPinyin": "Rickmansworth",
+          "x": 2705.9,
+          "y": 2370.0
+        },
+        {
+          "name": "Chorleywood",
+          "pinyin": "chorleywood",
+          "fullPinyin": "Chorleywood",
+          "x": 2020.6,
+          "y": 2021.6
+        },
+        {
+          "name": "Chalfont & Latimer",
+          "pinyin": "chalfontlatimer",
+          "fullPinyin": "Chalfont & Latimer",
+          "x": 1374.1,
+          "y": 1686.2
+        },
+        {
+          "name": "Amersham",
+          "pinyin": "amersham",
+          "fullPinyin": "Amersham",
+          "x": 654.1,
+          "y": 1535.0
+        }
+      ]
+    },
+    {
+      "id": "metropolitan-aldgate-chesham",
+      "shortName": "MET3",
+      "sourceLineId": "metropolitan",
+      "name": "Metropolitan",
+      "nameEn": "Metropolitan",
+      "color": "#9B0056",
+      "stations": [
+        {
+          "name": "Aldgate",
+          "pinyin": "aldgate",
+          "fullPinyin": "Aldgate",
+          "x": 8799.9,
+          "y": 5470.6
+        },
+        {
+          "name": "Liverpool Street",
+          "pinyin": "liverpoolstreet",
+          "fullPinyin": "Liverpool Street",
+          "x": 8685.2,
+          "y": 5393.6
+        },
+        {
+          "name": "Moorgate",
+          "pinyin": "moorgate",
+          "fullPinyin": "Moorgate",
+          "x": 8606.5,
+          "y": 5373.8
+        },
+        {
+          "name": "Barbican",
+          "pinyin": "barbican",
+          "fullPinyin": "Barbican",
+          "x": 8458.4,
+          "y": 5322.2
+        },
+        {
+          "name": "Farringdon",
+          "pinyin": "farringdon",
+          "fullPinyin": "Farringdon",
+          "x": 8352.4,
+          "y": 5322.7
+        },
+        {
+          "name": "King's Cross St. Pancras",
+          "pinyin": "kingscrossstpancras",
+          "fullPinyin": "King's Cross St. Pancras",
+          "x": 8072.5,
+          "y": 5066.5
+        },
+        {
+          "name": "Euston Square",
+          "pinyin": "eustonsquare",
+          "fullPinyin": "Euston Square",
+          "x": 7879.1,
+          "y": 5191.0
+        },
+        {
+          "name": "Great Portland Street",
+          "pinyin": "greatportlandstreet",
+          "fullPinyin": "Great Portland Street",
+          "x": 7750.0,
+          "y": 5234.4
+        },
+        {
+          "name": "Baker Street",
+          "pinyin": "bakerstreet",
+          "fullPinyin": "Baker Street",
+          "x": 7553.0,
+          "y": 5258.0
+        },
+        {
+          "name": "Finchley Road",
+          "pinyin": "finchleyroad",
+          "fullPinyin": "Finchley Road",
+          "x": 7205.2,
+          "y": 4668.6
+        },
+        {
+          "name": "Wembley Park",
+          "pinyin": "wembleypark",
+          "fullPinyin": "Wembley Park",
+          "x": 5683.0,
+          "y": 4265.6
+        },
+        {
+          "name": "Preston Road",
+          "pinyin": "prestonroad",
+          "fullPinyin": "Preston Road",
+          "x": 5440.4,
+          "y": 4049.6
+        },
+        {
+          "name": "Northwick Park",
+          "pinyin": "northwickpark",
+          "fullPinyin": "Northwick Park",
+          "x": 5089.0,
+          "y": 3889.4
+        },
+        {
+          "name": "Harrow-on-the-Hill",
+          "pinyin": "harrowonthehill",
+          "fullPinyin": "Harrow-on-the-Hill",
+          "x": 4795.5,
+          "y": 3871.8
+        },
+        {
+          "name": "North Harrow",
+          "pinyin": "northharrow",
+          "fullPinyin": "North Harrow",
+          "x": 4410.0,
+          "y": 3732.1
+        },
+        {
+          "name": "Pinner",
+          "pinyin": "pinner",
+          "fullPinyin": "Pinner",
+          "x": 4122.8,
+          "y": 3534.4
+        },
+        {
+          "name": "Northwood Hills",
+          "pinyin": "northwoodhills",
+          "fullPinyin": "Northwood Hills",
+          "x": 3689.5,
+          "y": 3345.6
+        },
+        {
+          "name": "Northwood",
+          "pinyin": "northwood",
+          "fullPinyin": "Northwood",
+          "x": 3469.5,
+          "y": 3087.6
+        },
+        {
+          "name": "Moor Park",
+          "pinyin": "moorpark",
+          "fullPinyin": "Moor Park",
+          "x": 3337.5,
+          "y": 2625.0
+        },
+        {
+          "name": "Rickmansworth",
+          "pinyin": "rickmansworth",
+          "fullPinyin": "Rickmansworth",
+          "x": 2705.9,
+          "y": 2370.0
+        },
+        {
+          "name": "Chorleywood",
+          "pinyin": "chorleywood",
+          "fullPinyin": "Chorleywood",
+          "x": 2020.6,
+          "y": 2021.6
+        },
+        {
+          "name": "Chalfont & Latimer",
+          "pinyin": "chalfontlatimer",
+          "fullPinyin": "Chalfont & Latimer",
+          "x": 1374.1,
+          "y": 1686.2
+        },
+        {
+          "name": "Chesham",
+          "pinyin": "chesham",
+          "fullPinyin": "Chesham",
+          "x": 600.0,
+          "y": 769.9
+        }
+      ]
+    },
+    {
+      "id": "metropolitan-aldgate-uxbridge",
+      "shortName": "MET4",
+      "sourceLineId": "metropolitan",
+      "name": "Metropolitan",
+      "nameEn": "Metropolitan",
+      "color": "#9B0056",
+      "stations": [
+        {
+          "name": "Aldgate",
+          "pinyin": "aldgate",
+          "fullPinyin": "Aldgate",
+          "x": 8799.9,
+          "y": 5470.6
+        },
+        {
+          "name": "Liverpool Street",
+          "pinyin": "liverpoolstreet",
+          "fullPinyin": "Liverpool Street",
+          "x": 8685.2,
+          "y": 5393.6
+        },
+        {
+          "name": "Moorgate",
+          "pinyin": "moorgate",
+          "fullPinyin": "Moorgate",
+          "x": 8606.5,
+          "y": 5373.8
+        },
+        {
+          "name": "Barbican",
+          "pinyin": "barbican",
+          "fullPinyin": "Barbican",
+          "x": 8458.4,
+          "y": 5322.2
+        },
+        {
+          "name": "Farringdon",
+          "pinyin": "farringdon",
+          "fullPinyin": "Farringdon",
+          "x": 8352.4,
+          "y": 5322.7
+        },
+        {
+          "name": "King's Cross St. Pancras",
+          "pinyin": "kingscrossstpancras",
+          "fullPinyin": "King's Cross St. Pancras",
+          "x": 8072.5,
+          "y": 5066.5
+        },
+        {
+          "name": "Euston Square",
+          "pinyin": "eustonsquare",
+          "fullPinyin": "Euston Square",
+          "x": 7879.1,
+          "y": 5191.0
+        },
+        {
+          "name": "Great Portland Street",
+          "pinyin": "greatportlandstreet",
+          "fullPinyin": "Great Portland Street",
+          "x": 7750.0,
+          "y": 5234.4
+        },
+        {
+          "name": "Baker Street",
+          "pinyin": "bakerstreet",
+          "fullPinyin": "Baker Street",
+          "x": 7553.0,
+          "y": 5258.0
+        },
+        {
+          "name": "Finchley Road",
+          "pinyin": "finchleyroad",
+          "fullPinyin": "Finchley Road",
+          "x": 7205.2,
+          "y": 4668.6
+        },
+        {
+          "name": "Wembley Park",
+          "pinyin": "wembleypark",
+          "fullPinyin": "Wembley Park",
+          "x": 5683.0,
+          "y": 4265.6
+        },
+        {
+          "name": "Preston Road",
+          "pinyin": "prestonroad",
+          "fullPinyin": "Preston Road",
+          "x": 5440.4,
+          "y": 4049.6
+        },
+        {
+          "name": "Northwick Park",
+          "pinyin": "northwickpark",
+          "fullPinyin": "Northwick Park",
+          "x": 5089.0,
+          "y": 3889.4
+        },
+        {
+          "name": "Harrow-on-the-Hill",
+          "pinyin": "harrowonthehill",
+          "fullPinyin": "Harrow-on-the-Hill",
+          "x": 4795.5,
+          "y": 3871.8
+        },
+        {
+          "name": "West Harrow",
+          "pinyin": "westharrow",
+          "fullPinyin": "West Harrow",
+          "x": 4547.9,
+          "y": 3859.1
+        },
+        {
+          "name": "Rayners Lane",
+          "pinyin": "raynerslane",
+          "fullPinyin": "Rayners Lane",
+          "x": 4276.5,
+          "y": 3971.5
+        },
+        {
+          "name": "Eastcote",
+          "pinyin": "eastcote",
+          "fullPinyin": "Eastcote",
+          "x": 3874.6,
+          "y": 3938.0
+        },
+        {
+          "name": "Ruislip Manor",
+          "pinyin": "ruislipmanor",
+          "fullPinyin": "Ruislip Manor",
+          "x": 3635.8,
+          "y": 4019.3
+        },
+        {
+          "name": "Ruislip",
+          "pinyin": "ruislip",
+          "fullPinyin": "Ruislip",
+          "x": 3499.1,
+          "y": 4064.8
+        },
+        {
+          "name": "Ickenham",
+          "pinyin": "ickenham",
+          "fullPinyin": "Ickenham",
+          "x": 3191.3,
+          "y": 4295.3
+        },
+        {
+          "name": "Hillingdon",
+          "pinyin": "hillingdon",
+          "fullPinyin": "Hillingdon",
+          "x": 3071.5,
+          "y": 4499.0
+        },
+        {
+          "name": "Uxbridge",
+          "pinyin": "uxbridge",
+          "fullPinyin": "Uxbridge",
+          "x": 2640.9,
+          "y": 4675.0
+        }
+      ]
+    },
+    {
+      "id": "northern-edgware-morden-via-bank",
+      "shortName": "NOR1",
+      "sourceLineId": "northern",
+      "name": "Northern · via Bank",
+      "nameEn": "Northern",
+      "color": "#000000",
+      "stations": [
+        {
+          "name": "Edgware",
+          "pinyin": "edgware",
+          "fullPinyin": "Edgware",
+          "x": 5749.4,
+          "y": 3023.6
+        },
+        {
+          "name": "Burnt Oak",
+          "pinyin": "burntoak",
+          "fullPinyin": "Burnt Oak",
+          "x": 5915.9,
+          "y": 3291.4
+        },
+        {
+          "name": "Colindale",
+          "pinyin": "colindale",
+          "fullPinyin": "Colindale",
+          "x": 6132.3,
+          "y": 3472.3
+        },
+        {
+          "name": "Hendon Central",
+          "pinyin": "hendoncentral",
+          "fullPinyin": "Hendon Central",
+          "x": 6492.0,
+          "y": 3770.7
+        },
+        {
+          "name": "Brent Cross",
+          "pinyin": "brentcross",
+          "fullPinyin": "Brent Cross",
+          "x": 6688.0,
+          "y": 3934.5
+        },
+        {
+          "name": "Golders Green",
+          "pinyin": "goldersgreen",
+          "fullPinyin": "Golders Green",
+          "x": 6987.8,
+          "y": 4042.5
+        },
+        {
+          "name": "Hampstead",
+          "pinyin": "hampstead",
+          "fullPinyin": "Hampstead",
+          "x": 7241.6,
+          "y": 4436.9
+        },
+        {
+          "name": "Belsize Park",
+          "pinyin": "belsizepark",
+          "fullPinyin": "Belsize Park",
+          "x": 7437.8,
+          "y": 4582.8
+        },
+        {
+          "name": "Chalk Farm",
+          "pinyin": "chalkfarm",
+          "fullPinyin": "Chalk Farm",
+          "x": 7610.2,
+          "y": 4735.3
+        },
+        {
+          "name": "Camden Town",
+          "pinyin": "camdentown",
+          "fullPinyin": "Camden Town",
+          "x": 7773.3,
+          "y": 4854.0
+        },
+        {
+          "name": "Euston",
+          "pinyin": "euston",
+          "fullPinyin": "Euston",
+          "x": 7910.4,
+          "y": 5132.0
+        },
+        {
+          "name": "King's Cross St. Pancras",
+          "pinyin": "kingscrossstpancras",
+          "fullPinyin": "King's Cross St. Pancras",
+          "x": 8072.5,
+          "y": 5066.5
+        },
+        {
+          "name": "Angel",
+          "pinyin": "angel",
+          "fullPinyin": "Angel",
+          "x": 8330.4,
+          "y": 5037.5
+        },
+        {
+          "name": "Old Street",
+          "pinyin": "oldstreet",
+          "fullPinyin": "Old Street",
+          "x": 8614.9,
+          "y": 5184.6
+        },
+        {
+          "name": "Moorgate",
+          "pinyin": "moorgate",
+          "fullPinyin": "Moorgate",
+          "x": 8606.5,
+          "y": 5373.8
+        },
+        {
+          "name": "Bank",
+          "pinyin": "bank",
+          "fullPinyin": "Bank",
+          "x": 8597.6,
+          "y": 5492.5
+        },
+        {
+          "name": "London Bridge",
+          "pinyin": "londonbridge",
+          "fullPinyin": "London Bridge",
+          "x": 8598.0,
+          "y": 5680.4
+        },
+        {
+          "name": "Borough",
+          "pinyin": "borough",
+          "fullPinyin": "Borough",
+          "x": 8529.2,
+          "y": 5791.7
+        },
+        {
+          "name": "Elephant & Castle",
+          "pinyin": "elephantcastle",
+          "fullPinyin": "Elephant & Castle",
+          "x": 8418.4,
+          "y": 5955.7
+        },
+        {
+          "name": "Kennington",
+          "pinyin": "kennington",
+          "fullPinyin": "Kennington",
+          "x": 8336.4,
+          "y": 6108.3
+        },
+        {
+          "name": "Oval",
+          "pinyin": "oval",
+          "fullPinyin": "Oval",
+          "x": 8237.2,
+          "y": 6268.0
+        },
+        {
+          "name": "Stockwell",
+          "pinyin": "stockwell",
+          "fullPinyin": "Stockwell",
+          "x": 8081.0,
+          "y": 6506.0
+        },
+        {
+          "name": "Clapham North",
+          "pinyin": "claphamnorth",
+          "fullPinyin": "Clapham North",
+          "x": 7968.1,
+          "y": 6679.5
+        },
+        {
+          "name": "Clapham Common",
+          "pinyin": "claphamcommon",
+          "fullPinyin": "Clapham Common",
+          "x": 7841.0,
+          "y": 6763.0
+        },
+        {
+          "name": "Clapham South",
+          "pinyin": "claphamsouth",
+          "fullPinyin": "Clapham South",
+          "x": 7699.1,
+          "y": 6986.7
+        },
+        {
+          "name": "Balham",
+          "pinyin": "balham",
+          "fullPinyin": "Balham",
+          "x": 7616.2,
+          "y": 7217.3
+        },
+        {
+          "name": "Tooting Bec",
+          "pinyin": "tootingbec",
+          "fullPinyin": "Tooting Bec",
+          "x": 7513.1,
+          "y": 7404.6
+        },
+        {
+          "name": "Tooting Broadway",
+          "pinyin": "tootingbroadway",
+          "fullPinyin": "Tooting Broadway",
+          "x": 7380.8,
+          "y": 7602.7
+        },
+        {
+          "name": "Colliers Wood",
+          "pinyin": "collierswood",
+          "fullPinyin": "Colliers Wood",
+          "x": 7232.1,
+          "y": 7835.8
+        },
+        {
+          "name": "South Wimbledon",
+          "pinyin": "southwimbledon",
+          "fullPinyin": "South Wimbledon",
+          "x": 7019.0,
+          "y": 7906.0
+        },
+        {
+          "name": "Morden",
+          "pinyin": "morden",
+          "fullPinyin": "Morden",
+          "x": 6975.6,
+          "y": 8230.1
+        }
+      ]
+    },
+    {
+      "id": "northern-edgware-battersea-power-station",
+      "shortName": "NOR2",
+      "sourceLineId": "northern",
+      "name": "Northern",
+      "nameEn": "Northern",
+      "color": "#000000",
+      "stations": [
+        {
+          "name": "Edgware",
+          "pinyin": "edgware",
+          "fullPinyin": "Edgware",
+          "x": 5749.4,
+          "y": 3023.6
+        },
+        {
+          "name": "Burnt Oak",
+          "pinyin": "burntoak",
+          "fullPinyin": "Burnt Oak",
+          "x": 5915.9,
+          "y": 3291.4
+        },
+        {
+          "name": "Colindale",
+          "pinyin": "colindale",
+          "fullPinyin": "Colindale",
+          "x": 6132.3,
+          "y": 3472.3
+        },
+        {
+          "name": "Hendon Central",
+          "pinyin": "hendoncentral",
+          "fullPinyin": "Hendon Central",
+          "x": 6492.0,
+          "y": 3770.7
+        },
+        {
+          "name": "Brent Cross",
+          "pinyin": "brentcross",
+          "fullPinyin": "Brent Cross",
+          "x": 6688.0,
+          "y": 3934.5
+        },
+        {
+          "name": "Golders Green",
+          "pinyin": "goldersgreen",
+          "fullPinyin": "Golders Green",
+          "x": 6987.8,
+          "y": 4042.5
+        },
+        {
+          "name": "Hampstead",
+          "pinyin": "hampstead",
+          "fullPinyin": "Hampstead",
+          "x": 7241.6,
+          "y": 4436.9
+        },
+        {
+          "name": "Belsize Park",
+          "pinyin": "belsizepark",
+          "fullPinyin": "Belsize Park",
+          "x": 7437.8,
+          "y": 4582.8
+        },
+        {
+          "name": "Chalk Farm",
+          "pinyin": "chalkfarm",
+          "fullPinyin": "Chalk Farm",
+          "x": 7610.2,
+          "y": 4735.3
+        },
+        {
+          "name": "Camden Town",
+          "pinyin": "camdentown",
+          "fullPinyin": "Camden Town",
+          "x": 7773.3,
+          "y": 4854.0
+        },
+        {
+          "name": "Mornington Crescent",
+          "pinyin": "morningtoncrescent",
+          "fullPinyin": "Mornington Crescent",
+          "x": 7833.8,
+          "y": 4967.6
+        },
+        {
+          "name": "Euston",
+          "pinyin": "euston",
+          "fullPinyin": "Euston",
+          "x": 7910.4,
+          "y": 5132.0
+        },
+        {
+          "name": "Warren Street",
+          "pinyin": "warrenstreet",
+          "fullPinyin": "Warren Street",
+          "x": 7840.9,
+          "y": 5207.1
+        },
+        {
+          "name": "Goodge Street",
+          "pinyin": "goodgestreet",
+          "fullPinyin": "Goodge Street",
+          "x": 7901.6,
+          "y": 5314.2
+        },
+        {
+          "name": "Tottenham Court Road",
+          "pinyin": "tottenhamcourtroad",
+          "fullPinyin": "Tottenham Court Road",
+          "x": 7962.1,
+          "y": 5416.9
+        },
+        {
+          "name": "Leicester Square",
+          "pinyin": "leicestersquare",
+          "fullPinyin": "Leicester Square",
+          "x": 7992.4,
+          "y": 5541.0
+        },
+        {
+          "name": "Charing Cross",
+          "pinyin": "charingcross",
+          "fullPinyin": "Charing Cross",
+          "x": 8010.0,
+          "y": 5638.8
+        },
+        {
+          "name": "Embankment",
+          "pinyin": "embankment",
+          "fullPinyin": "Embankment",
+          "x": 8080.6,
+          "y": 5647.5
+        },
+        {
+          "name": "Waterloo",
+          "pinyin": "waterloo",
+          "fullPinyin": "Waterloo",
+          "x": 8201.4,
+          "y": 5740.0
+        },
+        {
+          "name": "Kennington",
+          "pinyin": "kennington",
+          "fullPinyin": "Kennington",
+          "x": 8336.4,
+          "y": 6108.3
+        },
+        {
+          "name": "Nine Elms",
+          "pinyin": "nineelms",
+          "fullPinyin": "Nine Elms",
+          "x": 7991.7,
+          "y": 6315.7
+        },
+        {
+          "name": "Battersea Power Station",
+          "pinyin": "batterseapowerstation",
+          "fullPinyin": "Battersea Power Station",
+          "x": 7782.4,
+          "y": 6315.2
+        }
+      ]
+    },
+    {
+      "id": "northern-edgware-morden-via-charing-cross",
+      "shortName": "NOR3",
+      "sourceLineId": "northern",
+      "name": "Northern · via Charing Cross",
+      "nameEn": "Northern",
+      "color": "#000000",
+      "stations": [
+        {
+          "name": "Edgware",
+          "pinyin": "edgware",
+          "fullPinyin": "Edgware",
+          "x": 5749.4,
+          "y": 3023.6
+        },
+        {
+          "name": "Burnt Oak",
+          "pinyin": "burntoak",
+          "fullPinyin": "Burnt Oak",
+          "x": 5915.9,
+          "y": 3291.4
+        },
+        {
+          "name": "Colindale",
+          "pinyin": "colindale",
+          "fullPinyin": "Colindale",
+          "x": 6132.3,
+          "y": 3472.3
+        },
+        {
+          "name": "Hendon Central",
+          "pinyin": "hendoncentral",
+          "fullPinyin": "Hendon Central",
+          "x": 6492.0,
+          "y": 3770.7
+        },
+        {
+          "name": "Brent Cross",
+          "pinyin": "brentcross",
+          "fullPinyin": "Brent Cross",
+          "x": 6688.0,
+          "y": 3934.5
+        },
+        {
+          "name": "Golders Green",
+          "pinyin": "goldersgreen",
+          "fullPinyin": "Golders Green",
+          "x": 6987.8,
+          "y": 4042.5
+        },
+        {
+          "name": "Hampstead",
+          "pinyin": "hampstead",
+          "fullPinyin": "Hampstead",
+          "x": 7241.6,
+          "y": 4436.9
+        },
+        {
+          "name": "Belsize Park",
+          "pinyin": "belsizepark",
+          "fullPinyin": "Belsize Park",
+          "x": 7437.8,
+          "y": 4582.8
+        },
+        {
+          "name": "Chalk Farm",
+          "pinyin": "chalkfarm",
+          "fullPinyin": "Chalk Farm",
+          "x": 7610.2,
+          "y": 4735.3
+        },
+        {
+          "name": "Camden Town",
+          "pinyin": "camdentown",
+          "fullPinyin": "Camden Town",
+          "x": 7773.3,
+          "y": 4854.0
+        },
+        {
+          "name": "Mornington Crescent",
+          "pinyin": "morningtoncrescent",
+          "fullPinyin": "Mornington Crescent",
+          "x": 7833.8,
+          "y": 4967.6
+        },
+        {
+          "name": "Euston",
+          "pinyin": "euston",
+          "fullPinyin": "Euston",
+          "x": 7910.4,
+          "y": 5132.0
+        },
+        {
+          "name": "Warren Street",
+          "pinyin": "warrenstreet",
+          "fullPinyin": "Warren Street",
+          "x": 7840.9,
+          "y": 5207.1
+        },
+        {
+          "name": "Goodge Street",
+          "pinyin": "goodgestreet",
+          "fullPinyin": "Goodge Street",
+          "x": 7901.6,
+          "y": 5314.2
+        },
+        {
+          "name": "Tottenham Court Road",
+          "pinyin": "tottenhamcourtroad",
+          "fullPinyin": "Tottenham Court Road",
+          "x": 7962.1,
+          "y": 5416.9
+        },
+        {
+          "name": "Leicester Square",
+          "pinyin": "leicestersquare",
+          "fullPinyin": "Leicester Square",
+          "x": 7992.4,
+          "y": 5541.0
+        },
+        {
+          "name": "Charing Cross",
+          "pinyin": "charingcross",
+          "fullPinyin": "Charing Cross",
+          "x": 8010.0,
+          "y": 5638.8
+        },
+        {
+          "name": "Embankment",
+          "pinyin": "embankment",
+          "fullPinyin": "Embankment",
+          "x": 8080.6,
+          "y": 5647.5
+        },
+        {
+          "name": "Waterloo",
+          "pinyin": "waterloo",
+          "fullPinyin": "Waterloo",
+          "x": 8201.4,
+          "y": 5740.0
+        },
+        {
+          "name": "Kennington",
+          "pinyin": "kennington",
+          "fullPinyin": "Kennington",
+          "x": 8336.4,
+          "y": 6108.3
+        },
+        {
+          "name": "Oval",
+          "pinyin": "oval",
+          "fullPinyin": "Oval",
+          "x": 8237.2,
+          "y": 6268.0
+        },
+        {
+          "name": "Stockwell",
+          "pinyin": "stockwell",
+          "fullPinyin": "Stockwell",
+          "x": 8081.0,
+          "y": 6506.0
+        },
+        {
+          "name": "Clapham North",
+          "pinyin": "claphamnorth",
+          "fullPinyin": "Clapham North",
+          "x": 7968.1,
+          "y": 6679.5
+        },
+        {
+          "name": "Clapham Common",
+          "pinyin": "claphamcommon",
+          "fullPinyin": "Clapham Common",
+          "x": 7841.0,
+          "y": 6763.0
+        },
+        {
+          "name": "Clapham South",
+          "pinyin": "claphamsouth",
+          "fullPinyin": "Clapham South",
+          "x": 7699.1,
+          "y": 6986.7
+        },
+        {
+          "name": "Balham",
+          "pinyin": "balham",
+          "fullPinyin": "Balham",
+          "x": 7616.2,
+          "y": 7217.3
+        },
+        {
+          "name": "Tooting Bec",
+          "pinyin": "tootingbec",
+          "fullPinyin": "Tooting Bec",
+          "x": 7513.1,
+          "y": 7404.6
+        },
+        {
+          "name": "Tooting Broadway",
+          "pinyin": "tootingbroadway",
+          "fullPinyin": "Tooting Broadway",
+          "x": 7380.8,
+          "y": 7602.7
+        },
+        {
+          "name": "Colliers Wood",
+          "pinyin": "collierswood",
+          "fullPinyin": "Colliers Wood",
+          "x": 7232.1,
+          "y": 7835.8
+        },
+        {
+          "name": "South Wimbledon",
+          "pinyin": "southwimbledon",
+          "fullPinyin": "South Wimbledon",
+          "x": 7019.0,
+          "y": 7906.0
+        },
+        {
+          "name": "Morden",
+          "pinyin": "morden",
+          "fullPinyin": "Morden",
+          "x": 6975.6,
+          "y": 8230.1
+        }
+      ]
+    },
+    {
+      "id": "northern-high-barnet-morden-via-bank",
+      "shortName": "NOR4",
+      "sourceLineId": "northern",
+      "name": "Northern · via Bank",
+      "nameEn": "Northern",
+      "color": "#000000",
+      "stations": [
+        {
+          "name": "High Barnet",
+          "pinyin": "highbarnet",
+          "fullPinyin": "High Barnet",
+          "x": 6983.9,
+          "y": 2115.6
+        },
+        {
+          "name": "Totteridge & Whetstone",
+          "pinyin": "totteridgewhetstone",
+          "fullPinyin": "Totteridge & Whetstone",
+          "x": 7214.9,
+          "y": 2606.5
+        },
+        {
+          "name": "Woodside Park",
+          "pinyin": "woodsidepark",
+          "fullPinyin": "Woodside Park",
+          "x": 7119.8,
+          "y": 2916.3
+        },
+        {
+          "name": "West Finchley",
+          "pinyin": "westfinchley",
+          "fullPinyin": "West Finchley",
+          "x": 7074.8,
+          "y": 3127.7
+        },
+        {
+          "name": "Finchley Central",
+          "pinyin": "finchleycentral",
+          "fullPinyin": "Finchley Central",
+          "x": 7011.0,
+          "y": 3337.0
+        },
+        {
+          "name": "East Finchley",
+          "pinyin": "eastfinchley",
+          "fullPinyin": "East Finchley",
+          "x": 7432.3,
+          "y": 3676.5
+        },
+        {
+          "name": "Highgate",
+          "pinyin": "highgate",
+          "fullPinyin": "Highgate",
+          "x": 7725.6,
+          "y": 3912.7
+        },
+        {
+          "name": "Archway",
+          "pinyin": "archway",
+          "fullPinyin": "Archway",
+          "x": 7894.6,
+          "y": 4209.5
+        },
+        {
+          "name": "Tufnell Park",
+          "pinyin": "tufnellpark",
+          "fullPinyin": "Tufnell Park",
+          "x": 7839.2,
+          "y": 4422.5
+        },
+        {
+          "name": "Kentish Town",
+          "pinyin": "kentishtown",
+          "fullPinyin": "Kentish Town",
+          "x": 7804.0,
+          "y": 4582.8
+        },
+        {
+          "name": "Camden Town",
+          "pinyin": "camdentown",
+          "fullPinyin": "Camden Town",
+          "x": 7773.3,
+          "y": 4854.0
+        },
+        {
+          "name": "Euston",
+          "pinyin": "euston",
+          "fullPinyin": "Euston",
+          "x": 7910.4,
+          "y": 5132.0
+        },
+        {
+          "name": "King's Cross St. Pancras",
+          "pinyin": "kingscrossstpancras",
+          "fullPinyin": "King's Cross St. Pancras",
+          "x": 8072.5,
+          "y": 5066.5
+        },
+        {
+          "name": "Angel",
+          "pinyin": "angel",
+          "fullPinyin": "Angel",
+          "x": 8330.4,
+          "y": 5037.5
+        },
+        {
+          "name": "Old Street",
+          "pinyin": "oldstreet",
+          "fullPinyin": "Old Street",
+          "x": 8614.9,
+          "y": 5184.6
+        },
+        {
+          "name": "Moorgate",
+          "pinyin": "moorgate",
+          "fullPinyin": "Moorgate",
+          "x": 8606.5,
+          "y": 5373.8
+        },
+        {
+          "name": "Bank",
+          "pinyin": "bank",
+          "fullPinyin": "Bank",
+          "x": 8597.6,
+          "y": 5492.5
+        },
+        {
+          "name": "London Bridge",
+          "pinyin": "londonbridge",
+          "fullPinyin": "London Bridge",
+          "x": 8598.0,
+          "y": 5680.4
+        },
+        {
+          "name": "Borough",
+          "pinyin": "borough",
+          "fullPinyin": "Borough",
+          "x": 8529.2,
+          "y": 5791.7
+        },
+        {
+          "name": "Elephant & Castle",
+          "pinyin": "elephantcastle",
+          "fullPinyin": "Elephant & Castle",
+          "x": 8418.4,
+          "y": 5955.7
+        },
+        {
+          "name": "Kennington",
+          "pinyin": "kennington",
+          "fullPinyin": "Kennington",
+          "x": 8336.4,
+          "y": 6108.3
+        },
+        {
+          "name": "Oval",
+          "pinyin": "oval",
+          "fullPinyin": "Oval",
+          "x": 8237.2,
+          "y": 6268.0
+        },
+        {
+          "name": "Stockwell",
+          "pinyin": "stockwell",
+          "fullPinyin": "Stockwell",
+          "x": 8081.0,
+          "y": 6506.0
+        },
+        {
+          "name": "Clapham North",
+          "pinyin": "claphamnorth",
+          "fullPinyin": "Clapham North",
+          "x": 7968.1,
+          "y": 6679.5
+        },
+        {
+          "name": "Clapham Common",
+          "pinyin": "claphamcommon",
+          "fullPinyin": "Clapham Common",
+          "x": 7841.0,
+          "y": 6763.0
+        },
+        {
+          "name": "Clapham South",
+          "pinyin": "claphamsouth",
+          "fullPinyin": "Clapham South",
+          "x": 7699.1,
+          "y": 6986.7
+        },
+        {
+          "name": "Balham",
+          "pinyin": "balham",
+          "fullPinyin": "Balham",
+          "x": 7616.2,
+          "y": 7217.3
+        },
+        {
+          "name": "Tooting Bec",
+          "pinyin": "tootingbec",
+          "fullPinyin": "Tooting Bec",
+          "x": 7513.1,
+          "y": 7404.6
+        },
+        {
+          "name": "Tooting Broadway",
+          "pinyin": "tootingbroadway",
+          "fullPinyin": "Tooting Broadway",
+          "x": 7380.8,
+          "y": 7602.7
+        },
+        {
+          "name": "Colliers Wood",
+          "pinyin": "collierswood",
+          "fullPinyin": "Colliers Wood",
+          "x": 7232.1,
+          "y": 7835.8
+        },
+        {
+          "name": "South Wimbledon",
+          "pinyin": "southwimbledon",
+          "fullPinyin": "South Wimbledon",
+          "x": 7019.0,
+          "y": 7906.0
+        },
+        {
+          "name": "Morden",
+          "pinyin": "morden",
+          "fullPinyin": "Morden",
+          "x": 6975.6,
+          "y": 8230.1
+        }
+      ]
+    },
+    {
+      "id": "northern-high-barnet-battersea-power-station",
+      "shortName": "NOR5",
+      "sourceLineId": "northern",
+      "name": "Northern",
+      "nameEn": "Northern",
+      "color": "#000000",
+      "stations": [
+        {
+          "name": "High Barnet",
+          "pinyin": "highbarnet",
+          "fullPinyin": "High Barnet",
+          "x": 6983.9,
+          "y": 2115.6
+        },
+        {
+          "name": "Totteridge & Whetstone",
+          "pinyin": "totteridgewhetstone",
+          "fullPinyin": "Totteridge & Whetstone",
+          "x": 7214.9,
+          "y": 2606.5
+        },
+        {
+          "name": "Woodside Park",
+          "pinyin": "woodsidepark",
+          "fullPinyin": "Woodside Park",
+          "x": 7119.8,
+          "y": 2916.3
+        },
+        {
+          "name": "West Finchley",
+          "pinyin": "westfinchley",
+          "fullPinyin": "West Finchley",
+          "x": 7074.8,
+          "y": 3127.7
+        },
+        {
+          "name": "Finchley Central",
+          "pinyin": "finchleycentral",
+          "fullPinyin": "Finchley Central",
+          "x": 7011.0,
+          "y": 3337.0
+        },
+        {
+          "name": "East Finchley",
+          "pinyin": "eastfinchley",
+          "fullPinyin": "East Finchley",
+          "x": 7432.3,
+          "y": 3676.5
+        },
+        {
+          "name": "Highgate",
+          "pinyin": "highgate",
+          "fullPinyin": "Highgate",
+          "x": 7725.6,
+          "y": 3912.7
+        },
+        {
+          "name": "Archway",
+          "pinyin": "archway",
+          "fullPinyin": "Archway",
+          "x": 7894.6,
+          "y": 4209.5
+        },
+        {
+          "name": "Tufnell Park",
+          "pinyin": "tufnellpark",
+          "fullPinyin": "Tufnell Park",
+          "x": 7839.2,
+          "y": 4422.5
+        },
+        {
+          "name": "Kentish Town",
+          "pinyin": "kentishtown",
+          "fullPinyin": "Kentish Town",
+          "x": 7804.0,
+          "y": 4582.8
+        },
+        {
+          "name": "Camden Town",
+          "pinyin": "camdentown",
+          "fullPinyin": "Camden Town",
+          "x": 7773.3,
+          "y": 4854.0
+        },
+        {
+          "name": "Mornington Crescent",
+          "pinyin": "morningtoncrescent",
+          "fullPinyin": "Mornington Crescent",
+          "x": 7833.8,
+          "y": 4967.6
+        },
+        {
+          "name": "Euston",
+          "pinyin": "euston",
+          "fullPinyin": "Euston",
+          "x": 7910.4,
+          "y": 5132.0
+        },
+        {
+          "name": "Warren Street",
+          "pinyin": "warrenstreet",
+          "fullPinyin": "Warren Street",
+          "x": 7840.9,
+          "y": 5207.1
+        },
+        {
+          "name": "Goodge Street",
+          "pinyin": "goodgestreet",
+          "fullPinyin": "Goodge Street",
+          "x": 7901.6,
+          "y": 5314.2
+        },
+        {
+          "name": "Tottenham Court Road",
+          "pinyin": "tottenhamcourtroad",
+          "fullPinyin": "Tottenham Court Road",
+          "x": 7962.1,
+          "y": 5416.9
+        },
+        {
+          "name": "Leicester Square",
+          "pinyin": "leicestersquare",
+          "fullPinyin": "Leicester Square",
+          "x": 7992.4,
+          "y": 5541.0
+        },
+        {
+          "name": "Charing Cross",
+          "pinyin": "charingcross",
+          "fullPinyin": "Charing Cross",
+          "x": 8010.0,
+          "y": 5638.8
+        },
+        {
+          "name": "Embankment",
+          "pinyin": "embankment",
+          "fullPinyin": "Embankment",
+          "x": 8080.6,
+          "y": 5647.5
+        },
+        {
+          "name": "Waterloo",
+          "pinyin": "waterloo",
+          "fullPinyin": "Waterloo",
+          "x": 8201.4,
+          "y": 5740.0
+        },
+        {
+          "name": "Kennington",
+          "pinyin": "kennington",
+          "fullPinyin": "Kennington",
+          "x": 8336.4,
+          "y": 6108.3
+        },
+        {
+          "name": "Nine Elms",
+          "pinyin": "nineelms",
+          "fullPinyin": "Nine Elms",
+          "x": 7991.7,
+          "y": 6315.7
+        },
+        {
+          "name": "Battersea Power Station",
+          "pinyin": "batterseapowerstation",
+          "fullPinyin": "Battersea Power Station",
+          "x": 7782.4,
+          "y": 6315.2
+        }
+      ]
+    },
+    {
+      "id": "northern-high-barnet-morden-via-charing-cross",
+      "shortName": "NOR6",
+      "sourceLineId": "northern",
+      "name": "Northern · via Charing Cross",
+      "nameEn": "Northern",
+      "color": "#000000",
+      "stations": [
+        {
+          "name": "High Barnet",
+          "pinyin": "highbarnet",
+          "fullPinyin": "High Barnet",
+          "x": 6983.9,
+          "y": 2115.6
+        },
+        {
+          "name": "Totteridge & Whetstone",
+          "pinyin": "totteridgewhetstone",
+          "fullPinyin": "Totteridge & Whetstone",
+          "x": 7214.9,
+          "y": 2606.5
+        },
+        {
+          "name": "Woodside Park",
+          "pinyin": "woodsidepark",
+          "fullPinyin": "Woodside Park",
+          "x": 7119.8,
+          "y": 2916.3
+        },
+        {
+          "name": "West Finchley",
+          "pinyin": "westfinchley",
+          "fullPinyin": "West Finchley",
+          "x": 7074.8,
+          "y": 3127.7
+        },
+        {
+          "name": "Finchley Central",
+          "pinyin": "finchleycentral",
+          "fullPinyin": "Finchley Central",
+          "x": 7011.0,
+          "y": 3337.0
+        },
+        {
+          "name": "East Finchley",
+          "pinyin": "eastfinchley",
+          "fullPinyin": "East Finchley",
+          "x": 7432.3,
+          "y": 3676.5
+        },
+        {
+          "name": "Highgate",
+          "pinyin": "highgate",
+          "fullPinyin": "Highgate",
+          "x": 7725.6,
+          "y": 3912.7
+        },
+        {
+          "name": "Archway",
+          "pinyin": "archway",
+          "fullPinyin": "Archway",
+          "x": 7894.6,
+          "y": 4209.5
+        },
+        {
+          "name": "Tufnell Park",
+          "pinyin": "tufnellpark",
+          "fullPinyin": "Tufnell Park",
+          "x": 7839.2,
+          "y": 4422.5
+        },
+        {
+          "name": "Kentish Town",
+          "pinyin": "kentishtown",
+          "fullPinyin": "Kentish Town",
+          "x": 7804.0,
+          "y": 4582.8
+        },
+        {
+          "name": "Camden Town",
+          "pinyin": "camdentown",
+          "fullPinyin": "Camden Town",
+          "x": 7773.3,
+          "y": 4854.0
+        },
+        {
+          "name": "Mornington Crescent",
+          "pinyin": "morningtoncrescent",
+          "fullPinyin": "Mornington Crescent",
+          "x": 7833.8,
+          "y": 4967.6
+        },
+        {
+          "name": "Euston",
+          "pinyin": "euston",
+          "fullPinyin": "Euston",
+          "x": 7910.4,
+          "y": 5132.0
+        },
+        {
+          "name": "Warren Street",
+          "pinyin": "warrenstreet",
+          "fullPinyin": "Warren Street",
+          "x": 7840.9,
+          "y": 5207.1
+        },
+        {
+          "name": "Goodge Street",
+          "pinyin": "goodgestreet",
+          "fullPinyin": "Goodge Street",
+          "x": 7901.6,
+          "y": 5314.2
+        },
+        {
+          "name": "Tottenham Court Road",
+          "pinyin": "tottenhamcourtroad",
+          "fullPinyin": "Tottenham Court Road",
+          "x": 7962.1,
+          "y": 5416.9
+        },
+        {
+          "name": "Leicester Square",
+          "pinyin": "leicestersquare",
+          "fullPinyin": "Leicester Square",
+          "x": 7992.4,
+          "y": 5541.0
+        },
+        {
+          "name": "Charing Cross",
+          "pinyin": "charingcross",
+          "fullPinyin": "Charing Cross",
+          "x": 8010.0,
+          "y": 5638.8
+        },
+        {
+          "name": "Embankment",
+          "pinyin": "embankment",
+          "fullPinyin": "Embankment",
+          "x": 8080.6,
+          "y": 5647.5
+        },
+        {
+          "name": "Waterloo",
+          "pinyin": "waterloo",
+          "fullPinyin": "Waterloo",
+          "x": 8201.4,
+          "y": 5740.0
+        },
+        {
+          "name": "Kennington",
+          "pinyin": "kennington",
+          "fullPinyin": "Kennington",
+          "x": 8336.4,
+          "y": 6108.3
+        },
+        {
+          "name": "Oval",
+          "pinyin": "oval",
+          "fullPinyin": "Oval",
+          "x": 8237.2,
+          "y": 6268.0
+        },
+        {
+          "name": "Stockwell",
+          "pinyin": "stockwell",
+          "fullPinyin": "Stockwell",
+          "x": 8081.0,
+          "y": 6506.0
+        },
+        {
+          "name": "Clapham North",
+          "pinyin": "claphamnorth",
+          "fullPinyin": "Clapham North",
+          "x": 7968.1,
+          "y": 6679.5
+        },
+        {
+          "name": "Clapham Common",
+          "pinyin": "claphamcommon",
+          "fullPinyin": "Clapham Common",
+          "x": 7841.0,
+          "y": 6763.0
+        },
+        {
+          "name": "Clapham South",
+          "pinyin": "claphamsouth",
+          "fullPinyin": "Clapham South",
+          "x": 7699.1,
+          "y": 6986.7
+        },
+        {
+          "name": "Balham",
+          "pinyin": "balham",
+          "fullPinyin": "Balham",
+          "x": 7616.2,
+          "y": 7217.3
+        },
+        {
+          "name": "Tooting Bec",
+          "pinyin": "tootingbec",
+          "fullPinyin": "Tooting Bec",
+          "x": 7513.1,
+          "y": 7404.6
+        },
+        {
+          "name": "Tooting Broadway",
+          "pinyin": "tootingbroadway",
+          "fullPinyin": "Tooting Broadway",
+          "x": 7380.8,
+          "y": 7602.7
+        },
+        {
+          "name": "Colliers Wood",
+          "pinyin": "collierswood",
+          "fullPinyin": "Colliers Wood",
+          "x": 7232.1,
+          "y": 7835.8
+        },
+        {
+          "name": "South Wimbledon",
+          "pinyin": "southwimbledon",
+          "fullPinyin": "South Wimbledon",
+          "x": 7019.0,
+          "y": 7906.0
+        },
+        {
+          "name": "Morden",
+          "pinyin": "morden",
+          "fullPinyin": "Morden",
+          "x": 6975.6,
+          "y": 8230.1
+        }
+      ]
+    },
+    {
+      "id": "northern-mill-hill-east-morden-via-bank",
+      "shortName": "NOR7",
+      "sourceLineId": "northern",
+      "name": "Northern · via Bank",
+      "nameEn": "Northern",
+      "color": "#000000",
+      "stations": [
+        {
+          "name": "Mill Hill East",
+          "pinyin": "millhilleast",
+          "fullPinyin": "Mill Hill East",
+          "x": 6743.7,
+          "y": 3157.1
+        },
+        {
+          "name": "Finchley Central",
+          "pinyin": "finchleycentral",
+          "fullPinyin": "Finchley Central",
+          "x": 7011.0,
+          "y": 3337.0
+        },
+        {
+          "name": "East Finchley",
+          "pinyin": "eastfinchley",
+          "fullPinyin": "East Finchley",
+          "x": 7432.3,
+          "y": 3676.5
+        },
+        {
+          "name": "Highgate",
+          "pinyin": "highgate",
+          "fullPinyin": "Highgate",
+          "x": 7725.6,
+          "y": 3912.7
+        },
+        {
+          "name": "Archway",
+          "pinyin": "archway",
+          "fullPinyin": "Archway",
+          "x": 7894.6,
+          "y": 4209.5
+        },
+        {
+          "name": "Tufnell Park",
+          "pinyin": "tufnellpark",
+          "fullPinyin": "Tufnell Park",
+          "x": 7839.2,
+          "y": 4422.5
+        },
+        {
+          "name": "Kentish Town",
+          "pinyin": "kentishtown",
+          "fullPinyin": "Kentish Town",
+          "x": 7804.0,
+          "y": 4582.8
+        },
+        {
+          "name": "Camden Town",
+          "pinyin": "camdentown",
+          "fullPinyin": "Camden Town",
+          "x": 7773.3,
+          "y": 4854.0
+        },
+        {
+          "name": "Euston",
+          "pinyin": "euston",
+          "fullPinyin": "Euston",
+          "x": 7910.4,
+          "y": 5132.0
+        },
+        {
+          "name": "King's Cross St. Pancras",
+          "pinyin": "kingscrossstpancras",
+          "fullPinyin": "King's Cross St. Pancras",
+          "x": 8072.5,
+          "y": 5066.5
+        },
+        {
+          "name": "Angel",
+          "pinyin": "angel",
+          "fullPinyin": "Angel",
+          "x": 8330.4,
+          "y": 5037.5
+        },
+        {
+          "name": "Old Street",
+          "pinyin": "oldstreet",
+          "fullPinyin": "Old Street",
+          "x": 8614.9,
+          "y": 5184.6
+        },
+        {
+          "name": "Moorgate",
+          "pinyin": "moorgate",
+          "fullPinyin": "Moorgate",
+          "x": 8606.5,
+          "y": 5373.8
+        },
+        {
+          "name": "Bank",
+          "pinyin": "bank",
+          "fullPinyin": "Bank",
+          "x": 8597.6,
+          "y": 5492.5
+        },
+        {
+          "name": "London Bridge",
+          "pinyin": "londonbridge",
+          "fullPinyin": "London Bridge",
+          "x": 8598.0,
+          "y": 5680.4
+        },
+        {
+          "name": "Borough",
+          "pinyin": "borough",
+          "fullPinyin": "Borough",
+          "x": 8529.2,
+          "y": 5791.7
+        },
+        {
+          "name": "Elephant & Castle",
+          "pinyin": "elephantcastle",
+          "fullPinyin": "Elephant & Castle",
+          "x": 8418.4,
+          "y": 5955.7
+        },
+        {
+          "name": "Kennington",
+          "pinyin": "kennington",
+          "fullPinyin": "Kennington",
+          "x": 8336.4,
+          "y": 6108.3
+        },
+        {
+          "name": "Oval",
+          "pinyin": "oval",
+          "fullPinyin": "Oval",
+          "x": 8237.2,
+          "y": 6268.0
+        },
+        {
+          "name": "Stockwell",
+          "pinyin": "stockwell",
+          "fullPinyin": "Stockwell",
+          "x": 8081.0,
+          "y": 6506.0
+        },
+        {
+          "name": "Clapham North",
+          "pinyin": "claphamnorth",
+          "fullPinyin": "Clapham North",
+          "x": 7968.1,
+          "y": 6679.5
+        },
+        {
+          "name": "Clapham Common",
+          "pinyin": "claphamcommon",
+          "fullPinyin": "Clapham Common",
+          "x": 7841.0,
+          "y": 6763.0
+        },
+        {
+          "name": "Clapham South",
+          "pinyin": "claphamsouth",
+          "fullPinyin": "Clapham South",
+          "x": 7699.1,
+          "y": 6986.7
+        },
+        {
+          "name": "Balham",
+          "pinyin": "balham",
+          "fullPinyin": "Balham",
+          "x": 7616.2,
+          "y": 7217.3
+        },
+        {
+          "name": "Tooting Bec",
+          "pinyin": "tootingbec",
+          "fullPinyin": "Tooting Bec",
+          "x": 7513.1,
+          "y": 7404.6
+        },
+        {
+          "name": "Tooting Broadway",
+          "pinyin": "tootingbroadway",
+          "fullPinyin": "Tooting Broadway",
+          "x": 7380.8,
+          "y": 7602.7
+        },
+        {
+          "name": "Colliers Wood",
+          "pinyin": "collierswood",
+          "fullPinyin": "Colliers Wood",
+          "x": 7232.1,
+          "y": 7835.8
+        },
+        {
+          "name": "South Wimbledon",
+          "pinyin": "southwimbledon",
+          "fullPinyin": "South Wimbledon",
+          "x": 7019.0,
+          "y": 7906.0
+        },
+        {
+          "name": "Morden",
+          "pinyin": "morden",
+          "fullPinyin": "Morden",
+          "x": 6975.6,
+          "y": 8230.1
+        }
+      ]
+    },
+    {
+      "id": "northern-mill-hill-east-morden-via-charing-cross",
+      "shortName": "NOR8",
+      "sourceLineId": "northern",
+      "name": "Northern · via Charing Cross",
+      "nameEn": "Northern",
+      "color": "#000000",
+      "stations": [
+        {
+          "name": "Mill Hill East",
+          "pinyin": "millhilleast",
+          "fullPinyin": "Mill Hill East",
+          "x": 6743.7,
+          "y": 3157.1
+        },
+        {
+          "name": "Finchley Central",
+          "pinyin": "finchleycentral",
+          "fullPinyin": "Finchley Central",
+          "x": 7011.0,
+          "y": 3337.0
+        },
+        {
+          "name": "East Finchley",
+          "pinyin": "eastfinchley",
+          "fullPinyin": "East Finchley",
+          "x": 7432.3,
+          "y": 3676.5
+        },
+        {
+          "name": "Highgate",
+          "pinyin": "highgate",
+          "fullPinyin": "Highgate",
+          "x": 7725.6,
+          "y": 3912.7
+        },
+        {
+          "name": "Archway",
+          "pinyin": "archway",
+          "fullPinyin": "Archway",
+          "x": 7894.6,
+          "y": 4209.5
+        },
+        {
+          "name": "Tufnell Park",
+          "pinyin": "tufnellpark",
+          "fullPinyin": "Tufnell Park",
+          "x": 7839.2,
+          "y": 4422.5
+        },
+        {
+          "name": "Kentish Town",
+          "pinyin": "kentishtown",
+          "fullPinyin": "Kentish Town",
+          "x": 7804.0,
+          "y": 4582.8
+        },
+        {
+          "name": "Camden Town",
+          "pinyin": "camdentown",
+          "fullPinyin": "Camden Town",
+          "x": 7773.3,
+          "y": 4854.0
+        },
+        {
+          "name": "Mornington Crescent",
+          "pinyin": "morningtoncrescent",
+          "fullPinyin": "Mornington Crescent",
+          "x": 7833.8,
+          "y": 4967.6
+        },
+        {
+          "name": "Euston",
+          "pinyin": "euston",
+          "fullPinyin": "Euston",
+          "x": 7910.4,
+          "y": 5132.0
+        },
+        {
+          "name": "Warren Street",
+          "pinyin": "warrenstreet",
+          "fullPinyin": "Warren Street",
+          "x": 7840.9,
+          "y": 5207.1
+        },
+        {
+          "name": "Goodge Street",
+          "pinyin": "goodgestreet",
+          "fullPinyin": "Goodge Street",
+          "x": 7901.6,
+          "y": 5314.2
+        },
+        {
+          "name": "Tottenham Court Road",
+          "pinyin": "tottenhamcourtroad",
+          "fullPinyin": "Tottenham Court Road",
+          "x": 7962.1,
+          "y": 5416.9
+        },
+        {
+          "name": "Leicester Square",
+          "pinyin": "leicestersquare",
+          "fullPinyin": "Leicester Square",
+          "x": 7992.4,
+          "y": 5541.0
+        },
+        {
+          "name": "Charing Cross",
+          "pinyin": "charingcross",
+          "fullPinyin": "Charing Cross",
+          "x": 8010.0,
+          "y": 5638.8
+        },
+        {
+          "name": "Embankment",
+          "pinyin": "embankment",
+          "fullPinyin": "Embankment",
+          "x": 8080.6,
+          "y": 5647.5
+        },
+        {
+          "name": "Waterloo",
+          "pinyin": "waterloo",
+          "fullPinyin": "Waterloo",
+          "x": 8201.4,
+          "y": 5740.0
+        },
+        {
+          "name": "Kennington",
+          "pinyin": "kennington",
+          "fullPinyin": "Kennington",
+          "x": 8336.4,
+          "y": 6108.3
+        },
+        {
+          "name": "Oval",
+          "pinyin": "oval",
+          "fullPinyin": "Oval",
+          "x": 8237.2,
+          "y": 6268.0
+        },
+        {
+          "name": "Stockwell",
+          "pinyin": "stockwell",
+          "fullPinyin": "Stockwell",
+          "x": 8081.0,
+          "y": 6506.0
+        },
+        {
+          "name": "Clapham North",
+          "pinyin": "claphamnorth",
+          "fullPinyin": "Clapham North",
+          "x": 7968.1,
+          "y": 6679.5
+        },
+        {
+          "name": "Clapham Common",
+          "pinyin": "claphamcommon",
+          "fullPinyin": "Clapham Common",
+          "x": 7841.0,
+          "y": 6763.0
+        },
+        {
+          "name": "Clapham South",
+          "pinyin": "claphamsouth",
+          "fullPinyin": "Clapham South",
+          "x": 7699.1,
+          "y": 6986.7
+        },
+        {
+          "name": "Balham",
+          "pinyin": "balham",
+          "fullPinyin": "Balham",
+          "x": 7616.2,
+          "y": 7217.3
+        },
+        {
+          "name": "Tooting Bec",
+          "pinyin": "tootingbec",
+          "fullPinyin": "Tooting Bec",
+          "x": 7513.1,
+          "y": 7404.6
+        },
+        {
+          "name": "Tooting Broadway",
+          "pinyin": "tootingbroadway",
+          "fullPinyin": "Tooting Broadway",
+          "x": 7380.8,
+          "y": 7602.7
+        },
+        {
+          "name": "Colliers Wood",
+          "pinyin": "collierswood",
+          "fullPinyin": "Colliers Wood",
+          "x": 7232.1,
+          "y": 7835.8
+        },
+        {
+          "name": "South Wimbledon",
+          "pinyin": "southwimbledon",
+          "fullPinyin": "South Wimbledon",
+          "x": 7019.0,
+          "y": 7906.0
+        },
+        {
+          "name": "Morden",
+          "pinyin": "morden",
+          "fullPinyin": "Morden",
+          "x": 6975.6,
+          "y": 8230.1
+        }
+      ]
+    },
+    {
+      "id": "piccadilly-cockfosters-uxbridge",
+      "shortName": "PIC1",
+      "sourceLineId": "piccadilly",
+      "name": "Piccadilly",
+      "nameEn": "Piccadilly",
+      "color": "#003688",
+      "stations": [
+        {
+          "name": "Cockfosters",
+          "pinyin": "cockfosters",
+          "fullPinyin": "Cockfosters",
+          "x": 7674.8,
+          "y": 2091.5
+        },
+        {
+          "name": "Oakwood",
+          "pinyin": "oakwood",
+          "fullPinyin": "Oakwood",
+          "x": 7934.9,
+          "y": 2184.9
+        },
+        {
+          "name": "Southgate",
+          "pinyin": "southgate",
+          "fullPinyin": "Southgate",
+          "x": 8001.8,
+          "y": 2564.2
+        },
+        {
+          "name": "Arnos Grove",
+          "pinyin": "arnosgrove",
+          "fullPinyin": "Arnos Grove",
+          "x": 7921.5,
+          "y": 2954.8
+        },
+        {
+          "name": "Bounds Green",
+          "pinyin": "boundsgreen",
+          "fullPinyin": "Bounds Green",
+          "x": 8056.6,
+          "y": 3186.5
+        },
+        {
+          "name": "Wood Green",
+          "pinyin": "woodgreen",
+          "fullPinyin": "Wood Green",
+          "x": 8276.3,
+          "y": 3421.7
+        },
+        {
+          "name": "Turnpike Lane",
+          "pinyin": "turnpikelane",
+          "fullPinyin": "Turnpike Lane",
+          "x": 8382.5,
+          "y": 3599.1
+        },
+        {
+          "name": "Manor House",
+          "pinyin": "manorhouse",
+          "fullPinyin": "Manor House",
+          "x": 8487.1,
+          "y": 4080.0
+        },
+        {
+          "name": "Finsbury Park",
+          "pinyin": "finsburypark",
+          "fullPinyin": "Finsbury Park",
+          "x": 8323.2,
+          "y": 4242.0
+        },
+        {
+          "name": "Arsenal",
+          "pinyin": "arsenal",
+          "fullPinyin": "Arsenal",
+          "x": 8313.5,
+          "y": 4377.4
+        },
+        {
+          "name": "Holloway Road",
+          "pinyin": "hollowayroad",
+          "fullPinyin": "Holloway Road",
+          "x": 8224.9,
+          "y": 4524.1
+        },
+        {
+          "name": "Caledonian Road",
+          "pinyin": "caledonianroad",
+          "fullPinyin": "Caledonian Road",
+          "x": 8144.5,
+          "y": 4626.9
+        },
+        {
+          "name": "King's Cross St. Pancras",
+          "pinyin": "kingscrossstpancras",
+          "fullPinyin": "King's Cross St. Pancras",
+          "x": 8072.5,
+          "y": 5066.5
+        },
+        {
+          "name": "Russell Square",
+          "pinyin": "russellsquare",
+          "fullPinyin": "Russell Square",
+          "x": 8055.8,
+          "y": 5253.3
+        },
+        {
+          "name": "Holborn",
+          "pinyin": "holborn",
+          "fullPinyin": "Holborn",
+          "x": 8114.2,
+          "y": 5388.5
+        },
+        {
+          "name": "Covent Garden",
+          "pinyin": "coventgarden",
+          "fullPinyin": "Covent Garden",
+          "x": 8053.5,
+          "y": 5499.0
+        },
+        {
+          "name": "Leicester Square",
+          "pinyin": "leicestersquare",
+          "fullPinyin": "Leicester Square",
+          "x": 7992.4,
+          "y": 5541.0
+        },
+        {
+          "name": "Piccadilly Circus",
+          "pinyin": "piccadillycircus",
+          "fullPinyin": "Piccadilly Circus",
+          "x": 7910.2,
+          "y": 5573.9
+        },
+        {
+          "name": "Green Park",
+          "pinyin": "greenpark",
+          "fullPinyin": "Green Park",
+          "x": 7772.6,
+          "y": 5650.2
+        },
+        {
+          "name": "Hyde Park Corner",
+          "pinyin": "hydeparkcorner",
+          "fullPinyin": "Hyde Park Corner",
+          "x": 7624.7,
+          "y": 5746.5
+        },
+        {
+          "name": "Knightsbridge",
+          "pinyin": "knightsbridge",
+          "fullPinyin": "Knightsbridge",
+          "x": 7501.2,
+          "y": 5780.2
+        },
+        {
+          "name": "South Kensington",
+          "pinyin": "southkensington",
+          "fullPinyin": "South Kensington",
+          "x": 7292.5,
+          "y": 5966.6
+        },
+        {
+          "name": "Gloucester Road",
+          "pinyin": "gloucesterroad",
+          "fullPinyin": "Gloucester Road",
+          "x": 7162.1,
+          "y": 5961.2
+        },
+        {
+          "name": "Earl's Court",
+          "pinyin": "earlscourt",
+          "fullPinyin": "Earl's Court",
+          "x": 6998.0,
+          "y": 6016.6
+        },
+        {
+          "name": "Barons Court",
+          "pinyin": "baronscourt",
+          "fullPinyin": "Barons Court",
+          "x": 6691.0,
+          "y": 6059.7
+        },
+        {
+          "name": "Hammersmith (Dist&Picc Line)",
+          "pinyin": "hammersmithdistpiccline",
+          "fullPinyin": "Hammersmith (Dist&Picc Line)",
+          "x": 6534.9,
+          "y": 6010.8
+        },
+        {
+          "name": "Turnham Green",
+          "pinyin": "turnhamgreen",
+          "fullPinyin": "Turnham Green",
+          "x": 6061.3,
+          "y": 5940.7
+        },
+        {
+          "name": "Acton Town",
+          "pinyin": "actontown",
+          "fullPinyin": "Acton Town",
+          "x": 5664.6,
+          "y": 5746.0
+        },
+        {
+          "name": "Ealing Common",
+          "pinyin": "ealingcommon",
+          "fullPinyin": "Ealing Common",
+          "x": 5545.2,
+          "y": 5571.6
+        },
+        {
+          "name": "North Ealing",
+          "pinyin": "northealing",
+          "fullPinyin": "North Ealing",
+          "x": 5535.9,
+          "y": 5390.3
+        },
+        {
+          "name": "Park Royal",
+          "pinyin": "parkroyal",
+          "fullPinyin": "Park Royal",
+          "x": 5605.2,
+          "y": 5153.6
+        },
+        {
+          "name": "Alperton",
+          "pinyin": "alperton",
+          "fullPinyin": "Alperton",
+          "x": 5371.5,
+          "y": 4821.2
+        },
+        {
+          "name": "Sudbury Town",
+          "pinyin": "sudburytown",
+          "fullPinyin": "Sudbury Town",
+          "x": 5124.4,
+          "y": 4570.4
+        },
+        {
+          "name": "Sudbury Hill",
+          "pinyin": "sudburyhill",
+          "fullPinyin": "Sudbury Hill",
+          "x": 4807.6,
+          "y": 4419.5
+        },
+        {
+          "name": "South Harrow",
+          "pinyin": "southharrow",
+          "fullPinyin": "South Harrow",
+          "x": 4561.8,
+          "y": 4224.0
+        },
+        {
+          "name": "Rayners Lane",
+          "pinyin": "raynerslane",
+          "fullPinyin": "Rayners Lane",
+          "x": 4276.5,
+          "y": 3971.5
+        },
+        {
+          "name": "Eastcote",
+          "pinyin": "eastcote",
+          "fullPinyin": "Eastcote",
+          "x": 3874.6,
+          "y": 3938.0
+        },
+        {
+          "name": "Ruislip Manor",
+          "pinyin": "ruislipmanor",
+          "fullPinyin": "Ruislip Manor",
+          "x": 3635.8,
+          "y": 4019.3
+        },
+        {
+          "name": "Ruislip",
+          "pinyin": "ruislip",
+          "fullPinyin": "Ruislip",
+          "x": 3499.1,
+          "y": 4064.8
+        },
+        {
+          "name": "Ickenham",
+          "pinyin": "ickenham",
+          "fullPinyin": "Ickenham",
+          "x": 3191.3,
+          "y": 4295.3
+        },
+        {
+          "name": "Hillingdon",
+          "pinyin": "hillingdon",
+          "fullPinyin": "Hillingdon",
+          "x": 3071.5,
+          "y": 4499.0
+        },
+        {
+          "name": "Uxbridge",
+          "pinyin": "uxbridge",
+          "fullPinyin": "Uxbridge",
+          "x": 2640.9,
+          "y": 4675.0
+        }
+      ]
+    },
+    {
+      "id": "piccadilly-cockfosters-heathrow-terminal-4",
+      "shortName": "PIC2",
+      "sourceLineId": "piccadilly",
+      "name": "Piccadilly",
+      "nameEn": "Piccadilly",
+      "color": "#003688",
+      "stations": [
+        {
+          "name": "Cockfosters",
+          "pinyin": "cockfosters",
+          "fullPinyin": "Cockfosters",
+          "x": 7674.8,
+          "y": 2091.5
+        },
+        {
+          "name": "Oakwood",
+          "pinyin": "oakwood",
+          "fullPinyin": "Oakwood",
+          "x": 7934.9,
+          "y": 2184.9
+        },
+        {
+          "name": "Southgate",
+          "pinyin": "southgate",
+          "fullPinyin": "Southgate",
+          "x": 8001.8,
+          "y": 2564.2
+        },
+        {
+          "name": "Arnos Grove",
+          "pinyin": "arnosgrove",
+          "fullPinyin": "Arnos Grove",
+          "x": 7921.5,
+          "y": 2954.8
+        },
+        {
+          "name": "Bounds Green",
+          "pinyin": "boundsgreen",
+          "fullPinyin": "Bounds Green",
+          "x": 8056.6,
+          "y": 3186.5
+        },
+        {
+          "name": "Wood Green",
+          "pinyin": "woodgreen",
+          "fullPinyin": "Wood Green",
+          "x": 8276.3,
+          "y": 3421.7
+        },
+        {
+          "name": "Turnpike Lane",
+          "pinyin": "turnpikelane",
+          "fullPinyin": "Turnpike Lane",
+          "x": 8382.5,
+          "y": 3599.1
+        },
+        {
+          "name": "Manor House",
+          "pinyin": "manorhouse",
+          "fullPinyin": "Manor House",
+          "x": 8487.1,
+          "y": 4080.0
+        },
+        {
+          "name": "Finsbury Park",
+          "pinyin": "finsburypark",
+          "fullPinyin": "Finsbury Park",
+          "x": 8323.2,
+          "y": 4242.0
+        },
+        {
+          "name": "Arsenal",
+          "pinyin": "arsenal",
+          "fullPinyin": "Arsenal",
+          "x": 8313.5,
+          "y": 4377.4
+        },
+        {
+          "name": "Holloway Road",
+          "pinyin": "hollowayroad",
+          "fullPinyin": "Holloway Road",
+          "x": 8224.9,
+          "y": 4524.1
+        },
+        {
+          "name": "Caledonian Road",
+          "pinyin": "caledonianroad",
+          "fullPinyin": "Caledonian Road",
+          "x": 8144.5,
+          "y": 4626.9
+        },
+        {
+          "name": "King's Cross St. Pancras",
+          "pinyin": "kingscrossstpancras",
+          "fullPinyin": "King's Cross St. Pancras",
+          "x": 8072.5,
+          "y": 5066.5
+        },
+        {
+          "name": "Russell Square",
+          "pinyin": "russellsquare",
+          "fullPinyin": "Russell Square",
+          "x": 8055.8,
+          "y": 5253.3
+        },
+        {
+          "name": "Holborn",
+          "pinyin": "holborn",
+          "fullPinyin": "Holborn",
+          "x": 8114.2,
+          "y": 5388.5
+        },
+        {
+          "name": "Covent Garden",
+          "pinyin": "coventgarden",
+          "fullPinyin": "Covent Garden",
+          "x": 8053.5,
+          "y": 5499.0
+        },
+        {
+          "name": "Leicester Square",
+          "pinyin": "leicestersquare",
+          "fullPinyin": "Leicester Square",
+          "x": 7992.4,
+          "y": 5541.0
+        },
+        {
+          "name": "Piccadilly Circus",
+          "pinyin": "piccadillycircus",
+          "fullPinyin": "Piccadilly Circus",
+          "x": 7910.2,
+          "y": 5573.9
+        },
+        {
+          "name": "Green Park",
+          "pinyin": "greenpark",
+          "fullPinyin": "Green Park",
+          "x": 7772.6,
+          "y": 5650.2
+        },
+        {
+          "name": "Hyde Park Corner",
+          "pinyin": "hydeparkcorner",
+          "fullPinyin": "Hyde Park Corner",
+          "x": 7624.7,
+          "y": 5746.5
+        },
+        {
+          "name": "Knightsbridge",
+          "pinyin": "knightsbridge",
+          "fullPinyin": "Knightsbridge",
+          "x": 7501.2,
+          "y": 5780.2
+        },
+        {
+          "name": "South Kensington",
+          "pinyin": "southkensington",
+          "fullPinyin": "South Kensington",
+          "x": 7292.5,
+          "y": 5966.6
+        },
+        {
+          "name": "Gloucester Road",
+          "pinyin": "gloucesterroad",
+          "fullPinyin": "Gloucester Road",
+          "x": 7162.1,
+          "y": 5961.2
+        },
+        {
+          "name": "Earl's Court",
+          "pinyin": "earlscourt",
+          "fullPinyin": "Earl's Court",
+          "x": 6998.0,
+          "y": 6016.6
+        },
+        {
+          "name": "Barons Court",
+          "pinyin": "baronscourt",
+          "fullPinyin": "Barons Court",
+          "x": 6691.0,
+          "y": 6059.7
+        },
+        {
+          "name": "Hammersmith (Dist&Picc Line)",
+          "pinyin": "hammersmithdistpiccline",
+          "fullPinyin": "Hammersmith (Dist&Picc Line)",
+          "x": 6534.9,
+          "y": 6010.8
+        },
+        {
+          "name": "Turnham Green",
+          "pinyin": "turnhamgreen",
+          "fullPinyin": "Turnham Green",
+          "x": 6061.3,
+          "y": 5940.7
+        },
+        {
+          "name": "Acton Town",
+          "pinyin": "actontown",
+          "fullPinyin": "Acton Town",
+          "x": 5664.6,
+          "y": 5746.0
+        },
+        {
+          "name": "South Ealing",
+          "pinyin": "southealing",
+          "fullPinyin": "South Ealing",
+          "x": 5251.8,
+          "y": 5796.6
+        },
+        {
+          "name": "Northfields",
+          "pinyin": "northfields",
+          "fullPinyin": "Northfields",
+          "x": 5140.1,
+          "y": 5838.0
+        },
+        {
+          "name": "Boston Manor",
+          "pinyin": "bostonmanor",
+          "fullPinyin": "Boston Manor",
+          "x": 4983.6,
+          "y": 5928.7
+        },
+        {
+          "name": "Osterley",
+          "pinyin": "osterley",
+          "fullPinyin": "Osterley",
+          "x": 4565.9,
+          "y": 6282.2
+        },
+        {
+          "name": "Hounslow East",
+          "pinyin": "hounsloweast",
+          "fullPinyin": "Hounslow East",
+          "x": 4500.8,
+          "y": 6480.6
+        },
+        {
+          "name": "Hounslow Central",
+          "pinyin": "hounslowcentral",
+          "fullPinyin": "Hounslow Central",
+          "x": 4346.1,
+          "y": 6527.8
+        },
+        {
+          "name": "Hounslow West",
+          "pinyin": "hounslowwest",
+          "fullPinyin": "Hounslow West",
+          "x": 4040.4,
+          "y": 6474.3
+        },
+        {
+          "name": "Hatton Cross",
+          "pinyin": "hattoncross",
+          "fullPinyin": "Hatton Cross",
+          "x": 3479.3,
+          "y": 6639.8
+        },
+        {
+          "name": "Heathrow Terminal 4",
+          "pinyin": "heathrowterminal4",
+          "fullPinyin": "Heathrow Terminal 4",
+          "x": 3133.6,
+          "y": 6842.2
+        }
+      ]
+    },
+    {
+      "id": "piccadilly-cockfosters-heathrow-terminal-5",
+      "shortName": "PIC3",
+      "sourceLineId": "piccadilly",
+      "name": "Piccadilly",
+      "nameEn": "Piccadilly",
+      "color": "#003688",
+      "stations": [
+        {
+          "name": "Cockfosters",
+          "pinyin": "cockfosters",
+          "fullPinyin": "Cockfosters",
+          "x": 7674.8,
+          "y": 2091.5
+        },
+        {
+          "name": "Oakwood",
+          "pinyin": "oakwood",
+          "fullPinyin": "Oakwood",
+          "x": 7934.9,
+          "y": 2184.9
+        },
+        {
+          "name": "Southgate",
+          "pinyin": "southgate",
+          "fullPinyin": "Southgate",
+          "x": 8001.8,
+          "y": 2564.2
+        },
+        {
+          "name": "Arnos Grove",
+          "pinyin": "arnosgrove",
+          "fullPinyin": "Arnos Grove",
+          "x": 7921.5,
+          "y": 2954.8
+        },
+        {
+          "name": "Bounds Green",
+          "pinyin": "boundsgreen",
+          "fullPinyin": "Bounds Green",
+          "x": 8056.6,
+          "y": 3186.5
+        },
+        {
+          "name": "Wood Green",
+          "pinyin": "woodgreen",
+          "fullPinyin": "Wood Green",
+          "x": 8276.3,
+          "y": 3421.7
+        },
+        {
+          "name": "Turnpike Lane",
+          "pinyin": "turnpikelane",
+          "fullPinyin": "Turnpike Lane",
+          "x": 8382.5,
+          "y": 3599.1
+        },
+        {
+          "name": "Manor House",
+          "pinyin": "manorhouse",
+          "fullPinyin": "Manor House",
+          "x": 8487.1,
+          "y": 4080.0
+        },
+        {
+          "name": "Finsbury Park",
+          "pinyin": "finsburypark",
+          "fullPinyin": "Finsbury Park",
+          "x": 8323.2,
+          "y": 4242.0
+        },
+        {
+          "name": "Arsenal",
+          "pinyin": "arsenal",
+          "fullPinyin": "Arsenal",
+          "x": 8313.5,
+          "y": 4377.4
+        },
+        {
+          "name": "Holloway Road",
+          "pinyin": "hollowayroad",
+          "fullPinyin": "Holloway Road",
+          "x": 8224.9,
+          "y": 4524.1
+        },
+        {
+          "name": "Caledonian Road",
+          "pinyin": "caledonianroad",
+          "fullPinyin": "Caledonian Road",
+          "x": 8144.5,
+          "y": 4626.9
+        },
+        {
+          "name": "King's Cross St. Pancras",
+          "pinyin": "kingscrossstpancras",
+          "fullPinyin": "King's Cross St. Pancras",
+          "x": 8072.5,
+          "y": 5066.5
+        },
+        {
+          "name": "Russell Square",
+          "pinyin": "russellsquare",
+          "fullPinyin": "Russell Square",
+          "x": 8055.8,
+          "y": 5253.3
+        },
+        {
+          "name": "Holborn",
+          "pinyin": "holborn",
+          "fullPinyin": "Holborn",
+          "x": 8114.2,
+          "y": 5388.5
+        },
+        {
+          "name": "Covent Garden",
+          "pinyin": "coventgarden",
+          "fullPinyin": "Covent Garden",
+          "x": 8053.5,
+          "y": 5499.0
+        },
+        {
+          "name": "Leicester Square",
+          "pinyin": "leicestersquare",
+          "fullPinyin": "Leicester Square",
+          "x": 7992.4,
+          "y": 5541.0
+        },
+        {
+          "name": "Piccadilly Circus",
+          "pinyin": "piccadillycircus",
+          "fullPinyin": "Piccadilly Circus",
+          "x": 7910.2,
+          "y": 5573.9
+        },
+        {
+          "name": "Green Park",
+          "pinyin": "greenpark",
+          "fullPinyin": "Green Park",
+          "x": 7772.6,
+          "y": 5650.2
+        },
+        {
+          "name": "Hyde Park Corner",
+          "pinyin": "hydeparkcorner",
+          "fullPinyin": "Hyde Park Corner",
+          "x": 7624.7,
+          "y": 5746.5
+        },
+        {
+          "name": "Knightsbridge",
+          "pinyin": "knightsbridge",
+          "fullPinyin": "Knightsbridge",
+          "x": 7501.2,
+          "y": 5780.2
+        },
+        {
+          "name": "South Kensington",
+          "pinyin": "southkensington",
+          "fullPinyin": "South Kensington",
+          "x": 7292.5,
+          "y": 5966.6
+        },
+        {
+          "name": "Gloucester Road",
+          "pinyin": "gloucesterroad",
+          "fullPinyin": "Gloucester Road",
+          "x": 7162.1,
+          "y": 5961.2
+        },
+        {
+          "name": "Earl's Court",
+          "pinyin": "earlscourt",
+          "fullPinyin": "Earl's Court",
+          "x": 6998.0,
+          "y": 6016.6
+        },
+        {
+          "name": "Barons Court",
+          "pinyin": "baronscourt",
+          "fullPinyin": "Barons Court",
+          "x": 6691.0,
+          "y": 6059.7
+        },
+        {
+          "name": "Hammersmith (Dist&Picc Line)",
+          "pinyin": "hammersmithdistpiccline",
+          "fullPinyin": "Hammersmith (Dist&Picc Line)",
+          "x": 6534.9,
+          "y": 6010.8
+        },
+        {
+          "name": "Turnham Green",
+          "pinyin": "turnhamgreen",
+          "fullPinyin": "Turnham Green",
+          "x": 6061.3,
+          "y": 5940.7
+        },
+        {
+          "name": "Acton Town",
+          "pinyin": "actontown",
+          "fullPinyin": "Acton Town",
+          "x": 5664.6,
+          "y": 5746.0
+        },
+        {
+          "name": "South Ealing",
+          "pinyin": "southealing",
+          "fullPinyin": "South Ealing",
+          "x": 5251.8,
+          "y": 5796.6
+        },
+        {
+          "name": "Northfields",
+          "pinyin": "northfields",
+          "fullPinyin": "Northfields",
+          "x": 5140.1,
+          "y": 5838.0
+        },
+        {
+          "name": "Boston Manor",
+          "pinyin": "bostonmanor",
+          "fullPinyin": "Boston Manor",
+          "x": 4983.6,
+          "y": 5928.7
+        },
+        {
+          "name": "Osterley",
+          "pinyin": "osterley",
+          "fullPinyin": "Osterley",
+          "x": 4565.9,
+          "y": 6282.2
+        },
+        {
+          "name": "Hounslow East",
+          "pinyin": "hounsloweast",
+          "fullPinyin": "Hounslow East",
+          "x": 4500.8,
+          "y": 6480.6
+        },
+        {
+          "name": "Hounslow Central",
+          "pinyin": "hounslowcentral",
+          "fullPinyin": "Hounslow Central",
+          "x": 4346.1,
+          "y": 6527.8
+        },
+        {
+          "name": "Hounslow West",
+          "pinyin": "hounslowwest",
+          "fullPinyin": "Hounslow West",
+          "x": 4040.4,
+          "y": 6474.3
+        },
+        {
+          "name": "Hatton Cross",
+          "pinyin": "hattoncross",
+          "fullPinyin": "Hatton Cross",
+          "x": 3479.3,
+          "y": 6639.8
+        },
+        {
+          "name": "Heathrow Terminals 2 & 3",
+          "pinyin": "heathrowterminals23",
+          "fullPinyin": "Heathrow Terminals 2 & 3",
+          "x": 3034.2,
+          "y": 6529.3
+        },
+        {
+          "name": "Heathrow Terminal 5",
+          "pinyin": "heathrowterminal5",
+          "fullPinyin": "Heathrow Terminal 5",
+          "x": 2447.8,
+          "y": 6558.4
+        }
+      ]
+    },
+    {
+      "id": "victoria",
+      "shortName": "VIC",
+      "sourceLineId": "victoria",
+      "name": "Victoria",
+      "nameEn": "Victoria",
+      "color": "#0098D4",
+      "stations": [
+        {
+          "name": "Walthamstow Central",
+          "pinyin": "walthamstowcentral",
+          "fullPinyin": "Walthamstow Central",
+          "x": 9654.3,
+          "y": 3779.0
+        },
+        {
+          "name": "Blackhorse Road",
+          "pinyin": "blackhorseroad",
+          "fullPinyin": "Blackhorse Road",
+          "x": 9328.7,
+          "y": 3681.7
+        },
+        {
+          "name": "Tottenham Hale",
+          "pinyin": "tottenhamhale",
+          "fullPinyin": "Tottenham Hale",
+          "x": 9036.4,
+          "y": 3652.4
+        },
+        {
+          "name": "Seven Sisters",
+          "pinyin": "sevensisters",
+          "fullPinyin": "Seven Sisters",
+          "x": 8847.4,
+          "y": 3770.0
+        },
+        {
+          "name": "Finsbury Park",
+          "pinyin": "finsburypark",
+          "fullPinyin": "Finsbury Park",
+          "x": 8323.2,
+          "y": 4242.0
+        },
+        {
+          "name": "Highbury & Islington",
+          "pinyin": "highburyislington",
+          "fullPinyin": "Highbury & Islington",
+          "x": 8376.8,
+          "y": 4680.3
+        },
+        {
+          "name": "King's Cross St. Pancras",
+          "pinyin": "kingscrossstpancras",
+          "fullPinyin": "King's Cross St. Pancras",
+          "x": 8072.5,
+          "y": 5066.5
+        },
+        {
+          "name": "Euston",
+          "pinyin": "euston",
+          "fullPinyin": "Euston",
+          "x": 7910.4,
+          "y": 5132.0
+        },
+        {
+          "name": "Warren Street",
+          "pinyin": "warrenstreet",
+          "fullPinyin": "Warren Street",
+          "x": 7840.9,
+          "y": 5207.1
+        },
+        {
+          "name": "Oxford Circus",
+          "pinyin": "oxfordcircus",
+          "fullPinyin": "Oxford Circus",
+          "x": 7786.1,
+          "y": 5446.5
+        },
+        {
+          "name": "Green Park",
+          "pinyin": "greenpark",
+          "fullPinyin": "Green Park",
+          "x": 7772.6,
+          "y": 5650.2
+        },
+        {
+          "name": "Victoria",
+          "pinyin": "victoria",
+          "fullPinyin": "Victoria",
+          "x": 7767.7,
+          "y": 5910.9
+        },
+        {
+          "name": "Pimlico",
+          "pinyin": "pimlico",
+          "fullPinyin": "Pimlico",
+          "x": 7910.8,
+          "y": 6089.6
+        },
+        {
+          "name": "Vauxhall",
+          "pinyin": "vauxhall",
+          "fullPinyin": "Vauxhall",
+          "x": 8057.1,
+          "y": 6172.2
+        },
+        {
+          "name": "Stockwell",
+          "pinyin": "stockwell",
+          "fullPinyin": "Stockwell",
+          "x": 8081.0,
+          "y": 6506.0
+        },
+        {
+          "name": "Brixton",
+          "pinyin": "brixton",
+          "fullPinyin": "Brixton",
+          "x": 8199.7,
+          "y": 6741.4
+        }
+      ]
+    },
+    {
+      "id": "waterloo-city",
+      "shortName": "WAC",
+      "sourceLineId": "waterloo-city",
+      "name": "Waterloo & City",
+      "nameEn": "Waterloo & City",
+      "color": "#95CDBA",
+      "stations": [
+        {
+          "name": "Bank",
+          "pinyin": "bank",
+          "fullPinyin": "Bank",
+          "x": 8597.6,
+          "y": 5492.5
+        },
+        {
+          "name": "Waterloo",
+          "pinyin": "waterloo",
+          "fullPinyin": "Waterloo",
+          "x": 8201.4,
+          "y": 5740.0
+        }
+      ]
+    }
+  ],
+  "transfers": [
+    {
+      "station": "Acton Town",
+      "lines": [
+        "District",
+        "Piccadilly"
+      ]
+    },
+    {
+      "station": "Aldgate",
+      "lines": [
+        "Circle",
+        "Metropolitan"
+      ]
+    },
+    {
+      "station": "Aldgate East",
+      "lines": [
+        "District",
+        "Hammersmith & City"
+      ]
+    },
+    {
+      "station": "Baker Street",
+      "lines": [
+        "Bakerloo",
+        "Circle",
+        "Hammersmith & City",
+        "Jubilee",
+        "Metropolitan"
+      ]
+    },
+    {
+      "station": "Bank",
+      "lines": [
+        "Central",
+        "Northern",
+        "Waterloo & City"
+      ]
+    },
+    {
+      "station": "Barbican",
+      "lines": [
+        "Circle",
+        "Hammersmith & City",
+        "Metropolitan"
+      ]
+    },
+    {
+      "station": "Barking",
+      "lines": [
+        "District",
+        "Hammersmith & City"
+      ]
+    },
+    {
+      "station": "Barons Court",
+      "lines": [
+        "District",
+        "Piccadilly"
+      ]
+    },
+    {
+      "station": "Bayswater",
+      "lines": [
+        "Circle",
+        "District"
+      ]
+    },
+    {
+      "station": "Blackfriars",
+      "lines": [
+        "Circle",
+        "District"
+      ]
+    },
+    {
+      "station": "Bond Street",
+      "lines": [
+        "Central",
+        "Jubilee"
+      ]
+    },
+    {
+      "station": "Bow Road",
+      "lines": [
+        "District",
+        "Hammersmith & City"
+      ]
+    },
+    {
+      "station": "Bromley-by-Bow",
+      "lines": [
+        "District",
+        "Hammersmith & City"
+      ]
+    },
+    {
+      "station": "Cannon Street",
+      "lines": [
+        "Circle",
+        "District"
+      ]
+    },
+    {
+      "station": "Charing Cross",
+      "lines": [
+        "Bakerloo",
+        "Northern"
+      ]
+    },
+    {
+      "station": "Ealing Broadway",
+      "lines": [
+        "Central",
+        "District"
+      ]
+    },
+    {
+      "station": "Ealing Common",
+      "lines": [
+        "District",
+        "Piccadilly"
+      ]
+    },
+    {
+      "station": "Earl's Court",
+      "lines": [
+        "District",
+        "Piccadilly"
+      ]
+    },
+    {
+      "station": "East Ham",
+      "lines": [
+        "District",
+        "Hammersmith & City"
+      ]
+    },
+    {
+      "station": "Eastcote",
+      "lines": [
+        "Metropolitan",
+        "Piccadilly"
+      ]
+    },
+    {
+      "station": "Edgware Road (Circle Line)",
+      "lines": [
+        "Circle",
+        "District",
+        "Hammersmith & City"
+      ]
+    },
+    {
+      "station": "Elephant & Castle",
+      "lines": [
+        "Bakerloo",
+        "Northern"
+      ]
+    },
+    {
+      "station": "Embankment",
+      "lines": [
+        "Bakerloo",
+        "Circle",
+        "District",
+        "Northern"
+      ]
+    },
+    {
+      "station": "Euston",
+      "lines": [
+        "Northern",
+        "Victoria"
+      ]
+    },
+    {
+      "station": "Euston Square",
+      "lines": [
+        "Circle",
+        "Hammersmith & City",
+        "Metropolitan"
+      ]
+    },
+    {
+      "station": "Farringdon",
+      "lines": [
+        "Circle",
+        "Hammersmith & City",
+        "Metropolitan"
+      ]
+    },
+    {
+      "station": "Finchley Road",
+      "lines": [
+        "Jubilee",
+        "Metropolitan"
+      ]
+    },
+    {
+      "station": "Finsbury Park",
+      "lines": [
+        "Piccadilly",
+        "Victoria"
+      ]
+    },
+    {
+      "station": "Gloucester Road",
+      "lines": [
+        "Circle",
+        "District",
+        "Piccadilly"
+      ]
+    },
+    {
+      "station": "Goldhawk Road",
+      "lines": [
+        "Circle",
+        "Hammersmith & City"
+      ]
+    },
+    {
+      "station": "Great Portland Street",
+      "lines": [
+        "Circle",
+        "Hammersmith & City",
+        "Metropolitan"
+      ]
+    },
+    {
+      "station": "Green Park",
+      "lines": [
+        "Jubilee",
+        "Piccadilly",
+        "Victoria"
+      ]
+    },
+    {
+      "station": "Hammersmith (Dist&Picc Line)",
+      "lines": [
+        "District",
+        "Piccadilly"
+      ]
+    },
+    {
+      "station": "Hammersmith (H&C Line)",
+      "lines": [
+        "Circle",
+        "Hammersmith & City"
+      ]
+    },
+    {
+      "station": "High Street Kensington",
+      "lines": [
+        "Circle",
+        "District"
+      ]
+    },
+    {
+      "station": "Hillingdon",
+      "lines": [
+        "Metropolitan",
+        "Piccadilly"
+      ]
+    },
+    {
+      "station": "Holborn",
+      "lines": [
+        "Central",
+        "Piccadilly"
+      ]
+    },
+    {
+      "station": "Ickenham",
+      "lines": [
+        "Metropolitan",
+        "Piccadilly"
+      ]
+    },
+    {
+      "station": "King's Cross St. Pancras",
+      "lines": [
+        "Circle",
+        "Hammersmith & City",
+        "Metropolitan",
+        "Northern",
+        "Piccadilly",
+        "Victoria"
+      ]
+    },
+    {
+      "station": "Ladbroke Grove",
+      "lines": [
+        "Circle",
+        "Hammersmith & City"
+      ]
+    },
+    {
+      "station": "Latimer Road",
+      "lines": [
+        "Circle",
+        "Hammersmith & City"
+      ]
+    },
+    {
+      "station": "Leicester Square",
+      "lines": [
+        "Northern",
+        "Piccadilly"
+      ]
+    },
+    {
+      "station": "Liverpool Street",
+      "lines": [
+        "Central",
+        "Circle",
+        "Hammersmith & City",
+        "Metropolitan"
+      ]
+    },
+    {
+      "station": "London Bridge",
+      "lines": [
+        "Jubilee",
+        "Northern"
+      ]
+    },
+    {
+      "station": "Mansion House",
+      "lines": [
+        "Circle",
+        "District"
+      ]
+    },
+    {
+      "station": "Mile End",
+      "lines": [
+        "Central",
+        "District",
+        "Hammersmith & City"
+      ]
+    },
+    {
+      "station": "Monument",
+      "lines": [
+        "Circle",
+        "District"
+      ]
+    },
+    {
+      "station": "Moorgate",
+      "lines": [
+        "Circle",
+        "Hammersmith & City",
+        "Metropolitan",
+        "Northern"
+      ]
+    },
+    {
+      "station": "Notting Hill Gate",
+      "lines": [
+        "Central",
+        "Circle",
+        "District"
+      ]
+    },
+    {
+      "station": "Oxford Circus",
+      "lines": [
+        "Bakerloo",
+        "Central",
+        "Victoria"
+      ]
+    },
+    {
+      "station": "Paddington",
+      "lines": [
+        "Bakerloo",
+        "Circle",
+        "District"
+      ]
+    },
+    {
+      "station": "Paddington (H&C Line)-Underground",
+      "lines": [
+        "Circle",
+        "Hammersmith & City"
+      ]
+    },
+    {
+      "station": "Piccadilly Circus",
+      "lines": [
+        "Bakerloo",
+        "Piccadilly"
+      ]
+    },
+    {
+      "station": "Plaistow",
+      "lines": [
+        "District",
+        "Hammersmith & City"
+      ]
+    },
+    {
+      "station": "Rayners Lane",
+      "lines": [
+        "Metropolitan",
+        "Piccadilly"
+      ]
+    },
+    {
+      "station": "Royal Oak",
+      "lines": [
+        "Circle",
+        "Hammersmith & City"
+      ]
+    },
+    {
+      "station": "Ruislip",
+      "lines": [
+        "Metropolitan",
+        "Piccadilly"
+      ]
+    },
+    {
+      "station": "Ruislip Manor",
+      "lines": [
+        "Metropolitan",
+        "Piccadilly"
+      ]
+    },
+    {
+      "station": "Shepherd's Bush Market",
+      "lines": [
+        "Circle",
+        "Hammersmith & City"
+      ]
+    },
+    {
+      "station": "Sloane Square",
+      "lines": [
+        "Circle",
+        "District"
+      ]
+    },
+    {
+      "station": "South Kensington",
+      "lines": [
+        "Circle",
+        "District",
+        "Piccadilly"
+      ]
+    },
+    {
+      "station": "St. James's Park",
+      "lines": [
+        "Circle",
+        "District"
+      ]
+    },
+    {
+      "station": "Stepney Green",
+      "lines": [
+        "District",
+        "Hammersmith & City"
+      ]
+    },
+    {
+      "station": "Stockwell",
+      "lines": [
+        "Northern",
+        "Victoria"
+      ]
+    },
+    {
+      "station": "Stratford",
+      "lines": [
+        "Central",
+        "Jubilee"
+      ]
+    },
+    {
+      "station": "Temple",
+      "lines": [
+        "Circle",
+        "District"
+      ]
+    },
+    {
+      "station": "Tottenham Court Road",
+      "lines": [
+        "Central",
+        "Northern"
+      ]
+    },
+    {
+      "station": "Tower Hill",
+      "lines": [
+        "Circle",
+        "District"
+      ]
+    },
+    {
+      "station": "Turnham Green",
+      "lines": [
+        "District",
+        "Piccadilly"
+      ]
+    },
+    {
+      "station": "Upton Park",
+      "lines": [
+        "District",
+        "Hammersmith & City"
+      ]
+    },
+    {
+      "station": "Uxbridge",
+      "lines": [
+        "Metropolitan",
+        "Piccadilly"
+      ]
+    },
+    {
+      "station": "Victoria",
+      "lines": [
+        "Circle",
+        "District",
+        "Victoria"
+      ]
+    },
+    {
+      "station": "Warren Street",
+      "lines": [
+        "Northern",
+        "Victoria"
+      ]
+    },
+    {
+      "station": "Waterloo",
+      "lines": [
+        "Bakerloo",
+        "Jubilee",
+        "Northern",
+        "Waterloo & City"
+      ]
+    },
+    {
+      "station": "Wembley Park",
+      "lines": [
+        "Jubilee",
+        "Metropolitan"
+      ]
+    },
+    {
+      "station": "West Ham",
+      "lines": [
+        "District",
+        "Hammersmith & City",
+        "Jubilee"
+      ]
+    },
+    {
+      "station": "Westbourne Park",
+      "lines": [
+        "Circle",
+        "Hammersmith & City"
+      ]
+    },
+    {
+      "station": "Westminster",
+      "lines": [
+        "Circle",
+        "District",
+        "Jubilee"
+      ]
+    },
+    {
+      "station": "Whitechapel",
+      "lines": [
+        "District",
+        "Hammersmith & City"
+      ]
+    },
+    {
+      "station": "Willesden Green",
+      "lines": [
+        "Jubilee",
+        "Metropolitan"
+      ]
+    },
+    {
+      "station": "Wood Lane",
+      "lines": [
+        "Circle",
+        "Hammersmith & City"
+      ]
+    }
+  ]
+}

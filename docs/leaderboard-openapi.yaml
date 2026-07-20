@@ -118,7 +118,7 @@ paths:
         - in: query
           name: method
           required: true
-          schema: { enum: [quanpin, shuangpin, hanzi, jyutping] }
+          schema: { enum: [quanpin, shuangpin, hanzi, jyutping, english] }
         - in: query
           name: period
           schema: { enum: [week, all], default: week }
@@ -193,8 +193,8 @@ components:
   schemas:
     InputMethod:
       type: string
-      description: jyutping is available only when city is hongkong and uses tone-free input targets.
-      enum: [quanpin, shuangpin, hanzi, jyutping]
+      description: jyutping is Hong Kong-only and tone-free; english is London-only and ignores case, spaces, and punctuation.
+      enum: [quanpin, shuangpin, hanzi, jyutping, english]
     RankedMode:
       type: string
       enum: [loop, adventure]

@@ -5,6 +5,7 @@ import {
   type PkRoomConfig,
 } from "../../src/lib/pk-types";
 import { getStationTarget } from "../../src/lib/typing-engine";
+import { inputMethodIsAvailable } from "../../src/lib/input-method";
 
 export const QUICK_ROUTE_MIN_CHARS = 220;
 
@@ -22,6 +23,8 @@ export function buildQuickRoutePool(
 ): QuickRoutePoolEntry[] {
   const pool: QuickRoutePoolEntry[] = [];
   for (const { id: city } of CITY_ORDER) {
+    // 快速匹配仍是跨中国城市的全拼池；伦敦英文局可由好友房创建。
+    if (!inputMethodIsAvailable(city, "quanpin")) continue;
     const data = getCityData(city);
     if (!data) continue;
     const lineIds = data.lines
