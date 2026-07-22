@@ -59,6 +59,20 @@ class AmapCityBootstrapTests(unittest.TestCase):
         self.assertEqual("1301", align.AMAP_CITIES["shijiazhuang"])
         self.assertEqual("石家庄", align.AMAP_CITY_NAMES["shijiazhuang"])
 
+    def test_fuzhou_binhai_express_receives_the_stable_f1_id(self) -> None:
+        self.assertEqual("3501", align.AMAP_CITIES["fuzhou"])
+        self.assertEqual("福州", align.AMAP_CITY_NAMES["fuzhou"])
+        self.assertEqual(
+            "f1",
+            align.suggest_new_line_id(
+                "滨海快线", ["福州火车站", "文岭"], set()
+            ),
+        )
+        self.assertEqual(
+            "Binhai Express",
+            align.name_en_for_line("f1", "滨海快线"),
+        )
+
     def test_bootstrap_uses_only_open_amap_metro_stations_in_source_order(self) -> None:
         amap_data = {
             "l": [

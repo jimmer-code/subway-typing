@@ -14,6 +14,9 @@ class TargetedBoundaryGenerationTests(unittest.TestCase):
     def test_shijiazhuang_uses_the_prefecture_boundary(self) -> None:
         self.assertEqual("130100", boundaries.CITY_ADCODES["shijiazhuang"])
 
+    def test_fuzhou_uses_the_prefecture_boundary(self) -> None:
+        self.assertEqual("350100", boundaries.CITY_ADCODES["fuzhou"])
+
     def test_london_uses_the_greater_london_osm_boundary(self) -> None:
         self.assertEqual(
             "Greater London, United Kingdom",

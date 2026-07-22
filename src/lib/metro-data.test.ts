@@ -170,3 +170,48 @@ describe("Shijiazhuang metro data", () => {
     assert.ok(CITY_ORDER.some((item) => item.id === "shijiazhuang"));
   });
 });
+
+describe("Fuzhou metro data", () => {
+  it("registers the six open Amap route systems including Binhai Express", () => {
+    const city = getCityData("fuzhou");
+
+    assert.ok(city);
+    assert.equal(city.city, "福州");
+    assert.deepEqual(
+      city.lines.map((line) => [line.id, line.stations.length]),
+      [
+        ["1", 25],
+        ["2", 22],
+        ["4", 23],
+        ["5", 20],
+        ["6", 16],
+        ["f1", 13],
+      ]
+    );
+    assert.equal(
+      new Set(
+        city.lines.flatMap((line) =>
+          line.stations.map((station) => station.name)
+        )
+      ).size,
+      105
+    );
+    assert.equal(
+      city.lines.find((line) => line.id === "f1")?.name,
+      "滨海快线"
+    );
+    assert.equal(
+      city.lines.find((line) => line.id === "f1")?.shortName,
+      "F1"
+    );
+    assert.equal(
+      city.lines.find((line) => line.id === "f1")?.stations.at(-1)?.name,
+      "文岭"
+    );
+    assert.equal(
+      searchStations("fuzhou", "binhaizhongyang")[0]?.station.name,
+      "滨海中央商务区"
+    );
+    assert.ok(CITY_ORDER.some((item) => item.id === "fuzhou"));
+  });
+});

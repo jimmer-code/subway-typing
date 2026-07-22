@@ -97,6 +97,12 @@
       "sha256": "9da5b7cb4e99fe0d172aec9f41a8d550b31db49f4946e2ce3eb4d53b56d8296b",
       "bytes": 41732,
       "gzipBytes": 15093
+    },
+    "fuzhou": {
+      "url": "/map-scenes/fuzhou.a93653ab136e.json",
+      "sha256": "a93653ab136e2d3827eac673956724202667a7cb9ddec8de0954451761aeebc7",
+      "bytes": 57297,
+      "gzipBytes": 20528
     }
   }
 }

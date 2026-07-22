@@ -265,6 +265,21 @@ CITY_SCENE_CONFIG = {
             ("园博园", "园博园", "district"),
         ),
     },
+    "fuzhou": {
+        # Include the long Binhai Express corridor from central Fuzhou to
+        # Changle Airport and Wenling, not only the urban metro core.
+        "bbox": (25.70, 118.70, 26.25, 120.05),
+        "water": "闽江|乌龙江|大樟溪|敖江|龙江",
+        "roads": "二环|三环|绕城|机场高速|福州绕城|沈海|福厦",
+        "landmarks": (
+            ("东街口", "东街口", "center"),
+            ("南门兜", "南门兜", "district"),
+            ("福州火车站", "福州站", "rail"),
+            ("福州火车南站", "福州南站", "rail"),
+            ("滨海中央商务区", "滨海新城", "district"),
+            ("机场", "福州长乐机场", "airport"),
+        ),
+    },
 }
 
 SUPPORTED_CITIES = tuple(CITY_SCENE_CONFIG)
@@ -821,6 +836,11 @@ def scene_line_identity(city: str, tags: dict) -> str:
             return "6B"
     if city == "jinan" and "济阳" in name:
         return "jiyang"
+    if city == "fuzhou" and (
+        str(tags.get("ref") or "").strip().upper() == "F1"
+        or "滨海快线" in name
+    ):
+        return "f1"
     return line_id
 
 

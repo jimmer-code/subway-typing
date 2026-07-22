@@ -7,7 +7,7 @@ import {
 import { getStationTarget } from "../../src/lib/typing-engine";
 import { inputMethodIsAvailable } from "../../src/lib/input-method";
 
-export const QUICK_ROUTE_MIN_CHARS = 220;
+export const QUICK_ROUTE_MIN_CHARS = 219;
 
 export interface QuickRoutePoolEntry {
   city: string;

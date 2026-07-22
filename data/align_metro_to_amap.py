@@ -56,12 +56,14 @@ AMAP_CITIES = {
     "wuhan": "4201",
     "jinan": "3701",
     "shijiazhuang": "1301",
+    "fuzhou": "3501",
 }
 
 AMAP_CITY_NAMES = {
     "hongkong": "香港",
     "jinan": "济南",
     "shijiazhuang": "石家庄",
+    "fuzhou": "福州",
 }
 
 AMAP_SOURCE_KEYS = {
@@ -564,6 +566,7 @@ def suggest_new_line_id(amap_name: str, stations: list[str], used: set[str]) -> 
         ("西海岸", "13"),
         ("阳逻", "21"),
         ("济阳", "jiyang"),
+        ("滨海快", "f1"),
         ("广佛", "gf"),
         ("APM", "apm"),
         ("江跳", "jiangtiao"),
@@ -637,6 +640,7 @@ def name_en_for_line(line_id: str, amap_name: str) -> str:
         "12b": "Line 12 (segment B)",
         "14b": "Line 14 Branch",
         "jiyang": "Jiyang Line",
+        "f1": "Binhai Express",
         "gf": "Guangfo Line",
         "apm": "APM",
     }
@@ -713,15 +717,16 @@ def build_city_from_amap(city: str, data: dict) -> dict:
         for name, longitude, latitude in stations:
             x, y = station_xy(longitude, latitude)
             runtime_stations.append(make_station(name, x, y))
-        lines.append(
-            {
-                "id": line_id,
-                "name": line_name,
-                "nameEn": name_en_for_line(line_id, line_name),
-                "color": color,
-                "stations": runtime_stations,
-            }
-        )
+        runtime_line = {
+            "id": line_id,
+            "name": line_name,
+            "nameEn": name_en_for_line(line_id, line_name),
+            "color": color,
+            "stations": runtime_stations,
+        }
+        if line_id == "f1":
+            runtime_line["shortName"] = "F1"
+        lines.append(runtime_line)
 
     if city == "hongkong":
         apply_hongkong_jyutping(lines)

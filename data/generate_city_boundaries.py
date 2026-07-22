@@ -36,6 +36,7 @@ CITY_ADCODES = {
     "wuhan": "420100",
     "jinan": "370100",
     "shijiazhuang": "130100",
+    "fuzhou": "350100",
 }
 
 CITY_OSM_QUERIES = {

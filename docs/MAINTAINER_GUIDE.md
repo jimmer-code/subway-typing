@@ -1,12 +1,12 @@
 # subway-typing 项目维护指南
 
-更新日期：2026-07-20
+更新日期：2026-07-22
 
 这份文档面向第一次接手仓库的维护者或 AI。读完后应当能够理解现有功能，定位修改范围，在本地验证，并通过正式流程发布而不破坏排行榜数据。
 
 ## 1. 产品现状
 
-subway-typing 是一个以真实地铁线路为场景的站名打字游戏。当前版本支持香港、伦敦及十四个中国大陆城市，共十六城、五种输入方式（粤拼仅香港、英文仅伦敦）、两种单机玩法，以及已上线的 1:1 联机对战。香港和伦敦位于首页城市列表第一、第二位；没有保存过设置的新访客默认使用香港粤拼，主动选中香港时优先粤拼，选中伦敦时固定使用英文。
+subway-typing 是一个以真实地铁线路为场景的站名打字游戏。当前版本支持香港、伦敦及十五个中国大陆城市，共十七城、五种输入方式（粤拼仅香港、英文仅伦敦）、两种单机玩法，以及已上线的 1:1 联机对战。香港和伦敦位于首页城市列表第一、第二位；没有保存过设置的新访客默认使用香港粤拼，主动选中香港时优先粤拼，选中伦敦时固定使用英文。
 
 ### 页面与职责
 
@@ -137,7 +137,7 @@ Next.js 使用 `output: "export"`。新增需要服务端运行时的功能时�
 
 粤拼库只参与离线制表，不进入前端依赖。浏览器直接读取城市 JSON 中的短字符串，不增加运行时第三方请求、地图请求或转写计算。手工更新香港站名后可运行 `python3 data/hongkong_jyutping.py` 重附字段；正常使用 `align_metro_to_amap.py` 时会自动执行同一校验。
 
-每座城市在数据目录中另有 `{city}-map-scene.json` canonical 场景：它把 OpenStreetMap 轨道 way、水系、主要道路和少量城市地标预处理为与该城站点数据相同的正北朝上坐标。生成器把它们发布为 `public/map-scenes/{city}.{sha256前12位}.json` 及 `.json.gz` 确定性压缩副本，并把 URL、完整 SHA-256 和尺寸写入数据目录中的 `map-scene-manifest.json`。准备页 mount 后只预加载当前城市；开局不等待地图，而是快照已经完成的场景。慢请求若在开局时仍未完成，本局保持降级而不会中途热切换；网络失败或文件异常会在当前页面模块生命周期内缓存为失败，刷新页面后才重新请求。`MetroMap` 自动回退到城市 JSON 内嵌曲线，再回退到相邻站点直线，不阻断游戏。这些请求始终命中本站 Caddy 静态文件，不会在运行时请求 OSM 或占用排行榜 sidecar。高德、TfL 和 Overpass 只参与离线生成，线上静态前端不加载第三方地图 SDK、瓦片或 API key。原十五城保持 `fallbacks === 0`；伦敦 888 个站段中有 4 个 Metropolitan 共线站段因 OSM route relation 不连通而使用安全直线回退（0.45%），仍须满足逐线比例与全城 5% 硬门禁。
+每座城市在数据目录中另有 `{city}-map-scene.json` canonical 场景：它把 OpenStreetMap 轨道 way、水系、主要道路和少量城市地标预处理为与该城站点数据相同的正北朝上坐标。生成器把它们发布为 `public/map-scenes/{city}.{sha256前12位}.json` 及 `.json.gz` 确定性压缩副本，并把 URL、完整 SHA-256 和尺寸写入数据目录中的 `map-scene-manifest.json`。准备页 mount 后只预加载当前城市；开局不等待地图，而是快照已经完成的场景。慢请求若在开局时仍未完成，本局保持降级而不会中途热切换；网络失败或文件异常会在当前页面模块生命周期内缓存为失败，刷新页面后才重新请求。`MetroMap` 自动回退到城市 JSON 内嵌曲线，再回退到相邻站点直线，不阻断游戏。这些请求始终命中本站 Caddy 静态文件，不会在运行时请求 OSM 或占用排行榜 sidecar。高德、TfL 和 Overpass 只参与离线生成，线上静态前端不加载第三方地图 SDK、瓦片或 API key。中国大陆及香港十六城保持 `fallbacks === 0`；伦敦 888 个站段中有 4 个 Metropolitan 共线站段因 OSM route relation 不连通而使用安全直线回退（0.45%），仍须满足逐线比例与全城 5% 硬门禁。
 
 生成器会先用线路站名重合度排除邻城同号线路和站台边线，再在并行上下行轨道的邻近候选中选择合理最短路径；命名站吸轨阈值按该线路典型站距在 220–320 坐标单位内自适应，兼容石家庄这类范围紧凑、相同米制误差被放大的线网。每段 OSM 曲线只用旋转与等比缩放校准端点，不对路径中段做剪切变形，因此也能兼容上海少量沿线插值坐标。列车和“开往”标签使用屏幕像素尺寸，不随手机 SVG 视口缩小；标签固定跟随列车并展示当前输入站名，用户只看地图也能继续输入。
 
@@ -151,30 +151,30 @@ Next.js 使用 `output: "export"`。新增需要服务端运行时的功能时�
 
 城市列表还需要在 `metro-data` 的城市映射和 `CITY_ORDER` 中登记；四类城市静态路由都从 `CITY_ORDER` 生成。只增加 JSON 而不登记，页面不会生成该城市。
 
-首页不会修改城市 JSON 中供游戏地图使用的真实坐标。`HomeCanvas` 对所有城市都直接使用站点原始 `x/y`，并把线网与当前城市边界统一等比缩放、居中放入画布。深圳沿用手工校准的 OSM 边界；其他十五座城市读取 `city-boundaries.json` 中经过简化和居中的行政边界，其中伦敦边界来自 OSM Nominatim 的 Greater London。边界只服务首页背景，不参与游戏路线计算。所有线路默认使用灰色，只有 `clearLine(city, lineId)` 记录的整线通关结果才叠加官方色。同一套 `getClearedLineIds(city)` 也驱动自由模式准备页的金色 ✦ 与「N / 总线路已点亮」文案；通关只存浏览器 localStorage，不上传服务端。
+首页不会修改城市 JSON 中供游戏地图使用的真实坐标。`HomeCanvas` 对所有城市都直接使用站点原始 `x/y`，并把线网与当前城市边界统一等比缩放、居中放入画布。深圳沿用手工校准的 OSM 边界；其他十六座城市读取 `city-boundaries.json` 中经过简化和居中的行政边界，其中伦敦边界来自 OSM Nominatim 的 Greater London。边界只服务首页背景，不参与游戏路线计算。所有线路默认使用灰色，只有 `clearLine(city, lineId)` 记录的整线通关结果才叠加官方色。同一套 `getClearedLineIds(city)` 也驱动自由模式准备页的金色 ✦ 与「N / 总线路已点亮」文案；通关只存浏览器 localStorage，不上传服务端。
 
 `data` 目录中的 Python 脚本是离线数据工具，不参与网站运行：
 
 - `generate_city_metro.py` 可从 OpenStreetMap Overpass 生成北京、上海、广州、成都、西安、重庆、南京、杭州、长沙和青岛数据；新城市通过运营线路白名单排除建设中线路、邻近城市线路和跨线快车，并把重庆支线拆成独立可玩路径；
 - `generate_london_metro.py --refresh` 从 TfL Unified API 读取当前 Underground 线路与有序分支，生成 11 条官方线路对应的 33 条稳定可玩路径、272 个正式英文站名和北向坐标；响应缓存于未提交的 `data/.tfl-cache`，可用 `TFL_APP_KEY` 提供 API key；
-- `align_metro_to_amap.py` 用高德地铁图 JSON（`map.amap.com/service/subway`）对齐 15 城开通站（`su != "0"`）。香港运行时城市 ID 为 `hongkong`，高德源文件 key 为 `xianggang`；默认只刷新已有可玩线路的站名/站序；新城市用 `--city <city> --bootstrap` 直接从高德初始化，产品明确扩线时才加 `--add-missing`。脚本仍排除磁浮/城际/邻城系统及已登记的 OSM 几何不足线路。需要 anaconda/pypinyin + zhconv：`/Users/jimmymacmini/anaconda3/bin/python data/align_metro_to_amap.py`；
+- `align_metro_to_amap.py` 用高德地铁图 JSON（`map.amap.com/service/subway`）对齐 16 城开通站（`su != "0"`）。香港运行时城市 ID 为 `hongkong`，高德源文件 key 为 `xianggang`；默认只刷新已有可玩线路的站名/站序；新城市用 `--city <city> --bootstrap` 直接从高德初始化，产品明确扩线时才加 `--add-missing`。脚本仍排除磁浮/城际/邻城系统及已登记的 OSM 几何不足线路。需要 anaconda/pypinyin + zhconv：`/Users/jimmymacmini/anaconda3/bin/python data/align_metro_to_amap.py`；
 - `onboard_amap_city.py --city <city>` 是新增城市的推荐可续跑入口：高德初始化或校验站名/站序 → 目标城市边界 → OSM 几何场景 → 全量场景打包和校验。它不会调用旧 OSM 站点数据流程；`--dry-run` 只检查登记项，失败后直接重跑会复用已经写入的高德 JSON 和 `.cache/osm`；
 - **站名对齐后的推荐流水线**：`align_metro_to_amap.py`（计划扩线才加 `--add-missing`）→ 对各城 `correct_map_station_outliers.py --threshold 5` → `generate_city_map_scenes.py --all` → 若某线 `too many straight fallbacks` 则修 OSM 匹配或暂不收录 → `npm run test:maps` 与 `--all --validate-only`。目标是 `fallbacks=0`；
 - `build_cities_from_osm_nodes.py` 用静态站序和预先下载的 OSM 节点生成北京、上海和广州数据；
 - `generate_city_boundaries.py` 从公开行政区 GeoJSON 生成除深圳外的首页边界，保持北向和边界纵横比，再围绕各城市现有线网居中；中国城市使用 DataV adcode，伦敦使用 OSM Nominatim Greater London；`--city` 只更新目标城市并保留其他边界；
-- `generate_city_map_scenes.py --all --refresh` 从 Overpass 拉取 16 城运营线路的轨道 way 和每城精选水系/主干路，拟合到现有站点坐标并生成 `{city}-map-scene.json`；同时写出带内容哈希的 `public/map-scenes` 资源、预压缩 gzip 与 `map-scene-manifest.json`。香港 OSM 使用繁体站名，生成时通过 zhconv 转成高德简体站名后匹配；伦敦把 OSM 官方线路关系映射到 TfL 完整分支路径。可重复使用 `--city` 只生成一个批次，不加 `--refresh` 时复用 `.cache/osm`，`--all --validate-only` 可在无网络和无缓存时检查已提交场景与发布产物一致。首次联网会把成功的 Overpass 镜像记到 `.cache/osm/overpass-preferred.txt`，后续优先复用，并以默认 60 秒客户端超时顺序切换镜像；可用 `OSM_OVERPASS_ENDPOINT` / `OSM_OVERPASS_TIMEOUT` 临时覆盖，不要并发重复请求公共实例。生成和校验都会以最终 compact UTF-8 payload 执行每城 gzip 不超过 60 KiB 的硬门禁；其他质量校验包括正北朝上、逐线路回退比例、路径中段边界和绕行长度、投影残差、上下文与地标，并在 `quality` 中保留 relation ID、异常投影站点和安全降级统计；`generate_chengdu_map_scene.py` 保留为成都兼容入口；
+- `generate_city_map_scenes.py --all --refresh` 从 Overpass 拉取 17 城运营线路的轨道 way 和每城精选水系/主干路，拟合到现有站点坐标并生成 `{city}-map-scene.json`；同时写出带内容哈希的 `public/map-scenes` 资源、预压缩 gzip 与 `map-scene-manifest.json`。香港 OSM 使用繁体站名，生成时通过 zhconv 转成高德简体站名后匹配；伦敦把 OSM 官方线路关系映射到 TfL 完整分支路径。可重复使用 `--city` 只生成一个批次，不加 `--refresh` 时复用 `.cache/osm`，`--all --validate-only` 可在无网络和无缓存时检查已提交场景与发布产物一致。首次联网会把成功的 Overpass 镜像记到 `.cache/osm/overpass-preferred.txt`，后续优先复用，并以默认 60 秒客户端超时顺序切换镜像；可用 `OSM_OVERPASS_ENDPOINT` / `OSM_OVERPASS_TIMEOUT` 临时覆盖，不要并发重复请求公共实例。生成和校验都会以最终 compact UTF-8 payload 执行每城 gzip 不超过 60 KiB 的硬门禁；其他质量校验包括正北朝上、逐线路回退比例、路径中段边界和绕行长度、投影残差、上下文与地标，并在 `quality` 中保留 relation ID、异常投影站点和安全降级统计；`generate_chengdu_map_scene.py` 保留为成都兼容入口；
 - `correct_map_station_outliers.py --city shanghai --threshold 120` 在审查过旧插值坐标后使用：它复用已过滤的 relation 和本地 OSM 缓存，迭代校正超过阈值的站点，并在写入前支持 `--dry-run`。高德对齐后若出现「多站同一坐标」或场景 straight fallback，优先用较低阈值（如 `5`）全城校正再重生成场景；
-- 中国大陆及香港 15 城的展示站名和站序以高德开通图验收；伦敦以 TfL Unified API 验收；运行时 OSM 场景共用上述生成器；
+- 中国大陆及香港 16 城的展示站名和站序以高德开通图验收；伦敦以 TfL Unified API 验收；运行时 OSM 场景共用上述生成器；
 - `pinyin_overrides.py` 是多音字和特殊地名读音的权威覆盖表。
 
 ### 地图场景维护流程
 
-地图场景是“离线生成、构建期校验、运行时静态读取”的资产，不是发布时临时从 OSM 拉取的数据。正常发布只验证仓库中已经提交的 16 城 canonical 场景、版本化 JSON、确定性 gzip 和 manifest；因此 Overpass 不可用不会拖慢或阻断线上发布。
+地图场景是“离线生成、构建期校验、运行时静态读取”的资产，不是发布时临时从 OSM 拉取的数据。正常发布只验证仓库中已经提交的 17 城 canonical 场景、版本化 JSON、确定性 gzip 和 manifest；因此 Overpass 不可用不会拖慢或阻断线上发布。
 
 更新单城场景时按以下顺序操作：
 
 1. 使用 `--city <city>` 重新生成目标城市；默认优先复用本地 OSM 缓存，只有缓存缺失时才联网。
-2. 只有明确需要刷新 OSM 源数据时才加 `--refresh`。可重复传入 `--city` 生成一个小批次；不要为了单城改动无差别刷新 16 城。
+2. 只有明确需要刷新 OSM 源数据时才加 `--refresh`。可重复传入 `--city` 生成一个小批次；不要为了单城改动无差别刷新 17 城。
 3. 生成器会在目标城市通过质量和 60 KiB gzip 门禁后，重新打包全部已有 canonical 场景，更新内容哈希文件、预压缩副本和 manifest。不要手改哈希文件或只提交其中一部分。
 4. 审查 diff 中的线路匹配、回退段、投影异常、地标和文件尺寸；`gzipBytes` 必须不超过 `61440`。
 5. 运行 `npm run test:maps`、全城 `--validate-only` 和生产构建，再在准备页确认只请求当前城市，开始游戏时确认真实曲线可用。
@@ -197,7 +197,7 @@ npm run build
 2. 先运行 `onboard_amap_city.py --city <city> --dry-run` 查漏，再去掉 `--dry-run` 一次完成高德开通站初始化、边界、OSM 几何场景、资源打包和校验。OSM 只补几何与城市语境；中断后直接重跑。
 3. 审查线路范围、`fallbacks`、拼音和 diff，更新下方城市口径表，再运行 `npm run test:maps` 与 `npm run build`。静态路由和部署检查不再维护手写城市数量。
 
-#### 十六城数据口径（截至 2026-07-20）
+#### 十七城数据口径（截至 2026-07-22）
 
 中国大陆及香港站名/站序以高德开通图为准，伦敦以 TfL 为准。表中已标明的机场线、支线或邻城系统属于有意暂缓；日常对齐不会自动把它们加回。权威源出现新开通线路时，须先做产品范围和 OSM 几何验收。
 
@@ -219,6 +219,7 @@ npm run build
 | 武汉 | 13 | 289 | **新增 12 号线**（23 站）；1–8/11/16/19/21 |
 | 济南 | 7 | 113 | 高德 1/2/3/4/6/8/济阳线；不含云巴 1 号线；站点主数据由 `--bootstrap` 直接生成 |
 | 石家庄 | 3 | 60 | 高德开通图 1/2/3 号线；在建 5/6 号线未纳入当前开通线路；站点主数据由一键高德接入流程生成 |
+| 福州 | 6 | 105 | 高德开通图 1/2/4/5/6 号线及滨海快线（F1）；滨海快线当前为福州火车站—文岭 13 站；OSM 六线真实轨道共 113 站段、无直线回退 |
 
 后续线路开通或高德改名时：
 
@@ -418,7 +419,7 @@ PK 基址为 `/api/pk/v1`：
 | GET | `/stats` | 当前在线玩家，以及今日、近 7 天和累计的联机使用量 |
 | WebSocket | `/ws` | 创建/加入房间、准备、进度转发、结算和离开 |
 
-浏览器握手必须带允许列表中的 `Origin`。配对码采用去掉易混字符的 6 位字母数字串；分享 URL 用 `?code=` 带入配对码，真正的加入动作仍通过 WebSocket 消息完成。`room_created.expiresInMs` 把服务端实际等待 TTL 传给房主，客户端据此显示倒计时，不另写一份时长常量。快速匹配使用 `join_queue` / `cancel_queue` 进入或离开全拼公共队列，服务端以下发 `queue_joined` / `queue_status` / `match_found` / `match_cancelled` 驱动排队、20 秒准备确认和守约重排；随机路线由服务端从 15 个支持全拼的城市合格线路（全线无空格全拼目标字符 ≥220）中先随机城市再随机线路，伦敦英文线路不进入该池，客户端不能提交路线。220 的门槛保证香港 221 字符的屯马线进入候选池，同时仍排除明显过短的 60 秒线路。好友房可创建伦敦英文局。单次排队 2 分钟过期，匹配成功后 20 秒内双方须准备。sidecar 对单帧限制 4 KiB、关闭压缩、使用 ping/pong 清理半开连接；初始硬上限为 100 房间 / 200 连接 / 100 排队。等待房间 10 分钟过期，比赛结束后 2 分钟回收。所有房间和队列均在单个 Node 进程内存中，服务重启会中断现有对局。
+浏览器握手必须带允许列表中的 `Origin`。配对码采用去掉易混字符的 6 位字母数字串；分享 URL 用 `?code=` 带入配对码，真正的加入动作仍通过 WebSocket 消息完成。`room_created.expiresInMs` 把服务端实际等待 TTL 传给房主，客户端据此显示倒计时，不另写一份时长常量。快速匹配使用 `join_queue` / `cancel_queue` 进入或离开全拼公共队列，服务端以下发 `queue_joined` / `queue_status` / `match_found` / `match_cancelled` 驱动排队、20 秒准备确认和守约重排；随机路线由服务端从 16 个支持全拼的城市合格线路（全线无空格全拼目标字符 ≥219）中先随机城市再随机线路，伦敦英文线路不进入该池，客户端不能提交路线。219 的门槛让福州 1 号线进入候选池，同时仍排除明显过短的 60 秒线路。好友房可创建伦敦英文局。单次排队 2 分钟过期，匹配成功后 20 秒内双方须准备。sidecar 对单帧限制 4 KiB、关闭压缩、使用 ping/pong 清理半开连接；初始硬上限为 100 房间 / 200 连接 / 100 排队。等待房间 10 分钟过期，比赛结束后 2 分钟回收。所有房间和队列均在单个 Node 进程内存中，服务重启会中断现有对局。
 
 PK 结算不信任客户端 `score`：sidecar 按 `round(wpm × (accuracy/100)²)` 重算，并拒绝进度回退和不可能的瞬时跨站（约 2 站/秒以上）。这些规则只拦截低成本伪造，不提供排位级可信度。
 
@@ -482,8 +483,8 @@ PK 变更至少要覆盖：
 
 地铁数据 / 地图场景变更至少要覆盖：
 
-- 16 城 manifest 与 `public/map-scenes/{city}.{hash12}.json(.gz)` 一一对应；
-- 站段数 = Σ(站数−1)、gzip ≤ 60 KiB，回退段满足逐线和全城比例门禁；原十五城保持 `fallbacks === 0`，伦敦当前仅允许文档化的 4 个 Metropolitan 回退段；
+- 17 城 manifest 与 `public/map-scenes/{city}.{hash12}.json(.gz)` 一一对应；
+- 站段数 = Σ(站数−1)、gzip ≤ 60 KiB，回退段满足逐线和全城比例门禁；中国大陆及香港十六城保持 `fallbacks === 0`，伦敦当前仅允许文档化的 4 个 Metropolitan 回退段；
 - 抽样：准备页站序、开局「开始 / Space」可见、进局后请求**当前** hash 场景 200；
 - 高德改名站的拼音与换乘合并是否正确。
 
@@ -684,7 +685,7 @@ PY
 - 1:1 PK 是单进程娱乐局：没有断线续局、服务端重放、持久化、技能分匹配或多实例同步，服务重启会结束现有房间和排队。
 - 清除 Cookie 会丢失排行榜身份；清除 localStorage 会丢失本地解锁和历史成绩。
 - 汉字模式依赖设备的系统 IME。
-- 16 城均启用离线生成、构建期校验的 OSM 真实轨道曲线和城市语境图层；运行时不请求 OSM、TfL 或其他第三方地图服务，场景异常时仍保留逐段安全降级。
+- 17 城均启用离线生成、构建期校验的 OSM 真实轨道曲线和城市语境图层；运行时不请求 OSM、TfL 或其他第三方地图服务，场景异常时仍保留逐段安全降级。
 - 场景按城市独立请求，内容哈希文件由 Caddy 以一年 immutable 缓存和预压缩 gzip 直接返回；当前 manifest 引用的地图不会清理，未引用文件按服务器 mtime 超过 370 天后清理。
 - 首页所有城市都带行政区背景；跨市运营线路可能自然延伸到当前城市边界之外。
 - 音效默认关闭。

@@ -98,6 +98,20 @@ class RelationStationMatchTests(unittest.TestCase):
             scenes.city_bbox("shijiazhuang"),
         )
 
+    def test_fuzhou_scene_covers_the_binhai_express_corridor(self) -> None:
+        self.assertIn("fuzhou", scenes.SUPPORTED_CITIES)
+        self.assertEqual(
+            (25.70, 118.70, 26.25, 120.05),
+            scenes.city_bbox("fuzhou"),
+        )
+        self.assertEqual(
+            "f1",
+            scenes.scene_line_identity(
+                "fuzhou",
+                {"ref": "F1", "name": "城际 滨海快线: 福州火车站 → 文岭"},
+            ),
+        )
+
     def test_hong_kong_scene_covers_the_mtr_network(self) -> None:
         self.assertIn("hongkong", scenes.SUPPORTED_CITIES)
         self.assertEqual(
