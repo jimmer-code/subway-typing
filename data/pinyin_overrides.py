@@ -49,6 +49,11 @@ OVERRIDES: dict[str, str] = {
     "刘行": "liu hang",
     "行知路": "xing zhi lu",
     "闵行开发区": "min hang kai fa qu",  # 闵行 Mǐnháng，行读 háng
+    # ── 台北 ──
+    "木栅": "mu zha",
+    "木柵": "mu zha",
+    "新庄副都心": "xin zhuang fu du xin",
+    "后山埤": "hou shan pi",
     # ── 广州 / 广佛 ──
     "汉溪长隆": "han xi chang long",
     "厦滘": "xia jiao",  # Xiajiao

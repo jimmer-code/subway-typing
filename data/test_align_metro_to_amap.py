@@ -73,6 +73,19 @@ class AmapCityBootstrapTests(unittest.TestCase):
             align.name_en_for_line("f1", "滨海快线"),
         )
 
+    def test_taipei_uses_the_live_amap_city_key_and_line_ids(self) -> None:
+        self.assertEqual("7101", align.AMAP_CITIES["taipei"])
+        self.assertEqual("台北", align.AMAP_CITY_NAMES["taipei"])
+        self.assertEqual("taibei", align.AMAP_SOURCE_KEYS["taipei"])
+        self.assertEqual(
+            "bl",
+            align.suggest_new_line_id("台北捷运板南线", ["顶埔", "南港展览馆"], set()),
+        )
+        self.assertEqual(
+            "Bannan Line",
+            align.name_en_for_line("bl", "板南线"),
+        )
+
     def test_bootstrap_uses_only_open_amap_metro_stations_in_source_order(self) -> None:
         amap_data = {
             "l": [

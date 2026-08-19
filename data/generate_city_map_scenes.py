@@ -31,6 +31,11 @@ from generate_city_metro import (
     normalize_line_name,
 )
 
+try:
+    import zhconv
+except ImportError:  # pragma: no cover
+    zhconv = None  # type: ignore
+
 ROOT = Path(__file__).resolve().parents[1]
 CACHE_DIR = ROOT / ".cache" / "osm"
 PUBLIC_SCENE_DIR = ROOT / "public" / "map-scenes"
@@ -53,12 +58,12 @@ CITY_SCENE_CONFIG = {
         "water": "深圳河|城門河|山貝河|錦田河|啟德河|Sham Chun River|Shing Mun River|Shan Pui River|Kam Tin River|Kai Tak River",
         "roads": "屯門公路|元朗公路|青朗公路|北大嶼山公路|西九龍公路|東區走廊|吐露港公路|大老山公路|粉嶺公路",
         "landmarks": (
-            ("金钟", "金钟", "center"),
-            ("中环", "中环", "district"),
+            ("金鐘", "金鐘", "center"),
+            ("中環", "中環", "district"),
             ("香港", "香港站", "rail"),
-            ("九龙", "九龙站", "rail"),
-            ("红磡", "红磡站", "rail"),
-            ("机场", "香港机场", "airport"),
+            ("九龍", "九龍站", "rail"),
+            ("紅磡", "紅磡站", "rail"),
+            ("機場", "香港機場", "airport"),
             ("迪士尼", "香港迪士尼", "district"),
         ),
     },
@@ -278,6 +283,21 @@ CITY_SCENE_CONFIG = {
             ("福州火车南站", "福州南站", "rail"),
             ("滨海中央商务区", "滨海新城", "district"),
             ("机场", "福州长乐机场", "airport"),
+        ),
+    },
+    "taipei": {
+        "bbox": (24.85, 121.20, 25.30, 121.80),
+        "water": "淡水河|基隆河|新店溪|大漢溪|景美溪|大汉溪|Tamsui River|Keelung River|Xindian River|Dahan River|Jingmei River",
+        "roads": "市民大道|建國高架|新生高架|環河南北快速道路|台64線|台65線|國道一號|國道三號|台1線|台2線|建国高架|新生高架|环河南北",
+        "landmarks": (
+            ("台北車站", "台北車站", "rail"),
+            ("台北101/世貿", "台北101", "district"),
+            ("西門", "西門町", "district"),
+            ("中正紀念堂", "中正紀念堂", "district"),
+            ("市政府", "台北市政府", "center"),
+            ("松山機場", "松山機場", "airport"),
+            ("機場第一航廈", "桃園機場", "airport"),
+            ("動物園", "台北動物園", "district"),
         ),
     },
 }
@@ -585,7 +605,10 @@ def fit_axis(samples: list[tuple[float, float]]) -> tuple[float, float]:
 
 def station_match_key(name: str) -> str:
     without_qualifier = re.sub(r"[（(].*?[）)]", "", name)
-    return re.sub(r"[^\w\u4e00-\u9fff]", "", without_qualifier).casefold()
+    s = without_qualifier
+    if zhconv:
+        s = zhconv.convert(s, "zh-cn")
+    return re.sub(r"[^\w\u4e00-\u9fff]", "", s).casefold()
 
 
 def build_projection(
@@ -841,6 +864,28 @@ def scene_line_identity(city: str, tags: dict) -> str:
         or "滨海快线" in name
     ):
         return "f1"
+    if city == "taipei":
+        ref = str(tags.get("ref") or "").strip().upper()
+        if "新北投" in name or ref == "R-XB":
+            return "r-xinbeitou"
+        if "小碧潭" in name or ref == "G-XB":
+            return "g-xiaobitan"
+        if ref == "BR" or "文湖" in name:
+            return "br"
+        if ref == "R" or "淡水信義" in name or "淡水信义" in name or "信義" in name or "信义" in name or "淡水" in name:
+            return "r"
+        if ref == "G" or "松山新店" in name or "新店" in name or "松山" in name:
+            return "g"
+        if ref == "O" or "中和新蘆" in name or "中和新芦" in name or "中和" in name or "新蘆" in name or "新芦" in name:
+            if "蘆洲" in name or "芦洲" in name:
+                return "o-luzhou"
+            return "o-huilong"
+        if ref == "BL" or "板南" in name:
+            return "bl"
+        if ref == "Y" or "環狀" in name or "环状" in name:
+            return "y"
+        if ref == "A" or "機場" in name or "机场" in name or "桃園" in name or "桃园" in name:
+            return "airport"
     return line_id
 
 

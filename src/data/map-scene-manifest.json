@@ -3,10 +3,10 @@
   "gzipBudgetBytes": 61440,
   "scenes": {
     "hongkong": {
-      "url": "/map-scenes/hongkong.21011e2e6e46.json",
-      "sha256": "21011e2e6e469c97f0d4516de5a50cdd591c708cc3d73b2ee780866c52855507",
+      "url": "/map-scenes/hongkong.8c8260e31549.json",
+      "sha256": "8c8260e315498bf5faa394e9b6625180989ce1c69a6fcd9857238765b4b03e64",
       "bytes": 75587,
-      "gzipBytes": 24904
+      "gzipBytes": 24909
     },
     "london": {
       "url": "/map-scenes/london.8159f6b0408f.json",
@@ -103,6 +103,12 @@
       "sha256": "a93653ab136e2d3827eac673956724202667a7cb9ddec8de0954451761aeebc7",
       "bytes": 57297,
       "gzipBytes": 20528
+    },
+    "taipei": {
+      "url": "/map-scenes/taipei.234424216a61.json",
+      "sha256": "234424216a61e9d2fd9260459957ea701bef52c6e7b80f9b26c2071ff3181a30",
+      "bytes": 36970,
+      "gzipBytes": 13428
     }
   }
 }

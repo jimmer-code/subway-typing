@@ -55,14 +55,14 @@ describe("Hong Kong metro data", () => {
         station.fullJyutping?.replace(/[1-6\s]/g, "")
       );
     }
-    assert.equal(stations.get("粉岭")?.fullJyutping, "fan2 leng5");
-    assert.equal(stations.get("鲗鱼涌")?.jyutping, "zakjyucung");
-    assert.equal(stations.get("锦上路")?.fullJyutping, "gam2 soeng6 lou6");
+    assert.equal(stations.get("粉嶺")?.fullJyutping, "fan2 leng5");
+    assert.equal(stations.get("鰂魚涌")?.jyutping, "zakjyucung");
+    assert.equal(stations.get("錦上路")?.fullJyutping, "gam2 soeng6 lou6");
     assert.equal(stations.get("柯士甸")?.fullJyutping, "o1 si6 din1");
-    assert.equal(stations.get("车公庙")?.fullJyutping, "ce1 gung1 miu2");
+    assert.equal(stations.get("車公廟")?.fullJyutping, "ce1 gung1 miu2");
     assert.equal(
       searchStations("hongkong", "ginneideising")[0]?.station.name,
-      "坚尼地城"
+      "堅尼地城"
     );
   });
 
@@ -87,12 +87,12 @@ describe("Hong Kong metro data", () => {
 });
 
 describe("London Underground data", () => {
-  it("registers London second with TfL branch paths and English input", () => {
+  it("registers London third with TfL branch paths and English input", () => {
     const city = getCityData("london");
 
     assert.ok(city);
     assert.equal(city.city, "伦敦");
-    assert.equal(CITY_ORDER[1]?.id, "london");
+    assert.equal(CITY_ORDER[2]?.id, "london");
     assert.equal(city.lines.length, 33);
     assert.equal(
       new Set(
@@ -213,5 +213,67 @@ describe("Fuzhou metro data", () => {
       "滨海中央商务区"
     );
     assert.ok(CITY_ORDER.some((item) => item.id === "fuzhou"));
+  });
+});
+
+describe("Taipei metro data", () => {
+  it("registers the ten open Amap route systems including Airport MRT and branches", () => {
+    const city = getCityData("taipei");
+
+    assert.ok(city);
+    assert.equal(city.city, "台北");
+    assert.deepEqual(
+      city.lines.map((line) => [line.id, line.stations.length]),
+      [
+        ["airport", 22],
+        ["y", 14],
+        ["bl", 23],
+        ["r", 28],
+        ["g", 19],
+        ["br", 24],
+        ["g-xiaobitan", 2],
+        ["r-xinbeitou", 2],
+        ["o-huilong", 21],
+        ["o-luzhou", 17],
+      ]
+    );
+    assert.equal(
+      new Set(
+        city.lines.flatMap((line) =>
+          line.stations.map((station) => station.name)
+        )
+      ).size,
+      137
+    );
+    assert.equal(
+      city.lines.find((line) => line.id === "bl")?.name,
+      "板南線"
+    );
+    assert.equal(
+      city.lines.find((line) => line.id === "bl")?.shortName,
+      "BL"
+    );
+    assert.equal(
+      city.lines.find((line) => line.id === "br")?.shortName,
+      "BR"
+    );
+    assert.equal(
+      city.lines.find((line) => line.id === "r")?.shortName,
+      "R"
+    );
+    assert.equal(
+      city.lines.find((line) => line.id === "g")?.shortName,
+      "G"
+    );
+    assert.equal(
+      city.lines.find((line) => line.id === "airport")?.shortName,
+      "A"
+    );
+    assert.equal(
+      searchStations("taipei", "taibei101")[0]?.station.name,
+      "台北101/世貿"
+    );
+    assert.equal(CITY_ORDER[1]?.id, "taipei");
+    assert.ok(CITY_ORDER.some((item) => item.id === "taipei"));
   });
 });

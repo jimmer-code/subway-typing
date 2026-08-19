@@ -41,6 +41,7 @@ CITY_ADCODES = {
 
 CITY_OSM_QUERIES = {
     "london": "Greater London, United Kingdom",
+    "taipei": "Taipei, Taiwan",
 }
 
 SUPPORTED_CITIES = tuple((*CITY_ADCODES, *CITY_OSM_QUERIES))

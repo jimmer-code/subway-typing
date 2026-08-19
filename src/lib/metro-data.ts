@@ -15,6 +15,7 @@ import wuhanData from "@/data/wuhan-metro.json";
 import jinanData from "@/data/jinan-metro.json";
 import shijiazhuangData from "@/data/shijiazhuang-metro.json";
 import fuzhouData from "@/data/fuzhou-metro.json";
+import taipeiData from "@/data/taipei-metro.json";
 import type {
   CityData,
   MetroLine,
@@ -40,11 +41,13 @@ const cityMap: Record<string, CityData> = {
   jinan: jinanData as CityData,
   shijiazhuang: shijiazhuangData as CityData,
   fuzhou: fuzhouData as CityData,
+  taipei: taipeiData as CityData,
 };
 
 /** 首页城市切换顺序（与 densyatyping 左上角一致） */
 export const CITY_ORDER = [
   { id: "hongkong", name: "香港" },
+  { id: "taipei", name: "台北" },
   { id: "london", name: "伦敦" },
   { id: "shenzhen", name: "深圳" },
   { id: "beijing", name: "北京" },

@@ -57,6 +57,7 @@ AMAP_CITIES = {
     "jinan": "3701",
     "shijiazhuang": "1301",
     "fuzhou": "3501",
+    "taipei": "7101",
 }
 
 AMAP_CITY_NAMES = {
@@ -64,10 +65,12 @@ AMAP_CITY_NAMES = {
     "jinan": "济南",
     "shijiazhuang": "石家庄",
     "fuzhou": "福州",
+    "taipei": "台北",
 }
 
 AMAP_SOURCE_KEYS = {
     "hongkong": "xianggang",
+    "taipei": "taibei",
 }
 
 # Hard renames when fuzzy match would fail or pick the wrong target.
@@ -90,7 +93,7 @@ MANUAL_RENAMES: dict[str, dict[str, str]] = {
 
 # Skip non-metro / neighbour-city systems when auto-adding.
 AMAP_SKIP_NAME_RE = re.compile(
-    r"磁浮|云巴|有轨|市域机场|杭海|绍兴|资阳线|S3\(资阳\)|佛山\d|"
+    r"磁浮|云巴|有轨|轻轨|缆车|直达车|三莺|市域机场|杭海|绍兴|资阳线|S3\(资阳\)|佛山\d|"
     r"宁马|宁和|宁句|宁溧|宁天|宁高"  # Nanjing S-line aliases already in project
 )
 
@@ -472,16 +475,17 @@ def rebuild_line_stations(
 
     for i in range(lo, hi + 1):
         amap_name = amap_stations[i]
+        trad_name = to_traditional_station_name(city, amap_name)
         if i in by_amap_idx:
             old = by_amap_idx[i]
             x, y = float(old["x"]), float(old["y"])
-            if old["name"] != amap_name:
-                renamed.append(f"{old['name']}→{amap_name}")
-            new_stations.append(make_station(amap_name, x, y, template=old))
+            if old["name"] != trad_name:
+                renamed.append(f"{old['name']}→{trad_name}")
+            new_stations.append(make_station(trad_name, x, y, template=old))
         else:
             x, y = interpolate_xy(i, len(amap_stations), known_xy)
-            new_stations.append(make_station(amap_name, x, y))
-            added.append(amap_name)
+            new_stations.append(make_station(trad_name, x, y))
+            added.append(trad_name)
             known_xy[i] = (x, y)
 
     # Prefer project direction when it was reverse of Amap and exclusive=False
@@ -543,6 +547,25 @@ def suggest_new_line_id(amap_name: str, stations: list[str], used: set[str]) -> 
     if n == "将军澳线":
         branch = "tkl-lohas" if "康城" in stations else "tkl-polam"
         return branch if branch not in used else None
+    if "中和新芦" in n:
+        branch = "o-huilong" if "回龙" in stations else "o-luzhou"
+        return branch if branch not in used else None
+    if "新北投" in n:
+        return "r-xinbeitou" if "r-xinbeitou" not in used else None
+    if "小碧潭" in n:
+        return "g-xiaobitan" if "g-xiaobitan" not in used else None
+    if "淡水信义" in n:
+        return "r" if "r" not in used else None
+    if "松山新店" in n:
+        return "g" if "g" not in used else None
+    if "板南" in n:
+        return "bl" if "bl" not in used else None
+    if "文湖" in n:
+        return "br" if "br" not in used else None
+    if "环状" in n:
+        return "y" if "y" not in used else None
+    if "机场线普通" in n or "机场线" in n:
+        return "airport" if "airport" not in used else None
 
     # Named systems
     named = [
@@ -643,8 +666,82 @@ def name_en_for_line(line_id: str, amap_name: str) -> str:
         "f1": "Binhai Express",
         "gf": "Guangfo Line",
         "apm": "APM",
+        "br": "Wenhu Line",
+        "r": "Tamsui-Xinyi Line",
+        "r-xinbeitou": "Xinbeitou Branch",
+        "g": "Songshan-Xindian Line",
+        "g-xiaobitan": "Xiaobitan Branch",
+        "o-huilong": "Zhonghe-Xinlu Line (Huilong)",
+        "o-luzhou": "Zhonghe-Xinlu Line (Luzhou)",
+        "bl": "Bannan Line",
+        "y": "Circular Line",
+        "airport": "Taoyuan Airport MRT",
     }
     return mapping.get(line_id, amap_name)
+
+
+def to_traditional_station_name(city: str, name: str) -> str:
+    if not zhconv:
+        return name
+    if city == "hongkong":
+        t = zhconv.convert(name, "zh-hk")
+        hk_fixes = {
+            "鲗鱼涌": "鰂魚涌",
+            "东涌": "東涌",
+            "宋皇台": "宋皇臺",
+            "启德": "啟德",
+            "恒安": "恆安",
+        }
+        return hk_fixes.get(name, t)
+    if city == "taipei":
+        t = zhconv.convert(name, "zh-tw")
+        tp_fixes = {
+            "头前庄": "頭前庄",
+            "奇岩": "奇岩",
+            "台北101/世贸": "台北101/世貿",
+            "台北小巨蛋": "台北小巨蛋",
+            "台北桥": "台北橋",
+            "台北车站": "台北車站",
+            "台大医院": "台大醫院",
+            "台电大楼": "台電大樓",
+            "木栅": "木柵",
+            "木柵": "木柵",
+        }
+        return tp_fixes.get(name, t)
+    return name
+
+
+def to_traditional_line_name(city: str, line_name: str) -> str:
+    if not zhconv:
+        return line_name
+    if city == "hongkong":
+        hk_lines = {
+            "迪士尼线": "迪士尼綫",
+            "东铁线": "東鐵綫",
+            "东涌线": "東涌綫",
+            "港岛线": "港島綫",
+            "观塘线": "觀塘綫",
+            "机场快线": "機場快綫",
+            "将军澳线": "將軍澳綫",
+            "南港岛线": "南港島綫",
+            "屯马线": "屯馬綫",
+            "荃湾线": "荃灣綫",
+        }
+        return hk_lines.get(line_name, zhconv.convert(line_name, "zh-hk"))
+    if city == "taipei":
+        tp_lines = {
+            "文湖线": "文湖線",
+            "淡水信义线": "淡水信義線",
+            "新北投支线": "新北投支線",
+            "松山新店线": "松山新店線",
+            "小碧潭支线": "小碧潭支線",
+            "中和新芦线": "中和新蘆線",
+            "板南线": "板南線",
+            "环状线": "環狀線",
+            "机场线": "機場線",
+        }
+        return tp_lines.get(line_name, zhconv.convert(line_name, "zh-tw"))
+    return line_name
 
 
 def build_city_from_amap(city: str, data: dict) -> dict:
@@ -707,6 +804,13 @@ def build_city_from_amap(city: str, data: dict) -> dict:
     lines: list[dict] = []
     for index, (line_id, ref, stations) in enumerate(source_lines):
         line_name = str(ref.get("ln") or ref.get("kn") or line_id).strip()
+        if line_name.startswith("台北捷运"):
+            line_name = line_name[4:]
+        elif line_name.startswith("捷运"):
+            line_name = line_name[2:]
+        if line_name == "机场线普通车":
+            line_name = "机场线"
+        line_name = to_traditional_line_name(city, line_name)
         raw_color = str(ref.get("cl") or "").strip().lstrip("#")
         color = (
             f"#{raw_color.upper()}"
@@ -716,7 +820,8 @@ def build_city_from_amap(city: str, data: dict) -> dict:
         runtime_stations = []
         for name, longitude, latitude in stations:
             x, y = station_xy(longitude, latitude)
-            runtime_stations.append(make_station(name, x, y))
+            trad_name = to_traditional_station_name(city, name)
+            runtime_stations.append(make_station(trad_name, x, y))
         runtime_line = {
             "id": line_id,
             "name": line_name,
@@ -724,8 +829,21 @@ def build_city_from_amap(city: str, data: dict) -> dict:
             "color": color,
             "stations": runtime_stations,
         }
-        if line_id == "f1":
-            runtime_line["shortName"] = "F1"
+        short_names = {
+            "f1": "F1",
+            "br": "BR",
+            "r": "R",
+            "r-xinbeitou": "R-XB",
+            "g": "G",
+            "g-xiaobitan": "G-XB",
+            "o-huilong": "O",
+            "o-luzhou": "O",
+            "bl": "BL",
+            "y": "Y",
+            "airport": "A",
+        }
+        if line_id in short_names:
+            runtime_line["shortName"] = short_names[line_id]
         lines.append(runtime_line)
 
     if city == "hongkong":
@@ -952,7 +1070,7 @@ def align_city(city: str, dry_run: bool = False, add_missing: bool = False) -> d
             working_stations,
             ref["stations"],
             exclusive=exclusive,
-            city="",  # renames already applied
+            city=city,
         )
         log["line"] = f"{line['id']}:{line['name']}"
         log["amap"] = ref["name"]
@@ -960,6 +1078,7 @@ def align_city(city: str, dry_run: bool = False, add_missing: bool = False) -> d
         logs.append(log)
 
         new_line = dict(line)
+        new_line["name"] = to_traditional_line_name(city, line["name"])
         new_line["stations"] = new_stations
         new_lines.append(new_line)
 

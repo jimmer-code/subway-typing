@@ -112,6 +112,27 @@ class RelationStationMatchTests(unittest.TestCase):
             ),
         )
 
+    def test_taipei_scene_covers_the_mrt_network(self) -> None:
+        self.assertIn("taipei", scenes.SUPPORTED_CITIES)
+        self.assertEqual(
+            (24.85, 121.20, 25.30, 121.80),
+            scenes.city_bbox("taipei"),
+        )
+        self.assertEqual(
+            "bl",
+            scenes.scene_line_identity(
+                "taipei",
+                {"ref": "BL", "name": "板南線"},
+            ),
+        )
+        self.assertEqual(
+            "r-xinbeitou",
+            scenes.scene_line_identity(
+                "taipei",
+                {"ref": "捷運紅線 (新北投支線)", "name": "捷運紅線 (新北投支線)"},
+            ),
+        )
+
     def test_hong_kong_scene_covers_the_mtr_network(self) -> None:
         self.assertIn("hongkong", scenes.SUPPORTED_CITIES)
         self.assertEqual(
