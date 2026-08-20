@@ -20,6 +20,7 @@ export function inputMethodIsAvailable(
   city: string | undefined,
   method: InputMethod
 ): boolean {
+  if (city === "all") return true;
   if (city === "london") return method === "english";
   if (method === "english") return false;
   return method !== "jyutping" || city === "hongkong";

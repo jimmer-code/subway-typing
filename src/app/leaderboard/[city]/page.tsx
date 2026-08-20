@@ -41,7 +41,8 @@ const VALID_METHODS = new Set<InputMethod>(INPUT_METHODS);
 function LeaderboardPageInner({ city }: { city: string }) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const cityData = getCityData(city);
+  const isOverall = city === "all";
+  const cityData = isOverall ? undefined : getCityData(city);
   const requestedLineId = searchParams.get("lineId") ?? "";
   const requestedArena = searchParams.get("arena") ?? "human";
   const requestedMode = searchParams.get("mode") ?? "adventure";
@@ -66,9 +67,18 @@ function LeaderboardPageInner({ city }: { city: string }) {
   const arena: Arena =
     requestedArena === "ai" ? "ai" : "human";
 
-  const boardUrl = arena === "ai" || mode === "adventure" || lineId
-    ? leaderboardUrl({ arena, mode, city, lineId: mode === "loop" ? lineId : undefined, method, period, limit: 50 })
-    : null;
+  const boardUrl =
+    isOverall || arena === "ai" || mode === "adventure" || lineId
+      ? leaderboardUrl({
+          arena,
+          mode,
+          city,
+          lineId: !isOverall && mode === "loop" ? lineId : undefined,
+          method,
+          period,
+          limit: 50,
+        })
+      : null;
   const { data, error, isLoading, mutate } = useSWR(
     boardUrl,
     fetchLeaderboard,
@@ -99,7 +109,7 @@ function LeaderboardPageInner({ city }: { city: string }) {
       activeTab.offsetLeft - (tabs.clientWidth - activeTab.clientWidth) / 2;
   }, [city]);
 
-  if (!cityData) {
+  if (!isOverall && !cityData) {
     return (
       <main className="leaderboard-page">
         <div className="leaderboard-shell leaderboard-empty">未找到该城市</div>
@@ -125,7 +135,9 @@ function LeaderboardPageInner({ city }: { city: string }) {
       ),
       period: changes.period ?? period,
     });
-    if (nextMode === "loop") next.set("lineId", changes.lineId ?? lineId);
+    if (!isOverall && nextMode === "loop") {
+      next.set("lineId", changes.lineId ?? lineId);
+    }
     router.replace(`/leaderboard/${city}?${next}`, { scroll: false });
   };
 
@@ -147,14 +159,19 @@ function LeaderboardPageInner({ city }: { city: string }) {
     });
   };
 
-  const handleClaimHuman = (entry: { playerTag: string; wpm: number }) => {
+  const handleClaimHuman = (entry: {
+    playerTag: string;
+    wpm: number;
+    city?: string;
+    lineId?: string;
+  }) => {
     setClaimingTag(entry.playerTag);
     startClaiming(async () => {
       try {
         await claimHuman({
           mode,
-          city,
-          lineId: mode === "loop" ? lineId : undefined,
+          city: entry.city ?? city,
+          lineId: mode === "loop" ? entry.lineId ?? lineId : undefined,
           method,
           period: "all",
         });
@@ -184,9 +201,13 @@ function LeaderboardPageInner({ city }: { city: string }) {
             <p className="leaderboard-intro">
               {arena === "ai"
                 ? "最强 AI 争霸 · 用你的脚本一决高下"
-                : mode === "loop"
-                  ? "每条线路、每种输入方式独立排名。每位匿名乘客只保留最好成绩。"
-                  : "旅程分同时衡量速度、准确率、持续时间和有效路线长度。每位乘客只保留最好成绩。"}
+                : isOverall
+                  ? mode === "loop"
+                    ? "比较所有城市、所有线路的限时最好成绩。每位乘客只保留一条。"
+                    : "比较所有城市的自由模式最好成绩。每位乘客只保留一条。"
+                  : mode === "loop"
+                    ? "每条线路、每种输入方式独立排名。每位匿名乘客只保留最好成绩。"
+                    : "旅程分同时衡量速度、准确率、持续时间和有效路线长度。每位乘客只保留最好成绩。"}
             </p>
           </div>
 
@@ -230,6 +251,13 @@ function LeaderboardPageInner({ city }: { city: string }) {
           className="leaderboard-city-tabs"
           aria-label="城市排行榜"
         >
+          <Link
+            className={isOverall ? "active" : ""}
+            aria-current={isOverall ? "page" : undefined}
+            href={`/leaderboard/all?arena=${arena}&mode=${mode}&method=${method}&period=${period}`}
+          >
+            全部
+          </Link>
           {CITY_ORDER.map((item) => (
             <Link
               key={item.id}
@@ -281,7 +309,7 @@ function LeaderboardPageInner({ city }: { city: string }) {
             </button>
           </div>
 
-          {mode === "loop" ? (
+          {mode === "loop" && cityData ? (
             <select
               className="leaderboard-line-select"
               value={lineId}
@@ -325,7 +353,7 @@ function LeaderboardPageInner({ city }: { city: string }) {
               aria-pressed={period === "all"}
               onClick={() => updateBoardQuery({ period: "all" })}
             >
-              总榜
+              历史
             </button>
           </div>
         </section>
@@ -334,7 +362,16 @@ function LeaderboardPageInner({ city }: { city: string }) {
           <div className="leaderboard-board-head">
             <div>
               <span className={`leaderboard-line-dot ${mode === "adventure" ? "adventure" : ""}`} />
-              <strong>{data?.board.lineName ?? (mode === "loop" ? cityData.lines.find((line) => line.id === lineId)?.name : "全城冒险")}</strong>
+              <strong>
+                {data?.board.lineName ??
+                  (isOverall
+                    ? mode === "loop"
+                      ? "跨城限时"
+                      : "跨城总榜"
+                    : mode === "loop"
+                      ? cityData?.lines.find((line) => line.id === lineId)?.name
+                      : "全城冒险")}
+              </strong>
               <em>{INPUT_METHOD_LABELS[method]}</em>
             </div>
             <span>{data ? `${data.totalPlayers} 位乘客` : "读取中"}</span>
@@ -365,6 +402,13 @@ function LeaderboardPageInner({ city }: { city: string }) {
                           : ""}
                         {method === "shuangpin" && entry.scheme
                           ? ` · ${schemeNames[entry.scheme as ShuangpinScheme]}`
+                          : ""}
+                        {entry.cityName
+                          ? ` · ${entry.cityName}${
+                              mode === "loop" && entry.lineName
+                                ? ` ${entry.lineName}`
+                                : ""
+                            }`
                           : ""}
                         {isMe ? " · 我" : ""}
                       </span>
@@ -404,9 +448,17 @@ function LeaderboardPageInner({ city }: { city: string }) {
             </ol>
           ) : (
             <div className="leaderboard-empty">
-              <strong>这班车还没人上榜</strong>
-              <span>去完成一局{mode === "loop" ? "限时挑战" : "自由模式"}，成为第一位乘客。</span>
-              <Link href={`/play/${city}?mode=${mode}`}>开始挑战 →</Link>
+              <strong>
+                {isOverall ? "还没有跨城成绩" : "这班车还没人上榜"}
+              </strong>
+              <span>
+                {isOverall
+                  ? "去任意城市完成一局并主动发榜。"
+                  : `去完成一局${mode === "loop" ? "限时挑战" : "自由模式"}，成为第一位乘客。`}
+              </span>
+              <Link href={isOverall ? "/" : `/play/${city}?mode=${mode}`}>
+                {isOverall ? "返回首页 →" : "开始挑战 →"}
+              </Link>
             </div>
           )}
         </section>

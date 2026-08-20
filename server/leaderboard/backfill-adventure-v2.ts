@@ -9,7 +9,7 @@ import type {
   ShuangpinScheme,
   Station,
 } from "../../src/lib/types";
-import type { LeaderboardDb } from "./db";
+import { parseBoardKey, type LeaderboardDb } from "./db";
 import { resolveRankedStations } from "./scoring";
 import { shanghaiWeekKey } from "./week";
 
@@ -190,16 +190,29 @@ export function backfillAdventureV2(
   const insertEntry = db.prepare(
     `INSERT INTO leaderboard_entries (
       board_key, period, period_key, player_id, scheme, score, base_score, wpm,
-      accuracy_x10, stations_completed, target_units, elapsed_ms, achieved_at, status
+      accuracy_x10, stations_completed, target_units, elapsed_ms, achieved_at, status,
+      arena, mode, city, line_id, input_method, ruleset_version
     ) VALUES (
       @board_key, @period, @period_key, @player_id, @scheme, @score, @base_score, @wpm,
-      @accuracy_x10, @stations_completed, @target_units, @elapsed_ms, @achieved_at, @status
+      @accuracy_x10, @stations_completed, @target_units, @elapsed_ms, @achieved_at, @status,
+      @arena, @mode, @city, @line_id, @input_method, @ruleset_version
     )`
   );
 
   db.transaction(() => {
     db.prepare("DELETE FROM leaderboard_entries WHERE board_key LIKE 'r2|adventure|%'").run();
-    for (const entry of bestEntries.values()) insertEntry.run(entry);
+    for (const entry of bestEntries.values()) {
+      const parsed = parseBoardKey(entry.board_key);
+      insertEntry.run({
+        ...entry,
+        arena: parsed?.arena ?? null,
+        mode: parsed?.mode ?? null,
+        city: parsed?.city ?? null,
+        line_id: parsed?.lineId ?? null,
+        input_method: parsed?.method ?? null,
+        ruleset_version: parsed?.rulesetVersion ?? null,
+      });
+    }
     db.prepare(
       `INSERT INTO leaderboard_migrations (id, applied_at, details_json)
        VALUES (?, ?, ?)`

@@ -2,6 +2,14 @@
 
 Current product behavior, module responsibilities, verification, and production operations are summarized in [`docs/MAINTAINER_GUIDE.md`](../docs/MAINTAINER_GUIDE.md).
 
+## 2026-08-21 — Cross-city overall leaderboard
+
+- Add a derived overall board at `GET /api/leaderboard/v1/entries?city=all`. It is a read-time view over existing personal bests, not a new ranked-run type and not a dual-written `board_key`.
+- Keep loop and adventure, human and AI, and each input method on separate overall boards. Loop overall also collapses lines. Each player appears once, using the same `isBetter` order as the source mode.
+- Do not bump `LEADERBOARD_RULESET_VERSIONS`. Existing city/line partitions stay the source of truth; overall listing filters to the live ruleset (`loop` r1, `adventure` r2).
+- Denormalize `arena`, `mode`, `city`, `line_id`, `input_method`, and `ruleset_version` onto `leaderboard_entries` at startup and on write so overall queries do not parse `board_key`.
+- The static page is `/leaderboard/all/`. Home and post-submit jumps still go to the city board. Period labels are 本周 / 历史 so they do not collide with 跨城总榜.
+
 ## 2026-07-15 — Anonymous ranked leaderboard
 
 - Keep the Next.js application as a static export. Dynamic leaderboard traffic is handled by a same-origin sidecar API behind Caddy.

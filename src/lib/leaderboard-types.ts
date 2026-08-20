@@ -84,6 +84,10 @@ export interface LeaderboardEntry {
   targetUnits: number;
   elapsedMs: number;
   achievedAt: number;
+  city?: string;
+  cityName?: string;
+  lineId?: string;
+  lineName?: string;
 }
 
 export interface LeaderboardResponse {

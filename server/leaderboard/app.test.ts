@@ -5,7 +5,7 @@ import {
   ADVENTURE_MIN_TARGET_UNITS,
   countAdventureTargetUnits,
 } from "../../src/lib/adventure-ranking";
-import { getLineData } from "../../src/lib/metro-data";
+import { getCityData, getLineData } from "../../src/lib/metro-data";
 import { getStationTarget } from "../../src/lib/typing-engine";
 import type {
   LeaderboardResponse,
@@ -33,10 +33,83 @@ function setup() {
   });
   return {
     app,
+    db,
     advance(ms: number) {
       timestamp += ms;
     },
   };
+}
+
+const TEST_NOW = Date.UTC(2026, 6, 15, 4, 0, 0);
+
+function insertPlayer(
+  db: LeaderboardDb,
+  id: string,
+  tag: string,
+  nickname: string
+) {
+  db.prepare(
+    `INSERT INTO players (id, token_hash, public_tag, nickname, created_at, last_seen_at)
+     VALUES (?, ?, ?, ?, ?, ?)`
+  ).run(id, `hash-${id}`, tag, nickname, TEST_NOW, TEST_NOW);
+}
+
+function insertVisibleEntry(
+  db: LeaderboardDb,
+  input: {
+    playerId: string;
+    arena?: "human" | "ai";
+    mode: "loop" | "adventure";
+    city: string;
+    lineId: string;
+    method?: string;
+    rulesetVersion: string;
+    period?: "week" | "all";
+    periodKey?: string;
+    score: number;
+    wpm?: number;
+    accuracyX10?: number;
+    stations?: number;
+    targetUnits?: number;
+    achievedAt?: number;
+    status?: string;
+  }
+) {
+  const arena = input.arena ?? "human";
+  const method = input.method ?? "quanpin";
+  const period = input.period ?? "all";
+  const periodKeyValue =
+    input.periodKey ?? (period === "week" ? shanghaiWeekKey(TEST_NOW) : "all");
+  const boardKey = `r${input.rulesetVersion}|${arena}|${input.mode}|${input.city}|${input.lineId}|${method}`;
+  db.prepare(
+    `INSERT INTO leaderboard_entries (
+      board_key, period, period_key, player_id, scheme, score, base_score, wpm,
+      accuracy_x10, stations_completed, target_units, elapsed_ms, achieved_at, status,
+      arena, mode, city, line_id, input_method, ruleset_version
+    ) VALUES (
+      @board_key, @period, @period_key, @player_id, 'xiaohe', @score, @score, @wpm,
+      @accuracy_x10, @stations_completed, @target_units, 40000, @achieved_at, @status,
+      @arena, @mode, @city, @line_id, @input_method, @ruleset_version
+    )`
+  ).run({
+    board_key: boardKey,
+    period,
+    period_key: periodKeyValue,
+    player_id: input.playerId,
+    score: input.score,
+    wpm: input.wpm ?? 80,
+    accuracy_x10: input.accuracyX10 ?? 990,
+    stations_completed: input.stations ?? 10,
+    target_units: input.targetUnits ?? (input.mode === "adventure" ? 200 : 0),
+    achieved_at: input.achievedAt ?? TEST_NOW,
+    status: input.status ?? "visible",
+    arena,
+    mode: input.mode,
+    city: input.city,
+    line_id: input.lineId,
+    input_method: method,
+    ruleset_version: input.rulesetVersion,
+  });
 }
 
 async function createRun(
@@ -851,5 +924,329 @@ describe("spelling reports", () => {
     assert.equal(second.status, 200);
     const secondBody = (await second.json()) as { id: string };
     assert.equal(secondBody.id, firstBody.id);
+  });
+});
+
+describe("overall leaderboard", () => {
+  it("rejects an overall board with an invalid method", async () => {
+    const { app } = setup();
+    const response = await app.request(
+      "/api/leaderboard/v1/entries?city=all&mode=adventure&method=emoji&period=all"
+    );
+    assert.equal(response.status, 422);
+  });
+
+  it("ranks adventure overall by the best city per player", async () => {
+    const { app, db } = setup();
+    insertPlayer(db, "p-fast", "FAST01", "港岛快车");
+    insertPlayer(db, "p-slow", "SLOW01", "深圳慢车");
+    insertVisibleEntry(db, {
+      playerId: "p-fast",
+      mode: "adventure",
+      city: "hongkong",
+      lineId: "all",
+      rulesetVersion: "2",
+      score: 180,
+      targetUnits: 240,
+    });
+    insertVisibleEntry(db, {
+      playerId: "p-fast",
+      mode: "adventure",
+      city: "shenzhen",
+      lineId: "all",
+      rulesetVersion: "2",
+      score: 120,
+      targetUnits: 210,
+    });
+    insertVisibleEntry(db, {
+      playerId: "p-slow",
+      mode: "adventure",
+      city: "beijing",
+      lineId: "all",
+      rulesetVersion: "2",
+      score: 150,
+      targetUnits: 220,
+    });
+
+    const response = await app.request(
+      "/api/leaderboard/v1/entries?city=all&mode=adventure&method=quanpin&period=all"
+    );
+    assert.equal(response.status, 200);
+    const board = (await response.json()) as LeaderboardResponse;
+    assert.equal(board.board.city, "all");
+    assert.equal(board.board.cityName, "全部城市");
+    assert.equal(board.board.lineName, "跨城总榜");
+    assert.equal(board.board.mode, "adventure");
+    assert.equal(board.board.rulesetVersion, "2");
+    assert.equal(board.totalPlayers, 2);
+    assert.equal(board.items.length, 2);
+    assert.equal(board.items[0].playerTag, "FAST01");
+    assert.equal(board.items[0].score, 180);
+    assert.equal(board.items[0].city, "hongkong");
+    assert.equal(board.items[0].cityName, getCityData("hongkong")?.city);
+    assert.equal(board.items[1].playerTag, "SLOW01");
+    assert.equal(board.items[1].city, "beijing");
+  });
+
+  it("keeps one loop overall row per player across lines and cities", async () => {
+    const { app, db } = setup();
+    insertPlayer(db, "p-loop", "LOOP01", "环线王");
+    insertVisibleEntry(db, {
+      playerId: "p-loop",
+      mode: "loop",
+      city: "shenzhen",
+      lineId: "1",
+      rulesetVersion: "1",
+      score: 200,
+      stations: 18,
+    });
+    insertVisibleEntry(db, {
+      playerId: "p-loop",
+      mode: "loop",
+      city: "shenzhen",
+      lineId: "2",
+      rulesetVersion: "1",
+      score: 160,
+      stations: 14,
+    });
+    insertVisibleEntry(db, {
+      playerId: "p-loop",
+      mode: "loop",
+      city: "beijing",
+      lineId: "1",
+      rulesetVersion: "1",
+      score: 190,
+      stations: 16,
+    });
+
+    const response = await app.request(
+      "/api/leaderboard/v1/entries?city=all&mode=loop&method=quanpin&period=all"
+    );
+    assert.equal(response.status, 200);
+    const board = (await response.json()) as LeaderboardResponse;
+    assert.equal(board.board.lineName, "跨城限时");
+    assert.equal(board.totalPlayers, 1);
+    assert.equal(board.items[0].score, 200);
+    assert.equal(board.items[0].city, "shenzhen");
+    assert.equal(board.items[0].lineId, "1");
+    assert.equal(
+      board.items[0].lineName,
+      getLineData("shenzhen", "1")?.name
+    );
+  });
+
+  it("does not mix modes, methods, arenas, or old adventure rulesets on the overall board", async () => {
+    const { app, db } = setup();
+    insertPlayer(db, "p-mix", "MIX001", "混合选手");
+    insertVisibleEntry(db, {
+      playerId: "p-mix",
+      mode: "adventure",
+      city: "shanghai",
+      lineId: "all",
+      rulesetVersion: "2",
+      score: 100,
+    });
+    insertVisibleEntry(db, {
+      playerId: "p-mix",
+      mode: "loop",
+      city: "shanghai",
+      lineId: "1",
+      rulesetVersion: "1",
+      score: 400,
+    });
+    insertVisibleEntry(db, {
+      playerId: "p-mix",
+      mode: "adventure",
+      city: "shanghai",
+      lineId: "all",
+      method: "shuangpin",
+      rulesetVersion: "2",
+      score: 300,
+    });
+    insertVisibleEntry(db, {
+      playerId: "p-mix",
+      arena: "ai",
+      mode: "adventure",
+      city: "shanghai",
+      lineId: "all",
+      rulesetVersion: "2",
+      score: 500,
+    });
+    insertVisibleEntry(db, {
+      playerId: "p-mix",
+      mode: "adventure",
+      city: "shanghai",
+      lineId: "all",
+      rulesetVersion: "1",
+      score: 600,
+    });
+    insertVisibleEntry(db, {
+      playerId: "p-mix",
+      mode: "adventure",
+      city: "guangzhou",
+      lineId: "all",
+      rulesetVersion: "2",
+      score: 90,
+      status: "quarantined",
+    });
+
+    const response = await app.request(
+      "/api/leaderboard/v1/entries?city=all&mode=adventure&method=quanpin&period=all"
+    );
+    assert.equal(response.status, 200);
+    const board = (await response.json()) as LeaderboardResponse;
+    assert.equal(board.totalPlayers, 1);
+    assert.equal(board.items[0].score, 100);
+    assert.equal(board.items[0].city, "shanghai");
+  });
+
+  it("keeps weekly overall boards on the current Shanghai week", async () => {
+    const { app, db } = setup();
+    insertPlayer(db, "p-week", "WEEK01", "本周乘客");
+    insertVisibleEntry(db, {
+      playerId: "p-week",
+      mode: "adventure",
+      city: "chengdu",
+      lineId: "all",
+      rulesetVersion: "2",
+      period: "week",
+      score: 110,
+    });
+    insertVisibleEntry(db, {
+      playerId: "p-week",
+      mode: "adventure",
+      city: "chengdu",
+      lineId: "all",
+      rulesetVersion: "2",
+      period: "all",
+      score: 110,
+    });
+    insertVisibleEntry(db, {
+      playerId: "p-week",
+      mode: "adventure",
+      city: "xian",
+      lineId: "all",
+      rulesetVersion: "2",
+      period: "week",
+      periodKey: "2020-W01",
+      score: 999,
+    });
+
+    const response = await app.request(
+      "/api/leaderboard/v1/entries?city=all&mode=adventure&method=quanpin&period=week"
+    );
+    assert.equal(response.status, 200);
+    const board = (await response.json()) as LeaderboardResponse;
+    assert.equal(board.totalPlayers, 1);
+    assert.equal(board.items[0].score, 110);
+    assert.equal(board.items[0].city, "chengdu");
+  });
+
+  it("leaves city-specific boards unchanged when an overall board exists", async () => {
+    const { app, db } = setup();
+    insertPlayer(db, "p-sz", "SZ0001", "深圳乘客");
+    insertPlayer(db, "p-bj", "BJ0001", "北京乘客");
+    insertVisibleEntry(db, {
+      playerId: "p-sz",
+      mode: "adventure",
+      city: "shenzhen",
+      lineId: "all",
+      rulesetVersion: "2",
+      score: 80,
+    });
+    insertVisibleEntry(db, {
+      playerId: "p-bj",
+      mode: "adventure",
+      city: "beijing",
+      lineId: "all",
+      rulesetVersion: "2",
+      score: 200,
+    });
+
+    const cityBoard = (await (
+      await app.request(
+        "/api/leaderboard/v1/entries?mode=adventure&city=shenzhen&method=quanpin&period=all"
+      )
+    ).json()) as LeaderboardResponse;
+    assert.equal(cityBoard.totalPlayers, 1);
+    assert.equal(cityBoard.items[0].playerTag, "SZ0001");
+    assert.equal(cityBoard.items[0].city, undefined);
+  });
+
+  it("includes a replayed finish on the overall board with its city origin", async () => {
+    const { app, advance } = setup();
+    const { cookie, run } = await createRun(app);
+    advance(60_100);
+    const finish = await app.request(
+      `/api/leaderboard/v1/runs/${run.runId}/finish`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Cookie: cookie,
+          "Idempotency-Key": "overall-finish-0001",
+        },
+        body: JSON.stringify({ events: firstStationEvents() }),
+      }
+    );
+    assert.equal(finish.status, 200);
+
+    const overall = await app.request(
+      "/api/leaderboard/v1/entries?city=all&mode=loop&method=quanpin&period=week"
+    );
+    assert.equal(overall.status, 200);
+    const board = (await overall.json()) as LeaderboardResponse;
+    assert.equal(board.totalPlayers, 1);
+    assert.equal(board.items[0].city, "shenzhen");
+    assert.equal(board.items[0].lineId, "1");
+    assert.equal(board.items[0].playerTag, run.player.tag);
+  });
+
+  it("reflects claim-human on the overall human and AI boards", async () => {
+    const { app, db } = setup();
+    const { cookie, run } = await createRun(app);
+    const player = db
+      .prepare("SELECT id FROM players WHERE public_tag = ?")
+      .get(run.player.tag) as { id: string };
+    insertVisibleEntry(db, {
+      playerId: player.id,
+      arena: "ai",
+      mode: "loop",
+      city: "shenzhen",
+      lineId: "1",
+      rulesetVersion: "1",
+      score: 220,
+      wpm: 420,
+    });
+
+    const claimed = await app.request("/api/leaderboard/v1/me/claim-human", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Cookie: cookie,
+      },
+      body: JSON.stringify({
+        mode: "loop",
+        city: "shenzhen",
+        lineId: "1",
+        method: "quanpin",
+        period: "all",
+      }),
+    });
+    assert.equal(claimed.status, 200);
+
+    const human = (await (
+      await app.request(
+        "/api/leaderboard/v1/entries?city=all&mode=loop&method=quanpin&period=all"
+      )
+    ).json()) as LeaderboardResponse;
+    const ai = (await (
+      await app.request(
+        "/api/leaderboard/v1/entries?arena=ai&city=all&mode=loop&method=quanpin&period=all"
+      )
+    ).json()) as LeaderboardResponse;
+    assert.equal(human.totalPlayers, 1);
+    assert.equal(human.items[0].playerTag, run.player.tag);
+    assert.equal(ai.totalPlayers, 0);
   });
 });

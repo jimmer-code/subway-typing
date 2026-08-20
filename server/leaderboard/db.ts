@@ -4,6 +4,82 @@ import { dirname } from "node:path";
 
 export type LeaderboardDb = Database.Database;
 
+export interface BoardKeyParts {
+  rulesetVersion: string;
+  arena: "human" | "ai";
+  mode: "loop" | "adventure";
+  city: string;
+  lineId: string;
+  method: string;
+}
+
+export function parseBoardKey(boardKey: string): BoardKeyParts | null {
+  const parts = boardKey.split("|");
+  let rulesetPart: string;
+  let arena: string;
+  let mode: string;
+  let city: string;
+  let lineId: string;
+  let method: string;
+  if (parts.length === 6) {
+    [rulesetPart, arena, mode, city, lineId, method] = parts;
+  } else if (parts.length === 5) {
+    [rulesetPart, mode, city, lineId, method] = parts;
+    arena = "human";
+  } else {
+    return null;
+  }
+  if (!rulesetPart.startsWith("r") || rulesetPart.length < 2) return null;
+  const rulesetVersion = rulesetPart.slice(1);
+  if (!rulesetVersion) return null;
+  if (arena !== "human" && arena !== "ai") return null;
+  if (mode !== "loop" && mode !== "adventure") return null;
+  if (!city || !lineId || !method) return null;
+  return { rulesetVersion, arena, mode, city, lineId, method };
+}
+
+export function backfillLeaderboardEntryScope(db: LeaderboardDb): number {
+  const keys = db
+    .prepare(
+      `SELECT DISTINCT board_key
+       FROM leaderboard_entries
+       WHERE arena IS NULL OR arena = ''`
+    )
+    .all() as { board_key: string }[];
+  if (keys.length === 0) return 0;
+
+  const update = db.prepare(
+    `UPDATE leaderboard_entries
+     SET arena = @arena,
+         mode = @mode,
+         city = @city,
+         line_id = @line_id,
+         input_method = @method,
+         ruleset_version = @rulesetVersion
+     WHERE board_key = @board_key
+       AND (arena IS NULL OR arena = '')`
+  );
+
+  let updated = 0;
+  const apply = db.transaction(() => {
+    for (const { board_key } of keys) {
+      const parsed = parseBoardKey(board_key);
+      if (!parsed) continue;
+      updated += update.run({
+        arena: parsed.arena,
+        mode: parsed.mode,
+        city: parsed.city,
+        line_id: parsed.lineId,
+        method: parsed.method,
+        rulesetVersion: parsed.rulesetVersion,
+        board_key,
+      }).changes;
+    }
+  });
+  apply();
+  return updated;
+}
+
 export function openLeaderboardDb(filename: string): LeaderboardDb {
   if (filename !== ":memory:") {
     mkdirSync(dirname(filename), { recursive: true });
@@ -74,6 +150,12 @@ export function openLeaderboardDb(filename: string): LeaderboardDb {
       elapsed_ms INTEGER NOT NULL,
       achieved_at INTEGER NOT NULL,
       status TEXT NOT NULL DEFAULT 'visible',
+      arena TEXT,
+      mode TEXT,
+      city TEXT,
+      line_id TEXT,
+      input_method TEXT,
+      ruleset_version TEXT,
       PRIMARY KEY (board_key, period, period_key, player_id)
     );
 
@@ -144,6 +226,19 @@ export function openLeaderboardDb(filename: string): LeaderboardDb {
   if (!leaderboardEntryColumnNames.has("bot_name")) {
     db.exec("ALTER TABLE leaderboard_entries ADD COLUMN bot_name TEXT");
   }
+  for (const column of [
+    "arena",
+    "mode",
+    "city",
+    "line_id",
+    "input_method",
+    "ruleset_version",
+  ] as const) {
+    if (!leaderboardEntryColumnNames.has(column)) {
+      db.exec(`ALTER TABLE leaderboard_entries ADD COLUMN ${column} TEXT`);
+    }
+  }
+  backfillLeaderboardEntryScope(db);
 
   db.exec(`
     CREATE INDEX IF NOT EXISTS leaderboard_adventure_v2_rank_idx
@@ -158,6 +253,18 @@ export function openLeaderboardDb(filename: string): LeaderboardDb {
         target_units DESC,
         achieved_at ASC,
         player_id ASC
+      );
+
+    CREATE INDEX IF NOT EXISTS leaderboard_overall_scope_idx
+      ON leaderboard_entries(
+        arena,
+        mode,
+        input_method,
+        ruleset_version,
+        period,
+        period_key,
+        status,
+        score DESC
       );
 
     CREATE TABLE IF NOT EXISTS spelling_reports (

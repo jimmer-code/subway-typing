@@ -4651,6 +4651,10 @@ body:has(.leaderboard-page) {
   transition-duration: 150ms;
 }
 
+.leaderboard-city-tabs a:first-child {
+  min-width: 52px;
+}
+
 .leaderboard-city-tabs a.active {
   background: #111827;
   color: #fff;

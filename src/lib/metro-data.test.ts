@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { CITY_ORDER, getCityData, searchStations } from "./metro-data";
 import {
+  INPUT_METHODS,
   inputMethodIsAvailable,
   inputMethodsForCity,
   normalizeInputMethodForCity,
@@ -83,6 +84,10 @@ describe("Hong Kong metro data", () => {
       preferredInputMethodForCitySelection("shenzhen", "hanzi"),
       "hanzi"
     );
+    assert.equal(inputMethodIsAvailable("all", "jyutping"), true);
+    assert.equal(inputMethodIsAvailable("all", "english"), true);
+    assert.deepEqual([...inputMethodsForCity("all")], [...INPUT_METHODS]);
+    assert.equal(normalizeInputMethodForCity("all", "jyutping"), "jyutping");
   });
 });
 

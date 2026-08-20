@@ -28,7 +28,7 @@ import {
   INPUT_METHODS as SUPPORTED_INPUT_METHODS,
   inputMethodIsAvailable,
 } from "../../src/lib/input-method";
-import type { LeaderboardDb } from "./db";
+import { parseBoardKey, type LeaderboardDb } from "./db";
 import {
   ReplayValidationError,
   replayRankedRun,
@@ -117,6 +117,12 @@ interface EntryRow {
   elapsed_ms: number;
   achieved_at: number;
   status: string;
+  arena?: string | null;
+  mode?: string | null;
+  city?: string | null;
+  line_id?: string | null;
+  input_method?: string | null;
+  ruleset_version?: string | null;
 }
 
 interface ListedEntryRow extends EntryRow {
@@ -237,6 +243,99 @@ function isBetter(
     return candidate.stations_completed > existing.stations_completed;
   }
   return candidate.achieved_at < existing.achieved_at;
+}
+
+function rankingOrderSql(
+  mode: RankedMode,
+  rulesetVersion: string,
+  alias = "e"
+): string {
+  const column = (name: string) => `${alias}.${name}`;
+  if (mode === "adventure" && rulesetVersion === "1") {
+    return `${column("stations_completed")} DESC, ${column("wpm")} DESC, ${column("accuracy_x10")} DESC, ${column("achieved_at")} ASC, ${column("player_id")} ASC`;
+  }
+  if (mode === "adventure") {
+    return `${column("score")} DESC, ${column("accuracy_x10")} DESC, ${column("wpm")} DESC, ${column("target_units")} DESC, ${column("achieved_at")} ASC, ${column("player_id")} ASC`;
+  }
+  return `${column("score")} DESC, ${column("accuracy_x10")} DESC, ${column("stations_completed")} DESC, ${column("achieved_at")} ASC, ${column("player_id")} ASC`;
+}
+
+function afterCursorPredicateSql(mode: RankedMode): string {
+  return mode === "adventure"
+    ? `e.score < @cursorScore OR
+             (e.score = @cursorScore AND e.accuracy_x10 < @cursorAccuracyX10) OR
+             (e.score = @cursorScore AND e.accuracy_x10 = @cursorAccuracyX10 AND e.wpm < @cursorWpm) OR
+             (e.score = @cursorScore AND e.accuracy_x10 = @cursorAccuracyX10 AND e.wpm = @cursorWpm AND e.target_units < @cursorTargetUnits) OR
+             (e.score = @cursorScore AND e.accuracy_x10 = @cursorAccuracyX10 AND e.wpm = @cursorWpm AND e.target_units = @cursorTargetUnits AND e.achieved_at > @cursorAchievedAt) OR
+             (e.score = @cursorScore AND e.accuracy_x10 = @cursorAccuracyX10 AND e.wpm = @cursorWpm AND e.target_units = @cursorTargetUnits AND e.achieved_at = @cursorAchievedAt AND e.player_id > @cursorPlayerId)`
+    : `e.score < @cursorScore OR
+             (e.score = @cursorScore AND e.accuracy_x10 < @cursorAccuracyX10) OR
+             (e.score = @cursorScore AND e.accuracy_x10 = @cursorAccuracyX10 AND e.stations_completed < @cursorStations) OR
+             (e.score = @cursorScore AND e.accuracy_x10 = @cursorAccuracyX10 AND e.stations_completed = @cursorStations AND e.achieved_at > @cursorAchievedAt) OR
+             (e.score = @cursorScore AND e.accuracy_x10 = @cursorAccuracyX10 AND e.stations_completed = @cursorStations AND e.achieved_at = @cursorAchievedAt AND e.player_id > @cursorPlayerId)`;
+}
+
+function boardScopeBind(boardKey: string) {
+  const parsed = parseBoardKey(boardKey);
+  return {
+    arena: parsed?.arena ?? null,
+    mode: parsed?.mode ?? null,
+    city: parsed?.city ?? null,
+    line_id: parsed?.lineId ?? null,
+    input_method: parsed?.method ?? null,
+    ruleset_version: parsed?.rulesetVersion ?? null,
+  };
+}
+
+function parseOverallBoard(
+  requestedArena: string,
+  requestedMode: string,
+  method: string
+) {
+  if (requestedArena !== "human" && requestedArena !== "ai") return null;
+  if (requestedMode !== "loop" && requestedMode !== "adventure") return null;
+  if (!INPUT_METHODS.has(method as InputMethod)) return null;
+  const mode = requestedMode as RankedMode;
+  return {
+    arena: requestedArena as Arena,
+    mode,
+    method: method as InputMethod,
+    rulesetVersion: LEADERBOARD_RULESET_VERSIONS[mode],
+  };
+}
+
+function serializeLeaderboardItem(
+  row: ListedEntryRow,
+  rank: number,
+  includeOrigin: boolean
+) {
+  const item = {
+    rank,
+    nickname: row.nickname,
+    playerTag: row.public_tag,
+    scheme: row.scheme,
+    botName: row.bot_name,
+    score: row.score,
+    baseScore: row.base_score,
+    wpm: row.wpm,
+    accuracy: row.accuracy_x10 / 10,
+    stationsCompleted: row.stations_completed,
+    targetUnits: row.target_units,
+    elapsedMs: row.elapsed_ms,
+    achievedAt: row.achieved_at,
+  };
+  if (!includeOrigin) return item;
+  const cityId = row.city ?? "";
+  const originLineId = row.line_id ?? "";
+  const cityData = getCityData(cityId);
+  const line = row.mode === "loop" ? getLineData(cityId, originLineId) : null;
+  return {
+    ...item,
+    city: cityId,
+    cityName: cityData?.city ?? cityId,
+    lineId: originLineId,
+    lineName: line?.name ?? (row.mode === "adventure" ? "全城冒险" : originLineId),
+  };
 }
 
 function normalizeNickname(value: unknown): string | null {
@@ -530,10 +629,12 @@ export function createLeaderboardApp(options: CreateLeaderboardAppOptions) {
     db.prepare(
       `INSERT INTO leaderboard_entries (
         board_key, period, period_key, player_id, scheme, bot_name, score, base_score, wpm,
-        accuracy_x10, stations_completed, target_units, elapsed_ms, achieved_at, status
+        accuracy_x10, stations_completed, target_units, elapsed_ms, achieved_at, status,
+        arena, mode, city, line_id, input_method, ruleset_version
       ) VALUES (
         @board_key, @period, @period_key, @player_id, @scheme, @bot_name, @score, @base_score, @wpm,
-        @accuracy_x10, @stations_completed, @target_units, @elapsed_ms, @achieved_at, @status
+        @accuracy_x10, @stations_completed, @target_units, @elapsed_ms, @achieved_at, @status,
+        @arena, @mode, @city, @line_id, @input_method, @ruleset_version
       )
       ON CONFLICT(board_key, period, period_key, player_id) DO UPDATE SET
         scheme = excluded.scheme,
@@ -546,8 +647,14 @@ export function createLeaderboardApp(options: CreateLeaderboardAppOptions) {
         target_units = excluded.target_units,
         elapsed_ms = excluded.elapsed_ms,
         achieved_at = excluded.achieved_at,
-        status = excluded.status`
-    ).run(entry);
+        status = excluded.status,
+        arena = excluded.arena,
+        mode = excluded.mode,
+        city = excluded.city,
+        line_id = excluded.line_id,
+        input_method = excluded.input_method,
+        ruleset_version = excluded.ruleset_version`
+    ).run({ ...entry, ...boardScopeBind(entry.board_key) });
     return true;
   }
 
@@ -964,10 +1071,21 @@ export function createLeaderboardApp(options: CreateLeaderboardAppOptions) {
     const city = c.req.query("city") ?? "";
     const lineId = c.req.query("lineId") ?? "";
     const method = c.req.query("method") ?? "";
-    const board = parseBoard(requestedArena, requestedMode, city, lineId, method);
-    if (!board) {
+    const isOverall = city === "all";
+    const overallBoard = isOverall
+      ? parseOverallBoard(requestedArena, requestedMode, method)
+      : null;
+    const cityBoard = isOverall
+      ? null
+      : parseBoard(requestedArena, requestedMode, city, lineId, method);
+    if ((isOverall && !overallBoard) || (!isOverall && !cityBoard)) {
       return apiError(c, 422, "invalid_board", "排行榜参数不合法");
     }
+    const arena = (overallBoard?.arena ?? cityBoard?.arena)!;
+    const mode = (overallBoard?.mode ?? cityBoard?.mode)!;
+    const rulesetVersion = (overallBoard?.rulesetVersion ??
+      cityBoard?.rulesetVersion)!;
+    const inputMethod = (overallBoard?.method ?? cityBoard?.method)!;
 
     const requestedPeriod = c.req.query("period") ?? "week";
     if (requestedPeriod !== "week" && requestedPeriod !== "all") {
@@ -986,89 +1104,86 @@ export function createLeaderboardApp(options: CreateLeaderboardAppOptions) {
       return apiError(c, 422, "invalid_cursor", "排行榜游标不合法");
     }
 
-    const afterCursorPredicate =
-      board.mode === "adventure"
-        ? `e.score < @cursorScore OR
-             (e.score = @cursorScore AND e.accuracy_x10 < @cursorAccuracyX10) OR
-             (e.score = @cursorScore AND e.accuracy_x10 = @cursorAccuracyX10 AND e.wpm < @cursorWpm) OR
-             (e.score = @cursorScore AND e.accuracy_x10 = @cursorAccuracyX10 AND e.wpm = @cursorWpm AND e.target_units < @cursorTargetUnits) OR
-             (e.score = @cursorScore AND e.accuracy_x10 = @cursorAccuracyX10 AND e.wpm = @cursorWpm AND e.target_units = @cursorTargetUnits AND e.achieved_at > @cursorAchievedAt) OR
-             (e.score = @cursorScore AND e.accuracy_x10 = @cursorAccuracyX10 AND e.wpm = @cursorWpm AND e.target_units = @cursorTargetUnits AND e.achieved_at = @cursorAchievedAt AND e.player_id > @cursorPlayerId)`
-        : `e.score < @cursorScore OR
-             (e.score = @cursorScore AND e.accuracy_x10 < @cursorAccuracyX10) OR
-             (e.score = @cursorScore AND e.accuracy_x10 = @cursorAccuracyX10 AND e.stations_completed < @cursorStations) OR
-             (e.score = @cursorScore AND e.accuracy_x10 = @cursorAccuracyX10 AND e.stations_completed = @cursorStations AND e.achieved_at > @cursorAchievedAt) OR
-             (e.score = @cursorScore AND e.accuracy_x10 = @cursorAccuracyX10 AND e.stations_completed = @cursorStations AND e.achieved_at = @cursorAchievedAt AND e.player_id > @cursorPlayerId)`;
-    const rankOrder =
-      board.mode === "adventure"
-        ? `e.score DESC,
-           e.accuracy_x10 DESC,
-           e.wpm DESC,
-           e.target_units DESC,
-           e.achieved_at ASC,
-           e.player_id ASC`
-        : `e.score DESC,
-           e.accuracy_x10 DESC,
-           e.stations_completed DESC,
-           e.achieved_at ASC,
-           e.player_id ASC`;
+    const afterCursorPredicate = afterCursorPredicateSql(mode);
+    const rankOrder = rankingOrderSql(mode, rulesetVersion);
+    const queryParams = {
+      boardKey: cityBoard?.key ?? "",
+      arena,
+      mode,
+      method: inputMethod,
+      rulesetVersion,
+      period,
+      periodKey: key,
+      hasCursor: cursor ? 1 : 0,
+      cursorScore: cursor?.score ?? 0,
+      cursorWpm: cursor?.wpm ?? 0,
+      cursorAccuracyX10: cursor?.accuracyX10 ?? 0,
+      cursorStations: cursor?.stationsCompleted ?? 0,
+      cursorTargetUnits: cursor?.targetUnits ?? 0,
+      cursorAchievedAt: cursor?.achievedAt ?? 0,
+      cursorPlayerId: cursor?.playerId ?? "",
+      queryLimit: limit + 1,
+    };
 
-    const rows = db
-      .prepare(
-        `SELECT e.*, p.public_tag, p.nickname
-         FROM leaderboard_entries e
-         JOIN players p ON p.id = e.player_id
-         WHERE e.board_key = @boardKey
-           AND e.period = @period
-           AND e.period_key = @periodKey
-           AND e.status = 'visible'
-           AND (
-             @hasCursor = 0 OR
-             ${afterCursorPredicate}
-           )
-         ORDER BY
-           ${rankOrder}
-         LIMIT @queryLimit`
-      )
-      .all({
-        boardKey: board.key,
-        period,
-        periodKey: key,
-        hasCursor: cursor ? 1 : 0,
-        cursorScore: cursor?.score ?? 0,
-        cursorWpm: cursor?.wpm ?? 0,
-        cursorAccuracyX10: cursor?.accuracyX10 ?? 0,
-        cursorStations: cursor?.stationsCompleted ?? 0,
-        cursorTargetUnits: cursor?.targetUnits ?? 0,
-        cursorAchievedAt: cursor?.achievedAt ?? 0,
-        cursorPlayerId: cursor?.playerId ?? "",
-        queryLimit: limit + 1,
-      }) as ListedEntryRow[];
+    const rows = (
+      isOverall
+        ? db.prepare(
+            `WITH ranked AS (
+               SELECT e.*, p.public_tag, p.nickname,
+                 ROW_NUMBER() OVER (
+                   PARTITION BY e.player_id
+                   ORDER BY ${rankOrder}
+                 ) AS player_best_rank
+               FROM leaderboard_entries e
+               JOIN players p ON p.id = e.player_id
+               WHERE e.arena = @arena
+                 AND e.mode = @mode
+                 AND e.input_method = @method
+                 AND e.ruleset_version = @rulesetVersion
+                 AND e.period = @period
+                 AND e.period_key = @periodKey
+                 AND e.status = 'visible'
+             )
+             SELECT * FROM ranked e
+             WHERE e.player_best_rank = 1
+               AND (
+                 @hasCursor = 0 OR
+                 ${afterCursorPredicate}
+               )
+             ORDER BY
+               ${rankOrder}
+             LIMIT @queryLimit`
+          )
+        : db.prepare(
+            `SELECT e.*, p.public_tag, p.nickname
+             FROM leaderboard_entries e
+             JOIN players p ON p.id = e.player_id
+             WHERE e.board_key = @boardKey
+               AND e.period = @period
+               AND e.period_key = @periodKey
+               AND e.status = 'visible'
+               AND (
+                 @hasCursor = 0 OR
+                 ${afterCursorPredicate}
+               )
+             ORDER BY
+               ${rankOrder}
+             LIMIT @queryLimit`
+          )
+    ).all(queryParams) as ListedEntryRow[];
 
     const hasMore = rows.length > limit;
     const visibleRows = hasMore ? rows.slice(0, limit) : rows;
     const rankOffset = cursor?.rank ?? 0;
-    const items = visibleRows.map((row, index) => ({
-      rank: rankOffset + index + 1,
-      nickname: row.nickname,
-      playerTag: row.public_tag,
-      scheme: row.scheme,
-      botName: row.bot_name,
-      score: row.score,
-      baseScore: row.base_score,
-      wpm: row.wpm,
-      accuracy: row.accuracy_x10 / 10,
-      stationsCompleted: row.stations_completed,
-      targetUnits: row.target_units,
-      elapsedMs: row.elapsed_ms,
-      achievedAt: row.achieved_at,
-    }));
+    const items = visibleRows.map((row, index) =>
+      serializeLeaderboardItem(row, rankOffset + index + 1, isOverall)
+    );
     const last = visibleRows.at(-1);
     const nextCursor =
       hasMore && last
         ? encodeCursor({
-          score: last.score,
-          wpm: last.wpm,
+            score: last.score,
+            wpm: last.wpm,
             accuracyX10: last.accuracy_x10,
             stationsCompleted: last.stations_completed,
             targetUnits: last.target_units,
@@ -1077,27 +1192,54 @@ export function createLeaderboardApp(options: CreateLeaderboardAppOptions) {
             rank: rankOffset + visibleRows.length,
           })
         : null;
-    const total = db
-      .prepare(
-        `SELECT COUNT(*) AS count
-         FROM leaderboard_entries
-         WHERE board_key = ? AND period = ? AND period_key = ? AND status = 'visible'`
-      )
-      .get(board.key, period, key) as { count: number };
+    const total = (
+      isOverall
+        ? db
+            .prepare(
+              `WITH ranked AS (
+                 SELECT e.player_id,
+                   ROW_NUMBER() OVER (
+                     PARTITION BY e.player_id
+                     ORDER BY ${rankOrder}
+                   ) AS player_best_rank
+                 FROM leaderboard_entries e
+                 WHERE e.arena = @arena
+                   AND e.mode = @mode
+                   AND e.input_method = @method
+                   AND e.ruleset_version = @rulesetVersion
+                   AND e.period = @period
+                   AND e.period_key = @periodKey
+                   AND e.status = 'visible'
+               )
+               SELECT COUNT(*) AS count FROM ranked WHERE player_best_rank = 1`
+            )
+            .get(queryParams)
+        : db
+            .prepare(
+              `SELECT COUNT(*) AS count
+               FROM leaderboard_entries
+               WHERE board_key = ? AND period = ? AND period_key = ? AND status = 'visible'`
+            )
+            .get(cityBoard!.key, period, key)
+    ) as { count: number };
 
     c.header("Cache-Control", "public, max-age=10, stale-while-revalidate=30");
     return c.json({
       board: {
-        mode: board.mode,
-        arena: board.arena,
-        city,
-        cityName: board.cityData.city,
-        lineId: board.lineId,
-        lineName: board.line?.name ?? "全城冒险",
-        inputMethod: board.method,
+        mode,
+        arena,
+        city: isOverall ? "all" : city,
+        cityName: isOverall ? "全部城市" : cityBoard!.cityData.city,
+        lineId: isOverall ? "all" : cityBoard!.lineId,
+        lineName: isOverall
+          ? mode === "loop"
+            ? "跨城限时"
+            : "跨城总榜"
+          : (cityBoard!.line?.name ?? "全城冒险"),
+        inputMethod,
         period,
         periodKey: key,
-        rulesetVersion: board.rulesetVersion,
+        rulesetVersion,
       },
       items,
       totalPlayers: total.count,
@@ -1264,11 +1406,13 @@ export function createLeaderboardApp(options: CreateLeaderboardAppOptions) {
       `INSERT INTO leaderboard_entries (
          board_key, period, period_key, player_id, scheme, bot_name,
          score, base_score, wpm, accuracy_x10, stations_completed, target_units,
-         elapsed_ms, achieved_at, status
+         elapsed_ms, achieved_at, status,
+         arena, mode, city, line_id, input_method, ruleset_version
        ) VALUES (
          @board_key, @period, @period_key, @player_id, @scheme, @bot_name,
          @score, @base_score, @wpm, @accuracy_x10, @stations_completed, 0,
-         @elapsed_ms, @achieved_at, 'visible'
+         @elapsed_ms, @achieved_at, 'visible',
+         @arena, @mode, @city, @line_id, @input_method, @ruleset_version
        )
        ON CONFLICT(board_key, period, period_key, player_id) DO UPDATE SET
          scheme = excluded.scheme,
@@ -1280,8 +1424,15 @@ export function createLeaderboardApp(options: CreateLeaderboardAppOptions) {
          stations_completed = excluded.stations_completed,
          elapsed_ms = excluded.elapsed_ms,
          achieved_at = excluded.achieved_at,
-         status = 'visible'`
+         status = 'visible',
+         arena = excluded.arena,
+         mode = excluded.mode,
+         city = excluded.city,
+         line_id = excluded.line_id,
+         input_method = excluded.input_method,
+         ruleset_version = excluded.ruleset_version`
     );
+    const fixtureScope = boardScopeBind(aiBoardKey);
 
     db.transaction(() => {
       ensurePlayer.run({
@@ -1312,6 +1463,7 @@ export function createLeaderboardApp(options: CreateLeaderboardAppOptions) {
           stations_completed: 18,
           elapsed_ms: 60_000,
           achieved_at: timestamp,
+          ...fixtureScope,
         });
       }
 
@@ -1372,6 +1524,7 @@ export function createLeaderboardApp(options: CreateLeaderboardAppOptions) {
             stations_completed: filler.stations,
             elapsed_ms: 60_000,
             achieved_at: timestamp - 60_000,
+            ...fixtureScope,
           });
         }
       }

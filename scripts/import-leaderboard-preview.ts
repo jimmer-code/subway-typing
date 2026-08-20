@@ -2,7 +2,10 @@ import { createHash } from "node:crypto";
 import { rmSync } from "node:fs";
 import { resolve } from "node:path";
 import { backfillAdventureV2 } from "../server/leaderboard/backfill-adventure-v2";
-import { openLeaderboardDb } from "../server/leaderboard/db";
+import {
+  backfillLeaderboardEntryScope,
+  openLeaderboardDb,
+} from "../server/leaderboard/db";
 
 interface PreviewPayload {
   exportedAt: number;
@@ -108,6 +111,7 @@ async function main() {
   try {
     importSnapshot();
     const backfill = backfillAdventureV2(db, payload.exportedAt);
+    backfillLeaderboardEntryScope(db);
     console.log(
       JSON.stringify(
         {
