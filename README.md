@@ -1,5 +1,9 @@
 # subway-typing · 地铁打字
 
+[![Live](https://img.shields.io/badge/live-typing.lemonation.cloud-e8742c)](https://typing.lemonation.cloud) [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
+
+[![地铁打字](.github/assets/screenshot.jpg)](https://typing.lemonation.cloud)
+
 地铁站名打字游戏，参考 densyatyping 的地图跟随体验。玩家可以使用全拼、双拼、香港粤拼、伦敦英文或系统 IME 输入汉字，在真实地铁线路上逐站练习，并把完成的成绩主动发到匿名排行榜。
 
 - 线上站点：[typing.lemonation.cloud](https://typing.lemonation.cloud/)
@@ -198,3 +202,15 @@ bash ~/ops-hub/deploy/subway-typing/deploy.sh
 - 中国大陆及香港新增城市或更新站名/站序时先以高德开通数据对齐；伦敦使用 TfL Unified API；轨道几何统一用 OSM。不要把站名/站序权威源与几何源混成一个来源。
 - 不要手工修改内容哈希地图文件或 manifest；修改 canonical 场景后必须重新打包并执行全城校验。
 - 不要提交 `out/`、`dist-leaderboard/`、本地数据库、缓存或依赖目录；生成器管理的 `public/map-scenes` 版本化文件及场景 manifest 是运行时必需资产，必须与 canonical 场景一起提交。
+
+---
+
+## English
+
+**Subway Typing** is a typing game played along real metro lines. Pick a city (18 of them, including Hong Kong, Taipei, London, Shenzhen, Beijing and Shanghai), pick a line, and type each station name as the train moves along the map. Input methods: full pinyin, six double-pinyin schemes, Cantonese Jyutping for Hong Kong, English for London, or your system IME. There are free and 60-second modes, an anonymous server-verified leaderboard, and live 1v1 races. Live at <https://typing.lemonation.cloud>.
+
+Next.js static export with a Node leaderboard and PK sidecar. Station data comes from Amap and TfL; track geometry comes from OpenStreetMap.
+
+## License
+
+Code: [MIT](LICENSE). Map geometry © OpenStreetMap contributors, [ODbL](https://opendatacommons.org/licenses/odbl/).
