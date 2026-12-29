@@ -1,6 +1,7 @@
 import type {
   UnlockedData,
   PlayResult,
+  PracticeStats,
   GameMode,
   InputMethod,
 } from "./types";
@@ -19,6 +20,8 @@ export function getSelectedCity(): string {
       c &&
       [
         "hongkong",
+        "taipei",
+        "fuzhou",
         "london",
         "shenzhen",
         "beijing",
@@ -53,80 +56,80 @@ export function setSelectedCity(city: string): void {
   }
 }
 
-export function getUnlockedData(): UnlockedData {
-  if (typeof window === "undefined") {
-    return {
-      unlockedStations: [],
-      unlockedLines: [],
-      playHistory: [],
-      bestScores: {},
-    };
-  }
+function updateStats(previous: PracticeStats | undefined, result: PlayResult): PracticeStats {
+  return {
+    bestWpm: Math.max(previous?.bestWpm ?? 0, result.wpm),
+    bestAccuracy: Math.max(previous?.bestAccuracy ?? 0, result.accuracy),
+    completions: (previous?.completions ?? 0) + 1,
+    stations: (previous?.stations ?? 0) + result.stationsCompleted,
+  };
+}
 
+function addToProfile(data: UnlockedData, result: PlayResult) {
+  // Legacy bare line IDs are ambiguous across cities.
+  if (!result.city || !result.stationsCompleted) return;
+  data.cities[result.city] = updateStats(data.cities[result.city], result);
+  if (!result.lineId || result.practice) return;
+  const key = clearedLineKey(result.city, result.lineId);
+  data.lines[key] = updateStats(data.lines[key], result);
+}
+
+export function getUnlockedData(): UnlockedData {
+  const data: UnlockedData = {
+    version: 2, cities: {}, lines: {},
+    unlockedStations: [], unlockedLines: [], playHistory: [], bestScores: {},
+  };
+  if (typeof window === "undefined") return data;
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      return {
-        unlockedStations: [],
-        unlockedLines: [],
-        playHistory: [],
-        bestScores: {},
-      };
+    if (!raw) return data;
+    const saved = JSON.parse(raw) as Partial<UnlockedData>;
+    if (Array.isArray(saved.unlockedStations)) {
+      data.unlockedStations = saved.unlockedStations.filter(name => typeof name === "string");
     }
-    return JSON.parse(raw) as UnlockedData;
+    if (Array.isArray(saved.unlockedLines)) {
+      data.unlockedLines = saved.unlockedLines.filter(id => typeof id === "string");
+    }
+    if (Array.isArray(saved.playHistory)) {
+      data.playHistory = saved.playHistory.filter(play =>
+        play && Number.isFinite(play.wpm) && Number.isFinite(play.accuracy) &&
+        Number.isFinite(play.stationsCompleted)
+      );
+    }
+    data.bestScores = { ...saved.bestScores };
+    if (saved.version === 2) {
+      data.cities = { ...saved.cities };
+      data.lines = { ...saved.lines };
+    } else {
+      for (const play of data.playHistory) addToProfile(data, play);
+    }
   } catch {
-    return {
-      unlockedStations: [],
-      unlockedLines: [],
-      playHistory: [],
-      bestScores: {},
-    };
+    // Storage may be disabled or contain an incomplete record.
+  }
+  return data;
+}
+
+export function clearPracticeRecords(): boolean {
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+    return true;
+  } catch {
+    return false;
   }
 }
 
-export function saveUnlockedData(data: UnlockedData): void {
-  if (typeof window === "undefined") return;
+export function saveUnlockedData(data: UnlockedData): boolean {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    return true;
   } catch {
-    // ignore
+    return false;
   }
 }
 
 /** 线路通关键：city:lineId，如 shenzhen:1 */
 export function clearedLineKey(city: string, lineId: string): string {
   return `${city}:${lineId}`;
-}
-
-export function unlockStation(
-  stationName: string,
-  lineId: string
-): UnlockedData {
-  const data = getUnlockedData();
-  if (!data.unlockedStations.includes(stationName)) {
-    data.unlockedStations.push(stationName);
-  }
-  // 兼容旧数据：也写入裸 lineId；新逻辑用 city:lineId
-  if (lineId && !data.unlockedLines.includes(lineId)) {
-    data.unlockedLines.push(lineId);
-  }
-  saveUnlockedData(data);
-  return data;
-}
-
-/** 标记某城某线路已通关（环线/冒险打完整条线）→ 首页地图点亮官方色 */
-export function clearLine(city: string, lineId: string): UnlockedData {
-  const data = getUnlockedData();
-  const key = clearedLineKey(city, lineId);
-  if (!data.unlockedLines.includes(key)) {
-    data.unlockedLines.push(key);
-  }
-  // 同时保留裸 id，方便旧 UI
-  if (!data.unlockedLines.includes(lineId)) {
-    data.unlockedLines.push(lineId);
-  }
-  saveUnlockedData(data);
-  return data;
 }
 
 /** 当前城市已点亮的线路 id 列表 */
@@ -147,21 +150,50 @@ export function isLineCleared(city: string, lineId: string): boolean {
   return data.unlockedLines.includes(clearedLineKey(city, lineId));
 }
 
-export function recordPlayResult(result: PlayResult): UnlockedData {
+export interface PersonalRecord {
+  scope: "线路" | "城市";
+  wpmGain: number;
+  accuracyGain: number;
+}
+
+export function recordPlayResult(
+  result: PlayResult & { city: string },
+  stationNames: string[],
+  fullLine: boolean
+): PersonalRecord | null {
   const data = getUnlockedData();
-  data.playHistory.push(result);
+  const key = clearedLineKey(result.city, result.lineId);
+  const previousLine = data.lines[key];
+  const previousCity = data.cities[result.city];
+  addToProfile(data, result);
+  data.playHistory = [...data.playHistory.slice(-199), result];
 
-  const key = `${result.mode}:${result.lineId}`;
-  if (!data.bestScores[key] || result.score > data.bestScores[key]) {
-    data.bestScores[key] = result.score;
+  if (result.mode === "adventure" && !result.practice) {
+    data.unlockedStations = [...new Set([...data.unlockedStations, ...stationNames])];
+  }
+  if (result.lineId && result.stationsCompleted && !result.practice) {
+    const scoreKey = `${result.mode}:${key}`;
+    data.bestScores[scoreKey] = Math.max(data.bestScores[scoreKey] ?? 0, result.score);
+    const unlocked = new Set(data.unlockedLines);
+    if (result.mode === "adventure") unlocked.add(result.lineId);
+    if (fullLine) {
+      unlocked.add(result.lineId);
+      unlocked.add(key);
+    }
+    data.unlockedLines = [...unlocked];
   }
 
-  if (data.playHistory.length > 200) {
-    data.playHistory = data.playHistory.slice(-200);
-  }
-
-  saveUnlockedData(data);
-  return data;
+  if (!saveUnlockedData(data) || !result.stationsCompleted) return null;
+  const previous = previousLine ?? previousCity;
+  if (!previous) return null;
+  const wpmGain = result.wpm - previous.bestWpm;
+  const accuracyGain = Math.round((result.accuracy - previous.bestAccuracy) * 10) / 10;
+  if (wpmGain <= 0 && accuracyGain <= 0) return null;
+  return {
+    scope: previousLine ? "线路" : "城市",
+    wpmGain: Math.max(0, wpmGain),
+    accuracyGain: Math.max(0, accuracyGain),
+  };
 }
 
 export function getTheme(): "day" | "night" {

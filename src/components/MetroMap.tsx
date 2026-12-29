@@ -2,6 +2,7 @@
 
 import { useRef, useEffect, useMemo, memo } from "react";
 import type { CSSProperties, RefObject } from "react";
+import type { TransferRoute } from "@/lib/transfer-route";
 import type { CityMapScene, Station, MetroLine } from "@/lib/types";
 import {
   pkJourneyPosition,
@@ -21,6 +22,7 @@ interface MetroMapProps {
   lines: MetroLine[];
   mapScene?: CityMapScene;
   currentLineId: string | null;
+  legs?: TransferRoute["legs"];
   currentStations: Station[];
   lineColor: string;
   currentStationIndex: number;
@@ -142,6 +144,7 @@ function MetroMapInner({
   lines,
   mapScene,
   currentLineId,
+  legs,
   currentStations,
   lineColor,
   currentStationIndex,
@@ -316,45 +319,21 @@ function MetroMapInner({
         }));
 
       const currentLine = lines.find((line) => line.id === currentLineId);
-      const currentLinePaths = currentLine
-        ? pathsByLine.get(currentLine.id)
-        : undefined;
-      const fullLineIndex = new Map<string, number>();
-      currentLine?.stations.forEach((station, index) => {
-        if (!fullLineIndex.has(station.name)) {
-          fullLineIndex.set(station.name, index);
-        }
+      const routeSegments = routeStationCoords.slice(0, -1).map((station, index) => {
+        const next = routeStationCoords[index + 1];
+        const line = legs?.find(leg => index < leg.endIndex)?.line ?? currentLine;
+        // Compare pairs, since a branch or ring can visit the same station twice.
+        const segmentIndex = line?.stations.findIndex((stop, i, stops) => {
+          const other = stops[i + 1];
+          return (stop.name === station.name && other?.name === next.name) ||
+            (stop.name === next.name && other?.name === station.name);
+        }) ?? -1;
+        const reverse = line?.stations[segmentIndex]?.name === next.name;
+        const fallback = `M ${station.x} ${station.y} L ${next.x} ${next.y}`;
+        const path = line && pathsByLine.get(line.id)?.[segmentIndex];
+        const prepared = (path && prepareMapPath(path, reverse)) || prepareMapPath(fallback);
+        return { d: path ?? fallback, index, prepared, line };
       });
-
-      const routeSegments = routeStationCoords
-        .slice(0, -1)
-        .map((station, index) => {
-          const next = routeStationCoords[index + 1];
-          const fromIndex = fullLineIndex.get(station.name);
-          const toIndex = fullLineIndex.get(next.name);
-          const isAdjacent =
-            fromIndex !== undefined &&
-            toIndex !== undefined &&
-            Math.abs(fromIndex - toIndex) === 1;
-          const linePath = isAdjacent
-            ? currentLinePaths?.[Math.min(fromIndex, toIndex)]
-            : undefined;
-          const d =
-            linePath ??
-            `M ${station.x} ${station.y} L ${next.x} ${next.y}`;
-          const prepared =
-            prepareMapPath(
-              d,
-              Boolean(
-                isAdjacent &&
-                  fromIndex !== undefined &&
-                  toIndex !== undefined &&
-                  fromIndex > toIndex
-              )
-            ) ?? prepareMapPath(`M ${station.x} ${station.y} L ${next.x} ${next.y}`);
-
-          return { d, index, prepared };
-        });
       const routeIndexByName = new Map<string, number>();
       routeStationCoords.forEach((station, index) => {
         if (!routeIndexByName.has(station.name)) {
@@ -368,7 +347,7 @@ function MetroMapInner({
         routeSegments,
         routeIndexByName,
       };
-    }, [lines, currentLineId, currentStations, mapScene]);
+    }, [lines, currentLineId, currentStations, mapScene, legs]);
 
   const routeSegmentsRef = useRef(routeSegments);
   useEffect(() => {
@@ -906,7 +885,7 @@ function MetroMapInner({
 
     rafId.current = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(rafId.current);
-  }, []);
+  }, [typingProgressRef]);
 
   useEffect(() => {
     const handle: MetroMapHandle = {
@@ -1055,13 +1034,15 @@ function MetroMapInner({
 
         <g className="map-active-route">
           {routeSegments.map((segment) => {
-            const isCompleted = segment.index < currentStationIndex;
-            const isCurrent = segment.index === currentStationIndex;
+            const approach = Math.max(0, currentStationIndex - 1);
+            const isCompleted = segment.index < approach;
+            const isCurrent = segment.index === approach;
             const opacity = isCompleted ? 0.42 : isCurrent ? 1 : 0.72;
             return (
               <g
                 key={`route-${segment.index}`}
                 opacity={opacity}
+                data-line-id={segment.line?.id}
                 data-route-index={segment.index}
                 data-route-current={isCurrent ? "true" : undefined}
               >
@@ -1077,7 +1058,7 @@ function MetroMapInner({
                 <path
                   d={segment.d}
                   fill="none"
-                  stroke="var(--active-route-visible)"
+                  stroke={legs ? segment.line?.color : "var(--active-route-visible)"}
                   strokeWidth={isCurrent ? "4" : "3.4"}
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -1093,18 +1074,22 @@ function MetroMapInner({
             const isCompleted = s.index < currentStationIndex;
             const isNext = s.index === currentStationIndex + 1;
             const isRouteCurrent = s.index === currentStationIndex;
+            const leg = legs?.find(item => s.index <= item.endIndex);
+            const transfer = leg && leg.endIndex === s.index && s.index < currentStations.length - 1;
+            const color = leg?.line.color ?? "var(--active-route-visible)";
             return (
               <circle
                 key={`route-sta-${s.index}-${s.name}`}
                 cx={s.x}
                 cy={s.y}
-                r={isNext || isRouteCurrent ? "2.8" : "2.2"}
+                data-interchange={transfer ? s.name : undefined}
+                r={transfer ? "4" : isNext || isRouteCurrent ? "2.8" : "2.2"}
                 fill={
-                  isCompleted
-                    ? "var(--active-route-visible)"
+                  isCompleted && !transfer
+                    ? color
                     : "var(--surface)"
                 }
-                stroke="var(--active-route-visible)"
+                stroke={transfer ? "var(--text)" : color}
                 strokeWidth={isNext || isRouteCurrent ? "1.2" : "0.8"}
                 opacity={isCompleted ? "0.58" : "1"}
                 vectorEffect="non-scaling-stroke"
@@ -1119,7 +1104,10 @@ function MetroMapInner({
 
       <g className="map-screen-labels">
         {screenLabels.map((label) => {
-          const width = Math.min(172, 24 + Array.from(label.text).length * 11);
+          const width = Array.from(label.text).reduce(
+            (size, char) => size + (char.charCodeAt(0) < 128 ? 7 : 11),
+            24
+          );
           const followsPlayer = label.anchor === "player";
           return (
             <g

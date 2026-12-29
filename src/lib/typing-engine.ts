@@ -295,10 +295,11 @@ export function matchHanziChunk(state: MatchState, chunk: string): {
   state: MatchState;
   correctCount: number;
   wrongCount: number;
+  missedIndices: number[];
 } {
   let s = skipUntypeableRemaining(state);
   let correctCount = 0;
-  let wrongCount = 0;
+  const missedIndices: number[] = [];
   for (const ch of chunk) {
     const norm = normalizeInputChar(ch);
     // 汉字 / 数字 / 字母（机场 T5）；间隔号括号等装饰符忽略
@@ -309,10 +310,10 @@ export function matchHanziChunk(state: MatchState, chunk: string): {
     const before = s.typed.length;
     s = matchInput(s, norm);
     if (s.typed.length > before) correctCount++;
-    else wrongCount++;
+    else missedIndices.push(before);
     s = skipUntypeableRemaining(s);
   }
-  return { state: s, correctCount, wrongCount };
+  return { state: s, correctCount, wrongCount: missedIndices.length, missedIndices };
 }
 
 /**

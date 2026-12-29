@@ -25,6 +25,10 @@ import {
 } from "@/lib/typing-engine";
 import type { MatchState, TypingSession } from "@/lib/typing-engine";
 import { getSettings, getTheme, setTheme as setThemeStore } from "@/lib/storage";
+import RideReview from "./RideReview";
+import { buildRideReview, type StationSample } from "@/lib/ride-review";
+import type { PersonalRecord } from "@/lib/storage";
+import type { TransferRoute } from "@/lib/transfer-route";
 import { getCityData } from "@/lib/metro-data";
 import type {
   Station,
@@ -60,6 +64,9 @@ interface TypingGameProps {
   lineColor: string;
   lineName: string;
   lineId?: string;
+  legs?: TransferRoute["legs"];
+  personalRecord?: PersonalRecord | null;
+  onDrill?: (stations: Station[]) => void;
   cityPinyin?: string;
   mapScene?: CityMapScene;
   onComplete?: (
@@ -91,8 +98,16 @@ interface TypingGameProps {
   onPkProgress?: (progress: PkProgress) => void;
 }
 
-const ERROR_COLOR = "#ef3535";
-const STREAK_COLOR = "#f6ad55";
+function usesSoftKeyboard() {
+  const device = navigator as Navigator & { userAgentData?: { mobile?: boolean; platform?: string } };
+  return shouldOfferSoftKeyboard({
+    userAgent: device.userAgent,
+    platform: device.platform,
+    maxTouchPoints: device.maxTouchPoints,
+    userAgentDataMobile: device.userAgentData?.mobile,
+    userAgentDataPlatform: device.userAgentData?.platform,
+  });
+}
 
 const schemeNames: Record<string, string> = {
   xiaohe: "小鹤双拼",
@@ -105,9 +120,12 @@ const schemeNames: Record<string, string> = {
 
 export default function TypingGame({
   stations,
-  lineColor,
-  lineName,
-  lineId,
+  lineColor: baseColor,
+  lineName: rideName,
+  lineId: baseLineId,
+  legs,
+  personalRecord,
+  onDrill,
   cityPinyin,
   mapScene,
   onComplete,
@@ -131,6 +149,16 @@ export default function TypingGame({
   onPkProgress,
 }: TypingGameProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const activeLeg = legs?.find(leg => currentIndex <= leg.endIndex);
+  const lineName = activeLeg?.line.name ?? rideName;
+  const lineColor = activeLeg?.line.color ?? baseColor;
+  const lineId = activeLeg?.line.id ?? baseLineId;
+  const interchange = legs?.find(leg => leg.startIndex > 0 && leg.startIndex === currentIndex - 1);
+  const upcoming = legs?.find(leg => leg.startIndex > 0 && leg.startIndex === currentIndex);
+  const isDrill = Boolean(onDrill && autoStartKey);
+  const [review, setReview] = useState<ReturnType<typeof buildRideReview> | null>(null);
+  const samples = useRef<StationSample[]>([]);
+  const stationStart = useRef({ time: 0, correctKeys: 0, misses: [] as number[] });
   const settings = getSettings();
   const inputMethod = normalizeInputMethodForCity(
     cityPinyin,
@@ -166,9 +194,7 @@ export default function TypingGame({
   const [streak, setStreak] = useState(0);
   const typingProgressRef = useRef(0);
   const [perfectStations, setPerfectStations] = useState(0);
-  const [stationPhase, setStationPhase] = useState<"entering" | "idle" | "exiting">(
-    "entering"
-  );
+  const [stationPhase, setStationPhase] = useState<"entering" | "idle">("entering");
   const [popKey, setPopKey] = useState(0);
   const [theme, setThemeState] = useState<Theme>("day");
   const [mounted, setMounted] = useState(false);
@@ -177,8 +203,7 @@ export default function TypingGame({
   useEffect(() => {
     spellingReportOpenRef.current = spellingReportOpen;
   }, [spellingReportOpen]);
-  /** 手机/平板：显示软键盘入口；SSR 恒 false 防水合不一致 */
-  const [needsSoftKeyboard, setNeedsSoftKeyboard] = useState(false);
+  const [needsSoftKeyboard, setNeedsSoftKeyboard] = useState(() => isDrill && usesSoftKeyboard());
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const recentKeys = useRef<{ time: number; correct: boolean }[]>([]);
@@ -186,7 +211,6 @@ export default function TypingGame({
   const handleMapReady = useCallback((handle: MetroMapHandle) => {
     mapRef.current = handle;
   }, []);
-  const prevStationIndex = useRef(0);
   const needsSoftKeyboardRef = useRef(false);
   const rankedEventsRef = useRef<RankedInputEvent[]>([]);
   const rankedStartedAtRef = useRef<number | null>(null);
@@ -215,7 +239,6 @@ export default function TypingGame({
   const matchStateRef = useRef(matchState);
   const sessionRef = useRef(session);
   const currentIndexRef = useRef(currentIndex);
-  const stationPhaseRef = useRef(stationPhase);
   const showResultRef = useRef(showResult);
   const inputMethodRef = useRef(inputMethod);
   const schemeRef = useRef(scheme);
@@ -223,7 +246,6 @@ export default function TypingGame({
   useEffect(() => { matchStateRef.current = matchState; }, [matchState]);
   useEffect(() => { sessionRef.current = session; }, [session]);
   useEffect(() => { currentIndexRef.current = currentIndex; }, [currentIndex]);
-  useEffect(() => { stationPhaseRef.current = stationPhase; }, [stationPhase]);
   useEffect(() => { showResultRef.current = showResult; }, [showResult]);
   useEffect(() => { inputMethodRef.current = inputMethod; }, [inputMethod]);
   useEffect(() => { schemeRef.current = scheme; }, [scheme]);
@@ -281,16 +303,7 @@ export default function TypingGame({
 
   // 平台识别只决定是否展示软键盘入口，不能决定输入框是否允许弹键盘。
   useEffect(() => {
-    const navigatorWithHints = navigator as Navigator & {
-      userAgentData?: { mobile?: boolean; platform?: string };
-    };
-    const on = shouldOfferSoftKeyboard({
-      userAgent: navigator.userAgent,
-      platform: navigator.platform,
-      maxTouchPoints: navigator.maxTouchPoints ?? 0,
-      userAgentDataMobile: navigatorWithHints.userAgentData?.mobile,
-      userAgentDataPlatform: navigatorWithHints.userAgentData?.platform,
-    });
+    const on = usesSoftKeyboard();
     needsSoftKeyboardRef.current = on;
     setNeedsSoftKeyboard(on);
     document.documentElement.dataset.touch = on ? "1" : "0";
@@ -377,6 +390,9 @@ export default function TypingGame({
     focusInput();
     const now = performance.now();
     const wallNow = Date.now();
+    samples.current = [];
+    stationStart.current = { time: now, correctKeys: 0, misses: [] };
+    setReview(null);
     rankedStartedAtRef.current = now;
     rankedEventsRef.current = [];
     progressSeqRef.current = 0;
@@ -423,66 +439,6 @@ export default function TypingGame({
     setRecentWpm(wpm);
   }, []);
 
-  const advanceToNextStation = useCallback(
-    (nextIndex: number, finalSession: TypingSession) => {
-      setCurrentIndex(nextIndex);
-      setMatchState(makeMatchState(stations[nextIndex]));
-      setSession(finalSession);
-      setStationPhase("entering");
-      setTimeout(() => setStationPhase("idle"), 300);
-    },
-    [stations, makeMatchState]
-  );
-
-  const handleComplete = useCallback(() => {
-    const finalSession = recordStation(session);
-    const hasErrors = matchState.missCount > 0;
-
-    if (!hasErrors) {
-      setPerfectStations((p) => p + 1);
-      setStreak((s) => s + 1);
-    } else {
-      setStreak(0);
-    }
-
-    // Trigger ripple at current station position
-    const currentSta = stations[currentIndex];
-    if (currentSta?.x != null && currentSta?.y != null) {
-      mapRef.current?.triggerRipple(currentSta.x, currentSta.y);
-    }
-
-    const nextIndex = currentIndex + 1;
-
-    if (nextIndex >= stations.length) {
-      const done = finishSession(finalSession);
-      setSession(done);
-      setShowResult(true);
-      typingProgressRef.current = 0;
-      const stats = calculateStats(done);
-      onComplete?.(
-        {
-          wpm: stats.wpm,
-          accuracy: stats.accuracy,
-          score: stats.score,
-          stationsCompleted: nextIndex,
-        },
-        rankedEventsRef.current.slice()
-      );
-      return;
-    }
-
-    typingProgressRef.current = 0;
-    setStationPhase("exiting");
-    setTimeout(() => advanceToNextStation(nextIndex, finalSession), 300);
-  }, [
-    currentIndex,
-    matchState,
-    session,
-    stations,
-    onComplete,
-    advanceToNextStation,
-  ]);
-
   const toggleFullscreen = useCallback(() => {
     if (!document.fullscreenElement) {
       containerRef.current?.requestFullscreen?.();
@@ -510,6 +466,81 @@ export default function TypingGame({
     },
     []
   );
+
+  const recordSample = useCallback((snapshot: TypingSession, completed: boolean) => {
+    if (!onDrill) return;
+    const start = stationStart.current;
+    const now = performance.now();
+    samples.current.push({
+      station: stations[currentIndexRef.current],
+      elapsedMs: now - start.time,
+      correctKeys: snapshot.correctKeys - start.correctKeys,
+      misses: start.misses,
+      completed,
+    });
+    stationStart.current = { time: now, correctKeys: snapshot.correctKeys, misses: [] };
+  }, [onDrill, stations]);
+
+  const finishRide = useCallback((snapshot: TypingSession, endTime?: number) => {
+    if (showResultRef.current) return;
+    showResultRef.current = true;
+    const done = finishSession(snapshot, endTime);
+    sessionRef.current = done;
+    setSession(done);
+    setShowResult(true);
+    typingProgressRef.current = 0;
+    if (onDrill) {
+      setReview(buildRideReview(samples.current, inputMethodRef.current, schemeRef.current));
+    }
+    onComplete?.({
+      ...calculateStats(done),
+      stationsCompleted: done.stationsCompleted,
+    }, rankedEventsRef.current.slice());
+  }, [onComplete, onDrill]);
+
+  const arrive = useCallback((newState: MatchState, snapshot: TypingSession) => {
+    recordSample(snapshot, true);
+    // 到站：立刻刷 session，避免 80ms 定时器与换站状态交错
+    if (wpmFlushTimerRef.current != null) {
+      window.clearTimeout(wpmFlushTimerRef.current);
+      wpmFlushTimerRef.current = null;
+    }
+
+    const finalSession = recordStation(snapshot);
+    sessionRef.current = finalSession;
+
+    const currentSta = stations[currentIndexRef.current];
+    if (currentSta?.x != null && currentSta?.y != null) {
+      mapRef.current?.triggerRipple(currentSta.x, currentSta.y);
+    }
+
+    playSfx("arrival", 0.7);
+
+    const nextIndex = currentIndexRef.current + 1;
+    if (nextIndex >= stations.length) playSfx("finish", 1.0);
+
+    if (newState.missCount === 0) {
+      setPerfectStations((p) => p + 1);
+      setStreak((s) => s + 1);
+    } else {
+      setStreak(0);
+    }
+
+    if (nextIndex >= stations.length) {
+      finishRide(finalSession);
+      return;
+    }
+    typingProgressRef.current = 0;
+    const nextMatch = makeMatchState(stations[nextIndex]);
+    matchStateRef.current = nextMatch;
+    currentIndexRef.current = nextIndex;
+    setMatchState(nextMatch);
+    setCurrentIndex(nextIndex);
+    setSession(finalSession);
+    updateRecentWpm();
+    setStationPhase("entering");
+    setTimeout(() => setStationPhase("idle"), 200);
+  }, [stations, recordSample, finishRide, updateRecentWpm, makeMatchState]);
 
   const applyMatchResult = useCallback(
     (newState: MatchState, isCorrect: boolean, isMiss: boolean) => {
@@ -539,69 +570,10 @@ export default function TypingGame({
         setTimeout(() => mapRef.current?.setMiss(false), 320);
       }
 
-      if (!newState.isComplete) return;
-
-      // 到站：立刻刷 session，避免 80ms 定时器与换站状态交错
-      if (wpmFlushTimerRef.current != null) {
-        window.clearTimeout(wpmFlushTimerRef.current);
-        wpmFlushTimerRef.current = null;
-      }
-
-      const finalSession = recordStation(newSession);
-      sessionRef.current = finalSession;
-
-      const currentSta = stations[currentIndexRef.current];
-      if (currentSta?.x != null && currentSta?.y != null) {
-        mapRef.current?.triggerRipple(currentSta.x, currentSta.y);
-      }
-
-      playSfx("arrival", 0.7);
-
-      const nextIndex = currentIndexRef.current + 1;
-      if (nextIndex >= stations.length) playSfx("finish", 1.0);
-
-      if (newState.missCount === 0) {
-        setPerfectStations((p) => p + 1);
-        setStreak((s) => s + 1);
-      } else {
-        setStreak(0);
-      }
-
-      if (nextIndex >= stations.length) {
-        const done = finishSession(finalSession);
-        setSession(done);
-        setShowResult(true);
-        typingProgressRef.current = 0;
-        const stats = calculateStats(done);
-        onComplete?.(
-          {
-            wpm: stats.wpm,
-            accuracy: stats.accuracy,
-            score: stats.score,
-            stationsCompleted: nextIndex,
-          },
-          rankedEventsRef.current.slice()
-        );
-        return;
-      }
-
-      typingProgressRef.current = 0;
-      const nextSta = stations[nextIndex];
-      const newMatchState = makeMatchState(nextSta);
-      matchStateRef.current = newMatchState;
-      currentIndexRef.current = nextIndex;
-      setMatchState(newMatchState);
-      setCurrentIndex(nextIndex);
-      setSession(finalSession);
-      updateRecentWpm();
-      setStationPhase("entering");
-      stationPhaseRef.current = "idle";
-      setTimeout(() => {
-        setStationPhase("idle");
-        stationPhaseRef.current = "idle";
-      }, 200);
+      if (isMiss) stationStart.current.misses.push(typedLen);
+      if (newState.isComplete) arrive(newState, newSession);
     },
-    [stations, updateRecentWpm, onComplete, makeMatchState, scheduleWpmFlush]
+    [arrive, scheduleWpmFlush]
   );
 
   const handleKeyDown = useCallback(
@@ -814,13 +786,12 @@ export default function TypingGame({
       if (!chunk) return;
       recordRankedEvent("commit", chunk);
 
-      const { state: newState, correctCount, wrongCount } = matchHanziChunk(
+      const { state: newState, correctCount, wrongCount, missedIndices } = matchHanziChunk(
         matchStateRef.current,
         chunk
       );
 
-      // 按字记键（多字上屏时逐字计入）
-      // 重新走一遍以便 apply 动效；上面已算好 newState
+      stationStart.current.misses.push(...missedIndices);
       if (correctCount + wrongCount === 0) return;
 
       // 直接应用最终 state，并按次数写 session
@@ -856,58 +827,9 @@ export default function TypingGame({
         setTimeout(() => mapRef.current?.setMiss(false), 320);
       }
 
-      if (newState.isComplete) {
-        // 复用 apply 的通站逻辑（不再重复 recordKey）
-        const finalSession = recordStation(sess);
-        sessionRef.current = finalSession;
-        const currentSta = stations[currentIndexRef.current];
-        if (currentSta?.x != null && currentSta?.y != null) {
-          mapRef.current?.triggerRipple(currentSta.x, currentSta.y);
-        }
-        playSfx("arrival", 0.7);
-        const nextIndex = currentIndexRef.current + 1;
-        if (nextIndex >= stations.length) playSfx("finish", 1.0);
-        if (newState.missCount === 0) {
-          setPerfectStations((p) => p + 1);
-          setStreak((s) => s + 1);
-        } else setStreak(0);
-
-        if (nextIndex >= stations.length) {
-          const done = finishSession(finalSession);
-          setSession(done);
-          setShowResult(true);
-          typingProgressRef.current = 0;
-          const stats = calculateStats(done);
-          onComplete?.(
-            {
-              wpm: stats.wpm,
-              accuracy: stats.accuracy,
-              score: stats.score,
-              stationsCompleted: nextIndex,
-            },
-            rankedEventsRef.current.slice()
-          );
-          return;
-        }
-        typingProgressRef.current = 0;
-        const nextSta = stations[nextIndex];
-        const nm = makeMatchState(nextSta);
-        matchStateRef.current = nm;
-        currentIndexRef.current = nextIndex;
-        setMatchState(nm);
-        setCurrentIndex(nextIndex);
-        setSession(finalSession);
-        setStationPhase("entering");
-        setTimeout(() => setStationPhase("idle"), 200);
-      }
+      if (newState.isComplete) arrive(newState, sess);
     },
-    [
-      stations,
-      updateRecentWpm,
-      onComplete,
-      makeMatchState,
-      recordRankedEvent,
-    ]
+    [arrive, updateRecentWpm, recordRankedEvent]
   );
 
   useEffect(() => {
@@ -936,24 +858,11 @@ export default function TypingGame({
   useEffect(() => {
     if (!gameStarted) return;
     if (timeLimit && timeLeft === 0 && !showResult) {
-      const done = finishSession(
-        session,
-        session.startTime + timeLimit * 1_000
-      );
-      setSession(done);
-      setShowResult(true);
-      const stats = calculateStats(done);
-      onComplete?.(
-        {
-          wpm: stats.wpm,
-          accuracy: stats.accuracy,
-          score: stats.score,
-          stationsCompleted: done.stationsCompleted,
-        },
-        rankedEventsRef.current.slice()
-      );
+      const snapshot = sessionRef.current;
+      recordSample(snapshot, false);
+      finishRide(snapshot, snapshot.startTime + timeLimit * 1_000);
     }
-  }, [timeLeft, timeLimit, showResult, session, onComplete, gameStarted]);
+  }, [timeLeft, timeLimit, showResult, recordSample, finishRide, gameStarted]);
 
   // 冒险模式用时：墙钟自走，不依赖按键才 re-render
   useEffect(() => {
@@ -970,6 +879,8 @@ export default function TypingGame({
 
   const currentStation = stations[currentIndex];
   const nextStation = stations[currentIndex + 1];
+  const mapStations = useMemo(() => isDrill ? [currentStation] : stations,
+    [isDrill, currentStation, stations]);
   const stats = calculateStats(session);
   // 结算用 session 冻结时刻；对局中用墙钟 tick
   const elapsed = showResult ? getElapsedSeconds(session) : elapsedDisplay;
@@ -1084,15 +995,19 @@ export default function TypingGame({
         totalStations={stations.length}
         elapsed={elapsed}
         perfectStations={perfectStations}
-        lineName={lineName}
+        lineName={rideName}
         lineColor={lineColor}
+        reviewPanel={review && onDrill ? (
+          <RideReview review={review} record={personalRecord} onDrill={onDrill}
+            disabled={rankedSubmission?.status === "submitting"} />
+        ) : null}
+        localPractice={Boolean(legs || isDrill)}
         fromStation={stations[0]?.name ?? ""}
         toStation={
           stations[Math.max(0, session.stationsCompleted - 1)]?.name ??
           stations[0]?.name ??
           ""
         }
-        plannedTo={stations[stations.length - 1]?.name ?? ""}
         timeLimit={timeLimit}
         onExit={onExit}
         onRetry={handleRetry}
@@ -1198,9 +1113,10 @@ export default function TypingGame({
               lines={allLines}
               mapScene={mapScene}
               currentLineId={lineId ?? null}
-              currentStations={stations}
+              legs={legs}
+              currentStations={mapStations}
               lineColor={lineColor}
-              currentStationIndex={currentIndex}
+              currentStationIndex={isDrill ? 0 : currentIndex}
               typingProgressRef={typingProgressRef}
               pkOpponent={pkOpponent}
               onReady={handleMapReady}
@@ -1240,7 +1156,7 @@ export default function TypingGame({
       {/* 音量控件暂时隐藏；昼夜顶到右上 */}
       <div
         className="theme-toggle"
-        style={{ opacity: mounted ? 1 : 0, top: 16 }}
+        style={{ opacity: mounted ? 1 : 0 }}
       >
         <button
           type="button"
@@ -1281,7 +1197,7 @@ export default function TypingGame({
           <div className="game-ticket">
             <div className="game-ticket-inner">
               <span className="game-ticket-badge">
-                {timeLimit ? "环线挑战" : "冒险模式"}
+                {legs || isDrill ? rideName : timeLimit ? "环线挑战" : "冒险模式"}
               </span>
               {cityPinyin && currentStation ? (
                 <button
@@ -1474,10 +1390,13 @@ export default function TypingGame({
             className={`current ${stationPhase === "entering" ? "animate-station-enter" : ""}`}
           >
             <div className="location">
-              正在前往
-              <span style={{ margin: "0 7px", opacity: 0.5 }}>·</span>
-              {lineName}
-              <span style={{ marginLeft: 8, opacity: 0.55, fontWeight: 700, fontSize: "0.85em" }}>
+              {legs ? (
+                <span className="transfer-cue" role="status">
+                  {upcoming ? `到站换乘 ${upcoming.line.name}` :
+                    interchange ? `${stations[currentIndex - 1].name}换乘 · ${lineName}` : `正在前往 · ${lineName}`}
+                </span>
+              ) : `正在前往 · ${lineName}`}
+              <span style={{ marginLeft: 8, fontWeight: 700, fontSize: "0.85em" }}>
                 {inputMethod === "hanzi"
                   ? "汉字"
                   : inputMethod === "shuangpin"
@@ -1503,8 +1422,6 @@ export default function TypingGame({
             key={`pinyin-${currentIndex}`}
             className="typing"
             style={{
-              opacity: stationPhase === "exiting" ? 0 : 1,
-              transition: "opacity 0.3s",
               fontSize: isHanziMode ? "1.35em" : undefined,
               letterSpacing: isHanziMode ? "0.12em" : undefined,
             }}
@@ -1568,10 +1485,10 @@ export default function TypingGame({
                 marginTop: 4,
                 fontSize: 12,
                 fontWeight: 800,
-                color: STREAK_COLOR,
+                color: "var(--practice-accent)",
               }}
             >
-              🔥 {streak} 连击
+              {streak} 连击
             </div>
           )}
 
@@ -1684,7 +1601,8 @@ function GameResult({
   lineColor,
   fromStation,
   toStation,
-  plannedTo,
+  reviewPanel,
+  localPractice,
   timeLimit,
   onExit,
   onRetry,
@@ -1708,7 +1626,8 @@ function GameResult({
   lineColor: string;
   fromStation: string;
   toStation: string;
-  plannedTo: string;
+  reviewPanel: React.ReactNode;
+  localPractice: boolean;
   timeLimit?: number;
   onExit?: () => void;
   onRetry: () => void;
@@ -1768,7 +1687,6 @@ function GameResult({
   const endName = stationsCompleted > 0 ? toStation : fromStation;
   const isPerfect =
     perfectStations === stationsCompleted && stationsCompleted > 0;
-  const journeyKind = timeLimit ? "环线" : "旅途";
   // 可读用时：不足 1 分只报秒；否则「M 分 S 秒」
   const elapsedReadable =
     mm > 0
@@ -1812,7 +1730,7 @@ function GameResult({
   }
 
   return (
-    <div className="result-overlay">
+    <div className={`result-overlay${reviewPanel ? " with-review" : ""}`}>
       {/* 可截图主卡：信息克制、居中、一张图看懂 */}
       <div
         className={`share-card animate-fade-in${
@@ -1825,221 +1743,221 @@ function GameResult({
             : ""
         }`}
       >
-        <div className="share-card-brand">地铁打字</div>
+        <div className="result-summary">
+          <div className="share-card-brand">地铁打字</div>
 
-        {pkResult ? (
-          <div
-            className={`pk-result-panel ${
-              pkResult.status === "complete"
-                ? `is-${pkResult.outcome}`
-                : "is-waiting"
-            }`}
-            role="status"
-            aria-live="assertive"
-          >
-            <span className="pk-result-mark" aria-hidden="true">
-              {pkResult.status === "waiting"
-                ? "…"
-                : pkResult.outcome === "win"
-                  ? "胜"
-                  : pkResult.outcome === "lose"
-                    ? "负"
-                    : "和"}
-            </span>
-            <span className="pk-result-kicker">
-              {pkResult.status === "waiting" ? "等待结算" : "1v1 对局结束"}
-            </span>
-            <strong className="pk-result-title">
-              {pkResult.status === "waiting"
-                ? "你已完成"
-                : pkResult.outcome === "win"
-                  ? "你赢了"
-                  : pkResult.outcome === "lose"
-                    ? "你输了"
-                    : "打成平局"}
-            </strong>
-            <small className="pk-result-reason">
-              {pkResult.status === "waiting"
-                ? `正在等 ${pkResult.opponentNickname} 完成本局`
-                : pkOutcomeReason}
-            </small>
-          </div>
-        ) : null}
-
-        <div className="share-card-route">
-          <span className="share-card-dot" style={{ background: lineColor }} />
-          <span className="share-card-line">{lineName}</span>
-          <span className="share-card-mode">
-            {pkResult
-              ? "1v1 联机"
-              : timeLimit
-                ? `${timeLimit}s 挑战`
-                : "冒险"}
-          </span>
-        </div>
-
-        <div className="share-card-path">
-          <span>{fromStation || "—"}</span>
-          <span className="share-card-arrow" style={{ color: lineColor }}>
-            →
-          </span>
-          <span>{endName || "—"}</span>
-        </div>
-        <div className="share-card-path-sub">
-          {stationsCompleted}/{totalStations} 站
-          {isPerfect ? " · 全完美" : ""}
-        </div>
-
-        {pkResult ? (
-          <div className="pk-result-scoreboard">
+          {pkResult ? (
             <div
-              className={`pk-result-player${
-                pkResult.status === "complete" &&
-                pkResult.outcome === "win"
-                  ? " is-winner"
-                  : ""
+              className={`pk-result-panel ${
+                pkResult.status === "complete"
+                  ? `is-${pkResult.outcome}`
+                  : "is-waiting"
               }`}
+              role="status"
+              aria-live="assertive"
             >
-              <span className="pk-result-player-name">你</span>
-              <strong>{score}</strong>
-              <small>总分</small>
-              <span className="pk-result-player-stats">
-                {wpm} WPM · {accuracy}% · {stationsCompleted} 站
+              <span className="pk-result-mark" aria-hidden="true">
+                {pkResult.status === "waiting"
+                  ? "…"
+                  : pkResult.outcome === "win"
+                    ? "胜"
+                    : pkResult.outcome === "lose"
+                      ? "负"
+                      : "和"}
               </span>
+              <span className="pk-result-kicker">
+                {pkResult.status === "waiting" ? "等待结算" : "1v1 对局结束"}
+              </span>
+              <strong className="pk-result-title">
+                {pkResult.status === "waiting"
+                  ? "你已完成"
+                  : pkResult.outcome === "win"
+                    ? "你赢了"
+                    : pkResult.outcome === "lose"
+                      ? "你输了"
+                      : "打成平局"}
+              </strong>
+              <small className="pk-result-reason">
+                {pkResult.status === "waiting"
+                  ? `正在等 ${pkResult.opponentNickname} 完成本局`
+                  : pkOutcomeReason}
+              </small>
             </div>
-            <span className="pk-result-vs" aria-hidden="true">
-              VS
+          ) : null}
+
+          <div className="share-card-route">
+            <span className="share-card-dot" style={{ background: lineColor }} />
+            <span className="share-card-line">{lineName}</span>
+            <span className="share-card-mode">
+              {pkResult
+                ? "1v1 联机"
+                : localPractice ? "本地练习" : timeLimit
+                  ? `${timeLimit}s 挑战`
+                  : "冒险"}
             </span>
-            <div
-              className={`pk-result-player${
-                pkResult.status === "complete" &&
-                pkResult.outcome === "lose"
-                  ? " is-winner"
-                  : ""
-              }`}
-            >
-              <span
-                className="pk-result-player-name"
-                title={pkResult.opponentNickname}
+          </div>
+
+          <div className="share-card-path">
+            <span>{fromStation || "—"}</span>
+            {totalStations > 1 && <>
+              <span className="share-card-arrow">→</span>
+              <span>{endName || "—"}</span>
+            </>}
+          </div>
+          <div className="share-card-path-sub">
+            {stationsCompleted}/{totalStations} 站
+            {isPerfect ? " · 全完美" : ""}
+          </div>
+
+          {pkResult ? (
+            <div className="pk-result-scoreboard">
+              <div
+                className={`pk-result-player${
+                  pkResult.status === "complete" &&
+                  pkResult.outcome === "win"
+                    ? " is-winner"
+                    : ""
+                }`}
               >
-                {pkResult.opponentNickname}
-              </span>
-              {pkResult.status === "complete" ? (
-                <>
-                  <strong>{pkResult.opponentResult.score}</strong>
-                  <small>总分</small>
-                  <span className="pk-result-player-stats">
-                    {pkResult.opponentResult.wpm} WPM ·{" "}
-                    {pkResult.opponentResult.accuracy}% ·{" "}
-                    {pkResult.opponentResult.stationsCompleted} 站
-                  </span>
-                </>
-              ) : (
-                <>
-                  <strong className="is-pending">···</strong>
-                  <small>比赛中</small>
-                  <span className="pk-result-player-stats">
-                    成绩到齐后自动判定
-                  </span>
-                </>
-              )}
-            </div>
-          </div>
-        ) : (
-          <>
-            {/* 完成时间：分享卡视觉焦点之一 */}
-            <div className="share-card-elapsed">
-              <p className="share-card-elapsed-line">
-                你用时{" "}
-                <strong className="share-card-elapsed-num">
-                  {elapsedReadable}
-                </strong>
-              </p>
-              <p className="share-card-elapsed-sub">
-                完成了本次{journeyKind}
-              </p>
-            </div>
-
-            <div className="share-card-tier">{grade.tier}</div>
-            <h2 className="share-card-title font-display">{grade.name}</h2>
-            <p className="share-card-blurb">{tierBlurb[grade.tier] ?? ""}</p>
-
-            <div className="share-card-score">
-              <span className="share-card-score-label">
-                {publishedJourneyScore == null ? "总分" : "旅程分"}
-              </span>
-              <span className="share-card-score-num">
-                {publishedJourneyScore ?? score}
-              </span>
-              {publishedJourneyScore != null ? (
-                <span className="share-card-score-next">基础分 {score}</span>
-              ) : next ? (
-                <span className="share-card-score-next">
-                  距「{next.name}」还差 {needNext}
+                <span className="pk-result-player-name">你</span>
+                <strong>{score}</strong>
+                <small>总分</small>
+                <span className="pk-result-player-stats">
+                  {wpm} WPM · {accuracy}% · {stationsCompleted} 站
                 </span>
-              ) : (
-                <span className="share-card-score-next">已达最高称号</span>
-              )}
-            </div>
-
-            <div className="share-card-stats">
-              <div>
-                <b>{wpm}</b>
-                <span>WPM</span>
               </div>
-              <div>
-                <b>{accuracy}%</b>
-                <span>准确率</span>
-              </div>
-              <div>
-                <b>{stationsCompleted}</b>
-                <span>到站</span>
-              </div>
-            </div>
-          </>
-        )}
-
-        {rankedSubmission && rankedSubmission.status !== "idle" ? (
-          <div className="ranked-result" role="status" aria-live="polite">
-            {rankedSubmission.status === "submitting" ? (
-              <>
-                <span className="ranked-result-kicker">排位成绩验证中</span>
-                <strong>正在重放本局输入轨迹…</strong>
-              </>
-            ) : rankedSubmission.status === "error" ? (
-              <>
-                <span className="ranked-result-kicker">本地成绩已保留</span>
-                <strong>{rankedSubmission.message}</strong>
-              </>
-            ) : rankedSubmission.result.status === "quarantined" ? (
-              <>
-                <span className="ranked-result-kicker">成绩待复核</span>
-                <strong>本局暂未进入公开排行榜</strong>
-              </>
-            ) : (
-              <>
-                <span className="ranked-result-kicker">
-                  {rankedSubmission.result.player.nickname} ·
-                  {rankedSubmission.result.player.tag}
+              <span className="pk-result-vs" aria-hidden="true">
+                VS
+              </span>
+              <div
+                className={`pk-result-player${
+                  pkResult.status === "complete" &&
+                  pkResult.outcome === "lose"
+                    ? " is-winner"
+                    : ""
+                }`}
+              >
+                <span
+                  className="pk-result-player-name"
+                  title={pkResult.opponentNickname}
+                >
+                  {pkResult.opponentNickname}
                 </span>
-                <div className="ranked-result-ranks">
-                  <span>
-                    本周 <b>#{rankedSubmission.result.ranks.week}</b>
+                {pkResult.status === "complete" ? (
+                  <>
+                    <strong>{pkResult.opponentResult.score}</strong>
+                    <small>总分</small>
+                    <span className="pk-result-player-stats">
+                      {pkResult.opponentResult.wpm} WPM ·{" "}
+                      {pkResult.opponentResult.accuracy}% ·{" "}
+                      {pkResult.opponentResult.stationsCompleted} 站
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <strong className="is-pending">···</strong>
+                    <small>比赛中</small>
+                    <span className="pk-result-player-stats">
+                      成绩到齐后自动判定
+                    </span>
+                  </>
+                )}
+              </div>
+            </div>
+          ) : (
+            <>
+              {/* 完成时间：分享卡视觉焦点之一 */}
+              <div className="share-card-elapsed">
+                <p className="share-card-elapsed-line">
+                  你用时{" "}
+                  <strong className="share-card-elapsed-num">
+                    {elapsedReadable}
+                  </strong>
+                </p>
+              </div>
+
+              <div className="share-card-tier">{grade.tier}</div>
+              <h2 className="share-card-title font-display">{grade.name}</h2>
+              <p className="share-card-blurb">{tierBlurb[grade.tier] ?? ""}</p>
+
+              <div className="share-card-score">
+                <span className="share-card-score-label">
+                  {publishedJourneyScore == null ? "总分" : "旅程分"}
+                </span>
+                <span className="share-card-score-num">
+                  {publishedJourneyScore ?? score}
+                </span>
+                {publishedJourneyScore != null ? (
+                  <span className="share-card-score-next">基础分 {score}</span>
+                ) : next ? (
+                  <span className="share-card-score-next">
+                    距「{next.name}」还差 {needNext}
                   </span>
-                  <span>
-                    总榜 <b>#{rankedSubmission.result.ranks.allTime}</b>
-                  </span>
+                ) : (
+                  <span className="share-card-score-next">已达最高称号</span>
+                )}
+              </div>
+
+              <div className="share-card-stats">
+                <div>
+                  <b>{wpm}</b>
+                  <span>WPM</span>
                 </div>
-              </>
-            )}
-            {leaderboardHref ? (
-              <a className="ranked-result-link" href={leaderboardHref}>
-                查看排行榜与修改昵称 →
-              </a>
-            ) : null}
-          </div>
-        ) : null}
+                <div>
+                  <b>{accuracy}%</b>
+                  <span>准确率</span>
+                </div>
+                <div>
+                  <b>{stationsCompleted}</b>
+                  <span>到站</span>
+                </div>
+              </div>
+            </>
+          )}
 
+          {rankedSubmission && rankedSubmission.status !== "idle" ? (
+            <div className="ranked-result" role="status" aria-live="polite">
+              {rankedSubmission.status === "submitting" ? (
+                <>
+                  <span className="ranked-result-kicker">排位成绩验证中</span>
+                  <strong>正在重放本局输入轨迹…</strong>
+                </>
+              ) : rankedSubmission.status === "error" ? (
+                <>
+                  <span className="ranked-result-kicker">本地成绩已保留</span>
+                  <strong>{rankedSubmission.message}</strong>
+                </>
+              ) : rankedSubmission.result.status === "quarantined" ? (
+                <>
+                  <span className="ranked-result-kicker">成绩待复核</span>
+                  <strong>本局暂未进入公开排行榜</strong>
+                </>
+              ) : (
+                <>
+                  <span className="ranked-result-kicker">
+                    {rankedSubmission.result.player.nickname} ·
+                    {rankedSubmission.result.player.tag}
+                  </span>
+                  <div className="ranked-result-ranks">
+                    <span>
+                      本周 <b>#{rankedSubmission.result.ranks.week}</b>
+                    </span>
+                    <span>
+                      总榜 <b>#{rankedSubmission.result.ranks.allTime}</b>
+                    </span>
+                  </div>
+                </>
+              )}
+              {leaderboardHref ? (
+                <a className="ranked-result-link" href={leaderboardHref}>
+                  查看排行榜与修改昵称 →
+                </a>
+              ) : null}
+            </div>
+          ) : null}
+
+        </div>
+        {reviewPanel}
         <div className="share-card-foot">
           {pkResult
             ? "依次比较总分、准确率和到站数"

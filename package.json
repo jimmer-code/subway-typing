@@ -14,7 +14,7 @@
     "start": "next start",
     "lint": "eslint",
     "test": "npm run test:typing && npm run test:maps && npm run test:leaderboard",
-    "test:typing": "tsx --test src/lib/typing-engine.test.ts src/lib/shuangpin.test.ts src/lib/leaderboard-types.test.ts src/lib/metro-data.test.ts src/lib/pk-types.test.ts src/lib/input-capabilities.test.ts",
+    "test:typing": "tsx --test src/lib/typing-engine.test.ts src/lib/shuangpin.test.ts src/lib/leaderboard-types.test.ts src/lib/metro-data.test.ts src/lib/pk-types.test.ts src/lib/input-capabilities.test.ts src/lib/storage.test.ts src/lib/ride-review.test.ts src/lib/transfer-route.test.ts",
     "test:maps": "python3 -m unittest discover -s data -p 'test_*.py' && tsx --test src/lib/map-path.test.ts src/lib/map-scene-loader.test.ts",
     "test:leaderboard": "tsx --test server/leaderboard/*.test.ts server/pk/*.test.ts"
   },

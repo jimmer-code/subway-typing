@@ -91,7 +91,16 @@ export interface GameStats {
   stationCount: number;
 }
 
+export interface PracticeStats {
+  bestWpm: number;
+  bestAccuracy: number;
+  completions: number;
+  stations: number;
+}
+
 export interface PlayResult {
+  city?: string;
+  practice?: "transfer" | "drill";
   mode: GameMode;
   lineId: string;
   stationsCompleted: number;
@@ -103,6 +112,9 @@ export interface PlayResult {
 }
 
 export interface UnlockedData {
+  version: 2;
+  cities: Record<string, PracticeStats>;
+  lines: Record<string, PracticeStats>;
   unlockedStations: string[];
   unlockedLines: string[];
   playHistory: PlayResult[];

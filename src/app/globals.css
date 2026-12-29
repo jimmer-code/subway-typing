@@ -17,7 +17,9 @@
   --surface-border: #e2e6ea;
   --text: #111;
   --text-soft: #5f6b78;
-  --text-muted: #8b98a6;
+  --text-muted: #586674;
+  --practice-accent: #17643d;
+  --practice-slow: #993d0b;
   --station-dot: #c4c4c4;
   --train-car: #1f2937;
   --train-window: #cfe8ff;
@@ -1263,7 +1265,9 @@
   --surface-border: #2b3c50;
   --text: #edf4fb;
   --text-soft: #b7c5d4;
-  --text-muted: #8799ad;
+  --text-muted: #a4b6c8;
+  --practice-accent: #77dbab;
+  --practice-slow: #ffb079;
   --station-dot: #718196;
   --train-car: #d7dde5;
   --train-window: #ffd98a;
@@ -1489,8 +1493,7 @@ body:has(.leaderboard-page) {
 }
 
 .route-line-grid.adventure-route-grid {
-  flex: 1;
-  overflow-y: auto;
+  flex: none;
   padding-right: 2px;
 }
 
@@ -1560,18 +1563,9 @@ body:has(.leaderboard-page) {
 }
 
 /* 自由模式 · 通关点亮 */
-.adventure-cleared-meta {
-  margin: 0 0 14px;
-  text-align: center;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--text-muted);
-  letter-spacing: 0.02em;
-}
-
 .adventure-line-star,
 .adventure-line-star-inline {
-  color: #d4a017;
+  color: #906701;
   font-weight: 900;
   line-height: 1;
   text-shadow: 0 0 10px color-mix(in srgb, #f0c14a 40%, transparent);
@@ -1611,7 +1605,7 @@ body:has(.leaderboard-page) {
 .adventure-source-tabs {
   align-self: center;
   display: flex;
-  width: min(272px, 100%);
+  width: min(376px, 100%);
   margin-bottom: 16px;
   padding: 4px;
   border: 1px solid var(--surface-border);
@@ -1622,7 +1616,7 @@ body:has(.leaderboard-page) {
 .adventure-source-tab {
   flex: 1;
   min-height: 40px;
-  padding: 0 18px;
+  padding: 0 6px;
   border: 0;
   border-radius: 9px;
   background: transparent;
@@ -1744,18 +1738,8 @@ body:has(.leaderboard-page) {
   color: var(--text-muted);
 }
 
-/* 完成用时：分享卡第二焦点（总分仍是主数字） */
 .share-card-elapsed {
-  margin-top: 14px;
-  padding: 12px 14px 11px;
-  border-radius: 12px;
-  background: rgba(37, 99, 235, 0.08);
-  border: 1.5px solid rgba(37, 99, 235, 0.18);
-}
-
-:root[data-theme="night"] .share-card-elapsed {
-  background: rgba(96, 165, 250, 0.1);
-  border-color: rgba(96, 165, 250, 0.22);
+  margin-top: 6px;
 }
 
 .share-card-elapsed-line {
@@ -1768,23 +1752,10 @@ body:has(.leaderboard-page) {
 
 .share-card-elapsed-num {
   font-family: ui-monospace, "Space Mono", monospace;
-  font-size: 1.35rem;
+  font-size: 15px;
   font-weight: 900;
   letter-spacing: -0.02em;
-  color: #2563eb;
-  font-style: normal;
-}
-
-:root[data-theme="night"] .share-card-elapsed-num {
-  color: #60a5fa;
-}
-
-.share-card-elapsed-sub {
-  margin: 4px 0 0;
-  font-size: 12.5px;
-  font-weight: 800;
   color: var(--text);
-  letter-spacing: 0.04em;
 }
 
 .share-card-tier {
@@ -2559,7 +2530,7 @@ body:has(.leaderboard-page) {
 }
 
 .next-char.miss {
-  color: #ef4444 !important;
+  color: var(--practice-slow) !important;
   display: inline-block;
   animation: typingshake 0.3s ease-in-out;
 }
@@ -2567,7 +2538,7 @@ body:has(.leaderboard-page) {
 /* 原版 miss：待输入首字符变红抖动；已输入区保持正确色，错键永不写入 */
 .game-signboard.miss-flash .typing .rest:first-of-type,
 .game-signboard .typing .rest.next-char.miss {
-  color: #ef4444 !important;
+  color: var(--practice-slow) !important;
   animation: typingshake 0.3s ease-in-out;
 }
 
@@ -2780,7 +2751,7 @@ body:has(.leaderboard-page) {
 }
 
 .map-screen-label.input .map-screen-label-text {
-  fill: color-mix(in srgb, var(--active-route-visible) 72%, var(--text));
+  fill: var(--text);
 }
 
 .game-map-compass,
@@ -3392,7 +3363,7 @@ body:has(.leaderboard-page) {
 }
 
 .game-signboard .location {
-  color: #999;
+  color: var(--text-soft);
   letter-spacing: 0.05em;
   font-size: 0.85rem;
   overflow-wrap: anywhere;
@@ -3414,7 +3385,8 @@ body:has(.leaderboard-page) {
 .game-signboard .typing {
   text-align: center;
   letter-spacing: 0.04em;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
   grid-column: 1 / -1;
   margin-top: 0.4rem;
   font-family: ui-monospace, monospace;
@@ -3432,7 +3404,7 @@ body:has(.leaderboard-page) {
 }
 
 .game-signboard .typing .rest {
-  color: #c2c2c2;
+  color: var(--text-muted);
 }
 
 .game-signboard .typing .typing-space {
@@ -4004,7 +3976,7 @@ body:has(.leaderboard-page) {
   background: rgba(17, 17, 17, 0.72);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
   position: fixed;
-  top: 68px;
+  top: 16px;
   right: 16px;
   z-index: 4;
 }
@@ -4191,13 +4163,13 @@ body:has(.leaderboard-page) {
 /* ========== 移动端适配 ========== */
 @media (max-width: 720px) {
   .game-map-compass {
-    top: calc(100px + env(safe-area-inset-top, 0px));
+    top: calc(123px + env(safe-area-inset-top, 0px));
     bottom: auto;
     left: 10px;
   }
 
   .game-map-attribution {
-    top: calc(104px + env(safe-area-inset-top, 0px));
+    top: calc(127px + env(safe-area-inset-top, 0px));
     right: 10px;
     bottom: auto;
   }
@@ -4266,15 +4238,14 @@ body:has(.leaderboard-page) {
   }
 
   .game-signboard .typing {
-    white-space: normal;
-    word-break: break-all;
     font-size: clamp(0.95rem, 4.5vw, 1.2rem);
     line-height: 1.35;
   }
 
   .game-back {
-    top: calc(10px + env(safe-area-inset-top, 0px));
-    left: 10px;
+    top: calc(15px + env(safe-area-inset-top, 0px));
+    z-index: 21;
+    left: 15px;
     padding: 8px 11px;
     font-size: 11px;
     min-height: 36px;
@@ -4289,9 +4260,16 @@ body:has(.leaderboard-page) {
   }
 
   .theme-toggle {
-    top: calc(10px + env(safe-area-inset-top, 0px));
-    right: 10px;
+    top: calc(15px + env(safe-area-inset-top, 0px));
+    right: 15px;
+    z-index: 21;
+    padding: 2px;
+    gap: 0;
   }
+
+  .theme-btn { width: 34px; height: 34px; }
+  .game-ticket-station { margin-top: 3px; }
+  .game-ticket-inner { overflow-wrap: anywhere; }
 
   /* 首页 */
   .home-hero {
@@ -5082,4 +5060,237 @@ body:has(.leaderboard-page) {
   .leaderboard-board-head {
     padding-inline: 14px;
   }
+}
+
+/* 自由模式与本地练习 */
+.route-setup-content > * { flex-shrink: 0; }
+.route-setup-page .mode-line-btn { backdrop-filter: none; }
+.route-setup-page .line-badge { border-radius: 12px; }
+.route-setup-page :focus-visible,
+.with-review :focus-visible,
+.game-root button:focus-visible {
+  outline: 2px solid var(--practice-accent);
+  outline-offset: 2px;
+}
+
+.practice-profile, .line-progress, .transfer-summary,
+.ride-review figcaption, .speed-range {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.practice-profile { margin-bottom: 14px; }
+.practice-profile p, .transfer-planner p, .ride-review p {
+  margin-top: 4px;
+  color: var(--text-soft);
+  line-height: 1.6;
+  font-size: 13px;
+}
+
+.practice-profile button {
+  min-height: 40px;
+  color: var(--text-soft);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.line-progress {
+  margin-top: auto;
+  padding-top: 6px;
+  border-top: 1px solid var(--surface-border);
+  color: var(--text-soft);
+  font-size: 12px;
+}
+.line-progress b, .transfer-cue { color: var(--practice-accent); }
+
+.transfer-planner {
+  width: min(100%, 540px);
+  margin: 4px auto;
+  overflow-wrap: anywhere;
+}
+
+.transfer-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr);
+  align-items: end;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.transfer-fields label { font-size: 13px; font-weight: 700; }
+.transfer-fields input {
+  display: block;
+  margin-top: 6px;
+  width: 100%;
+  height: 46px;
+  padding-inline: 12px;
+  font-size: 16px;
+  border-radius: 8px;
+  border: 1px solid var(--text-muted);
+  background: var(--surface);
+}
+.transfer-fields input::placeholder { color: var(--text-muted); font-weight: 500; }
+.transfer-fields button, .transfer-hits button {
+  display: grid;
+  place-content: center;
+  min-height: 44px;
+  border-radius: 8px;
+  background: var(--surface-soft);
+  color: var(--text);
+  cursor: pointer;
+}
+.transfer-hits { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.transfer-hits button { padding-inline: 14px; font-size: 14px; }
+.transfer-summary { padding-block: 14px; border-top: 1px solid var(--surface-border); }
+.transfer-summary strong { font-size: 16px; }
+.transfer-summary span, .transfer-legs div { color: var(--text-soft); }
+.transfer-legs { margin-bottom: 20px; padding-left: 5px; }
+.transfer-legs li { position: relative; padding-left: 22px; }
+.transfer-legs li::before {
+  content: "";
+  position: absolute;
+  inset: 6px auto auto 0;
+  width: 12px;
+  height: 12px;
+  border: 3px solid var(--text);
+  border-radius: 50%;
+}
+.transfer-legs div {
+  margin: 0 0 0 -18px;
+  padding: 12px 0 12px 14px;
+  border-left: 4px solid;
+  font-size: 14px;
+}
+.transfer-legs b { color: var(--text); }
+
+.practice-action {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 800;
+  background: var(--practice-accent);
+  color: var(--surface);
+  cursor: pointer;
+}
+.practice-action:disabled { opacity: 0.65; cursor: wait; }
+.practice-action:active { filter: brightness(0.88); }
+
+.game-signboard .band .badge { background: rgba(0, 0, 0, 0.63); }
+.game-ticket-badge, .game-start-btn, .result-btn-rank { color: #291607; }
+.game-back, .route-setup-topbar .auth-btn { color: #fff; background: #273645; }
+.game-signboard .typing .ok { text-decoration: underline; text-underline-offset: 3px; }
+
+/* 单机结算沿用车票，复盘与成绩并排 */
+.result-overlay.with-review {
+  justify-content: safe center;
+  font-variant-numeric: tabular-nums;
+}
+.with-review > * { flex: none; width: min(760px, 100%); }
+.with-review .share-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  column-gap: 24px;
+  padding: 24px;
+  overflow-wrap: anywhere;
+}
+.with-review .share-card-foot { grid-column: 1 / -1; }
+.with-review .share-card-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.with-review .arena-bot-name { grid-row: 2; grid-column: 1 / -1; font-size: 16px; }
+.with-review .share-card-score { background: var(--surface-soft); padding: 10px; margin-top: 12px; }
+.with-review :is(.share-card-tier, .share-card-score-label, .share-card-score-num) {
+  color: var(--practice-accent);
+}
+.with-review .share-card-title { font-size: 24px; }
+.with-review .share-card-stats span { font-size: 12px; }
+.with-review .share-card-score-num { font-size: 36px; }
+.ride-review {
+  border-left: 1px dashed var(--text-muted);
+  padding-left: 24px;
+  text-align: left;
+  align-content: center;
+}
+.ride-review h3 { font-size: 19px; font-weight: 900; }
+.ride-review .personal-record { color: var(--practice-accent); font-weight: 800; }
+.ride-review figure { margin-block: 16px; }
+.ride-review figcaption { color: var(--text-soft); font-weight: 700; }
+.speed-chart {
+  display: flex;
+  align-items: end;
+  justify-content: space-evenly;
+  gap: 2px;
+  height: 84px;
+  margin: 10px 0 6px;
+  border-bottom: 1px solid var(--surface-border);
+}
+.speed-chart li {
+  flex: 1;
+  min-width: 1px;
+  max-width: 32px;
+  border-radius: 3px 3px 0 0;
+  background: var(--text-muted);
+}
+.speed-chart .fast { background: var(--practice-accent); }
+.speed-chart .slow { background: var(--practice-slow); }
+.speed-range { font-size: 12px; }
+.speed-range b { color: var(--practice-accent); }
+.speed-range span + span b { color: var(--practice-slow); }
+.ride-review dl > div {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding-block: 6px;
+  font-size: 13px;
+  border-top: 1px solid var(--surface-border);
+}
+.ride-review dt { flex: none; width: 3em; color: var(--text-soft); }
+.ride-review dd { display: flex; flex-wrap: wrap; gap: 3px 12px; font-weight: 700; }
+.ride-review small { font-size: 12px; color: var(--text-muted); }
+.ride-review .practice-action { margin-top: 14px; }
+
+@media (hover: hover) and (pointer: fine) {
+  .transfer-fields button:hover, .transfer-hits button:hover {
+    outline: 1px solid var(--practice-accent);
+  }
+  .practice-action:hover { filter: brightness(0.92); }
+}
+@media (max-width: 680px) {
+  .route-city-picker select { font-size: 16px; }
+  .adventure-source-tab, .practice-profile button, .arena-btn { min-height: 44px; }
+  .transfer-fields { gap: 6px; }
+  .transfer-fields input { padding-inline: 7px; }
+  .transfer-fields input::placeholder { font-size: 13px; }
+  .practice-profile { gap: 2px; }
+  .with-review .share-card { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+  .with-review .share-card-actions { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .with-review :is(.arena-selector, .result-btn-rank, .arena-bot-name) { grid-column: 1 / -1; }
+  .with-review .result-btn { padding: 8px 6px; font-size: 15px; }
+  .with-review .share-card-brand { margin-bottom: 6px; }
+  .with-review .share-card-tier { display: inline; margin-right: 8px; }
+  .with-review .share-card-title { display: inline; font-size: 20px; }
+  .with-review .share-card-blurb { display: none; }
+  .with-review .share-card-score { margin-top: 6px; padding: 6px; }
+  .with-review .share-card-score > span { display: inline; margin-inline: 4px; vertical-align: middle; }
+  .with-review .share-card-score-num { font-size: 24px; }
+  .with-review .share-card-stats { margin-top: 6px; }
+  .ride-review { margin-top: 16px; padding: 12px 0 0; border: 0; border-top: 1px dashed var(--text-muted); }
+  .ride-review figure { margin-block: 10px; }
+  .speed-chart { height: 58px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .game-root *, .route-setup-page *, .with-review * {
+    animation: none !important;
+    transition: none !important;
+  }
+  .route-setup-page .mode-line-btn:hover, .with-review .result-btn:hover:not(:disabled) { transform: none; }
 }

@@ -11,14 +11,18 @@ import {
   type CSSProperties,
   type FormEvent,
 } from "react";
+import { flushSync } from "react-dom";
+import TransferPlanner from "@/components/TransferPlanner";
+import type { TransferRoute } from "@/lib/transfer-route";
 import { useRouter, useSearchParams } from "next/navigation";
 import { CITY_ORDER, getCityData, searchStations } from "@/lib/metro-data";
 import {
-  unlockStation,
+  clearPracticeRecords,
+  getUnlockedData,
+  type PersonalRecord,
   recordPlayResult,
-  clearLine,
   getSettings,
-  getClearedLineIds,
+  clearedLineKey,
   saveSettings,
   setSelectedCity,
 } from "@/lib/storage";
@@ -34,10 +38,7 @@ import {
   adventureRouteIsRanked,
   countAdventureTargetUnits,
 } from "@/lib/adventure-ranking";
-import {
-  peekCityMapScene,
-  preloadCityMapScene,
-} from "@/lib/map-scene-loader";
+import { preloadCityMapScene } from "@/lib/map-scene-loader";
 import { getStationReading } from "@/lib/typing-engine";
 import TypingGame from "@/components/TypingGame";
 import type {
@@ -48,6 +49,8 @@ import type {
   MetroLine,
   ShuangpinScheme,
   CityMapScene,
+  PracticeStats,
+  UnlockedData,
 } from "@/lib/types";
 import {
   leaderboardArena,
@@ -60,6 +63,15 @@ import {
   normalizeInputMethodForCity,
   preferredInputMethodForCitySelection,
 } from "@/lib/input-method";
+
+function lineStyle(color: string) {
+  const [red, green, blue] = [1, 3, 5].map(offset => {
+    const channel = parseInt(color.slice(offset, offset + 2), 16) / 255;
+    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  const luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+  return { background: color, color: luminance > 0.179 ? "#000" : "#fff" };
+}
 
 /** 本次站点序列是否覆盖整条线路（正序或逆序） */
 function isFullLineRun(line: MetroLine | undefined, stations: Station[]): boolean {
@@ -143,13 +155,14 @@ function PlayPageInner({ city }: { city: string }) {
   const mode = (searchParams.get("mode") as GameMode) || "adventure";
   const router = useRouter();
 
-  const [gameState, setGameState] = useState<
-    "setup" | "playing" | "selecting"
-  >("setup");
-  const [stations, setStations] = useState<Station[]>([]);
-  const [lineColor, setLineColor] = useState<string>("#00ab39");
-  const [lineName, setLineName] = useState<string>("");
-  const [lineId, setLineId] = useState<string>("");
+  const [ride, setRide] = useState<
+    | { kind: "line"; line: MetroLine; stations: Station[] }
+    | ({ kind: "transfer" } & TransferRoute)
+    | { kind: "drill"; stations: Station[]; sequence: number }
+    | null
+  >(null);
+  const [record, setRecord] = useState<PersonalRecord | null>(null);
+  const lineId = ride?.kind === "line" ? ride.line.id : "";
   const [gameMapScene, setGameMapScene] = useState<
     CityMapScene | undefined
   >();
@@ -185,7 +198,11 @@ function PlayPageInner({ city }: { city: string }) {
   }, [city]);
 
   useEffect(() => {
-    void preloadCityMapScene(city);
+    let active = true;
+    void preloadCityMapScene(city).then(scene => {
+      if (active) setGameMapScene(scene);
+    });
+    return () => { active = false; };
   }, [city]);
 
   if (!cityData) {
@@ -206,15 +223,11 @@ function PlayPageInner({ city }: { city: string }) {
 
   const gameMode = mode;
 
-  // Setup based on mode
-  const startGame = async (
-    selectedStations: Station[],
-    color: string,
-    name: string,
-    id: string = ""
-  ) => {
+  const startGame = async (selectedStations: Station[], line: MetroLine) => {
     if (selectedStations.length === 0) return;
+    const id = line.id;
     setStartingLineId(id);
+    setRecord(null);
     setRankedRun(null);
     setRankedInputMethod(null);
     setPendingRankedEvents(null);
@@ -226,12 +239,16 @@ function PlayPageInner({ city }: { city: string }) {
     setNicknameError("");
     rankedIdempotencyKeyRef.current = null;
 
-    if ((gameMode === "loop" || gameMode === "adventure") && id) {
-      const settings = getSettings();
-      const inputMethod = normalizeInputMethodForCity(
-        city,
-        settings.inputMethod
-      );
+    const settings = getSettings();
+    const inputMethod = normalizeInputMethodForCity(city, settings.inputMethod);
+    const scheme = settings.shuangpinScheme as ShuangpinScheme;
+    const eligible = gameMode === "loop" || (
+      gameMode === "adventure" && adventureRouteIsRanked(
+        countAdventureTargetUnits(selectedStations, inputMethod, scheme),
+        inputMethod
+      )
+    );
+    if (eligible) {
       try {
         const run = await createRankedRun({
           mode: gameMode,
@@ -239,7 +256,7 @@ function PlayPageInner({ city }: { city: string }) {
           city,
           lineId: id,
           inputMethod,
-          shuangpinScheme: settings.shuangpinScheme as ShuangpinScheme,
+          shuangpinScheme: scheme,
           stationNames:
             gameMode === "adventure"
               ? selectedStations.map((station) => station.name)
@@ -256,16 +273,23 @@ function PlayPageInner({ city }: { city: string }) {
       }
     }
 
-    setStations(selectedStations);
-    setLineColor(color);
-    setLineName(name);
-    setLineId(id);
-    setGameMapScene(peekCityMapScene(city));
-    setGameState("playing");
+    setRide({ kind: "line", line, stations: selectedStations });
     setStartingLineId(null);
   };
 
-  const handleComplete = async (
+  const startDrill = (stations: Station[]) => {
+    // 同步挂载输入框，保留移动端点击手势。
+    flushSync(() => {
+      setRecord(null);
+      setRankedRun(null);
+      setRankedSubmission({ status: "idle" });
+      setPendingRankedEvents(null);
+      const sequence = ride?.kind === "drill" ? ride.sequence + 1 : 1;
+      setRide({ kind: "drill", stations, sequence });
+    });
+  };
+
+  const handleComplete = (
     stats: {
       wpm: number;
       accuracy: number;
@@ -274,32 +298,19 @@ function PlayPageInner({ city }: { city: string }) {
     },
     rankedEvents: RankedInputEvent[] = []
   ) => {
-    const id = lineId || lineName;
-    recordPlayResult({
+    if (!ride) return;
+    const { stations } = ride;
+    const fullLine = ride.kind === "line" &&
+      stats.stationsCompleted === stations.length && isFullLineRun(ride.line, stations);
+    setRecord(recordPlayResult({
+      ...stats,
+      city,
       mode: gameMode,
-      lineId: id,
-      stationsCompleted: stats.stationsCompleted,
+      practice: ride.kind === "line" ? undefined : ride.kind,
+      lineId,
       totalStations: stations.length,
-      wpm: stats.wpm,
-      accuracy: stats.accuracy,
-      score: stats.score,
       timestamp: Date.now(),
-    });
-
-    // 冒险：解锁经过的站
-    if (gameMode === "adventure") {
-      stations.slice(0, stats.stationsCompleted).forEach((s) => {
-        unlockStation(s.name, id);
-      });
-    }
-
-    // 打完整条线（环线挑战选线即整线；冒险若贯通全线）→ 首页地图官方色点亮
-    const line = cityData.lines.find((l) => l.id === lineId);
-    const finishedAll =
-      stats.stationsCompleted >= stations.length && stations.length > 0;
-    if (finishedAll && lineId && isFullLineRun(line, stations)) {
-      clearLine(city, lineId);
-    }
+    }, stations.slice(0, stats.stationsCompleted).map(s => s.name), fullLine));
 
     if (rankedRun) {
       setPendingRankedEvents(rankedEvents);
@@ -397,20 +408,27 @@ function PlayPageInner({ city }: { city: string }) {
     });
   };
 
-  if (gameState === "playing" && stations.length > 0) {
+  if (ride) {
+    const drillKey = ride.kind === "drill" ? `drill-${ride.sequence}` : undefined;
+    const line = ride.kind === "line" ? ride.line : undefined;
     return (
       <div className="h-full">
         <TypingGame
-          key={rankedRun?.runId ?? `${gameMode}:${lineId}`}
-          stations={stations}
-          lineColor={lineColor}
-          lineName={lineName}
-          lineId={lineId}
+          key={drillKey ?? rankedRun?.runId ?? ride.kind}
+          stations={ride.stations}
+          lineColor={line?.color ?? "#207253"}
+          lineName={line?.name ?? (drillKey ? "专项加练" : "自定义行程")}
+          lineId={line?.id}
+          legs={ride.kind === "transfer" ? ride.legs : undefined}
+          personalRecord={record}
+          onDrill={startDrill}
+          autoStartKey={drillKey}
+          onRetry={drillKey ? () => startDrill(ride.stations) : undefined}
           cityPinyin={city}
           mapScene={gameMapScene}
           onComplete={handleComplete}
           onExit={() => router.push("/")}
-          timeLimit={gameMode === "loop" ? 60 : undefined}
+          timeLimit={line && gameMode === "loop" ? 60 : undefined}
           rankedRunId={rankedRun?.runId}
           rankedMode={rankedRun?.mode}
           rankedSubmission={rankedSubmission}
@@ -424,7 +442,7 @@ function PlayPageInner({ city }: { city: string }) {
               : undefined
           }
           onRankedRetry={() => {
-            setGameState("setup");
+            setRide(null);
             setRankedRun(null);
             setRankedInputMethod(null);
             setPendingRankedEvents(null);
@@ -456,6 +474,10 @@ function PlayPageInner({ city }: { city: string }) {
       cityData={cityData}
       mode={gameMode}
       onStart={startGame}
+      onPlan={(route) => {
+        setRecord(null);
+        setRide({ kind: "transfer", ...route });
+      }}
       onBack={() => router.push("/")}
       onCityChange={(nextCity) => {
         if (nextCity === city) return;
@@ -521,10 +543,21 @@ function RouteCityPicker({
   );
 }
 
+function LineProgress({ stats }: { stats?: PracticeStats }) {
+  if (!stats) return null;
+  return (
+    <div className="line-progress">
+      <b>PB {stats.bestWpm} 字/分</b>
+      <span>{stats.bestAccuracy}% · {stats.completions} 次 · {stats.stations} 站</span>
+    </div>
+  );
+}
+
 function ModeSetup({
   cityData,
   mode,
   onStart,
+  onPlan,
   onBack,
   onCityChange,
   startingLineId,
@@ -533,18 +566,21 @@ function ModeSetup({
 }: {
   cityData: CityData;
   mode: GameMode;
-  onStart: (
-    stations: Station[],
-    color: string,
-    name: string,
-    lineId?: string
-  ) => void | Promise<void>;
+  onStart: (stations: Station[], line: MetroLine) => void;
+  onPlan: (route: TransferRoute) => void;
   onBack: () => void;
   onCityChange: (city: string) => void;
   startingLineId: string | null;
   inputMethod: InputMethod;
   shuangpinScheme: ShuangpinScheme;
 }) {
+  const [profile, setProfile] = useState<UnlockedData | null>(null);
+  useEffect(() => {
+    const refresh = () => setProfile(getUnlockedData());
+    refresh();
+    window.addEventListener("storage", refresh);
+    return () => window.removeEventListener("storage", refresh);
+  }, []);
   const modeTitles: Record<GameMode, string> = {
     adventure: "自由模式",
     loop: "限时挑战",
@@ -561,12 +597,14 @@ function ModeSetup({
     fullline: "选择一条线路，从始发站打到终点站",
   };
 
-  // 目前只开放：冒险 + 环线
   if (mode === "adventure") {
     return (
       <AdventureSetup
         cityData={cityData}
         onStart={onStart}
+        onPlan={onPlan}
+        profile={profile}
+        onClear={() => setProfile(getUnlockedData())}
         onBack={onBack}
         onCityChange={onCityChange}
         inputMethod={inputMethod}
@@ -607,7 +645,7 @@ function ModeSetup({
                 disabled={startingLineId != null}
                 onClick={() => {
                   const stations = [...l.stations];
-                  void onStart(stations, l.color, l.name, l.id);
+                  void onStart(stations, l);
                 }}
                 className="mode-line-btn route-line-card"
                 style={
@@ -618,17 +656,22 @@ function ModeSetup({
               >
                 <span
                   className="line-badge flex-shrink-0"
-                  style={{ background: l.color }}
+                  style={lineStyle(l.color)}
                 >
-                  {l.id}
+                  {l.shortName ?? l.id}
                 </span>
                 <div className="flex-1">
-                  <div className="font-bold text-[var(--fg)]">{l.name}</div>
+                  <div className="font-bold text-[var(--fg)]">
+                    {l.name}
+                    {profile?.unlockedLines.includes(clearedLineKey(cityData.cityPinyin, l.id)) &&
+                      <span className="adventure-line-star" aria-label="已打卡">✦</span>}
+                  </div>
                   <div className="text-xs text-[var(--muted)]">
                     {startingLineId === l.id
                       ? "正在连接排位…"
                       : `${l.stations.length} 站 · ${l.stations[0]?.name} → ${l.stations[l.stations.length - 1]?.name}`}
                   </div>
+                  <LineProgress stats={profile?.lines[clearedLineKey(cityData.cityPinyin, l.id)]} />
                 </div>
                 <svg viewBox="0 0 24 24" className="w-5 h-5 text-[var(--muted)]" fill="none" stroke="currentColor" strokeWidth={2}>
                   <path d="M9 18l6-6-6-6" />
@@ -682,7 +725,7 @@ function AdventureRankHint({
         marginTop: 5,
         fontSize: 11,
         fontWeight: 700,
-        color: isRanked ? "var(--success, #27833c)" : "var(--text-muted)",
+        color: isRanked ? "var(--practice-accent)" : "var(--text-muted)",
       }}
     >
       {isRanked
@@ -694,31 +737,32 @@ function AdventureRankHint({
 
 function AdventureSetup({
   cityData,
+  profile,
+  onClear,
   onStart,
+  onPlan,
   onBack,
   onCityChange,
   inputMethod,
   shuangpinScheme,
 }: {
+  profile: UnlockedData | null;
+  onClear: () => void;
   cityData: CityData;
-  onStart: (stations: Station[], color: string, name: string, lineId?: string) => void;
+  onStart: (stations: Station[], line: MetroLine) => void;
+  onPlan: (route: TransferRoute) => void;
   onBack: () => void;
   onCityChange: (city: string) => void;
   inputMethod: InputMethod;
   shuangpinScheme: ShuangpinScheme;
 }) {
-  type Tab = "search" | "line";
+  type Tab = "search" | "line" | "transfer";
 
   const [tab, setTab] = useState<Tab>("line");
   const [query, setQuery] = useState("");
   const [picked, setPicked] = useState<Station | null>(null);
   const [selectedLineId, setSelectedLineId] = useState<string | null>(null);
-  /** localStorage 通关线，仅客户端读取，避免 SSR 水合不一致 */
-  const [clearedLineIds, setClearedLineIds] = useState<string[]>([]);
-
-  useEffect(() => {
-    setClearedLineIds(getClearedLineIds(cityData.cityPinyin));
-  }, [cityData.cityPinyin]);
+  const [clearFailed, setClearFailed] = useState(false);
 
   useEffect(() => {
     setTab("line");
@@ -728,13 +772,20 @@ function AdventureSetup({
   }, [cityData.cityPinyin]);
 
   const clearedSet = useMemo(
-    () => new Set(clearedLineIds),
-    [clearedLineIds]
+    () => new Set(profile?.unlockedLines),
+    [profile]
   );
   const clearedCount = cityData.lines.filter((line) =>
-    clearedSet.has(line.id)
+    clearedSet.has(clearedLineKey(cityData.cityPinyin, line.id))
   ).length;
   const totalLines = cityData.lines.length;
+  const cityStats = profile?.cities[cityData.cityPinyin];
+  const clearProfile = () => {
+    if (!window.confirm("清空所有城市的本地成绩、打卡和解锁记录？此操作无法撤销。")) return;
+    const cleared = clearPracticeRecords();
+    setClearFailed(!cleared);
+    if (cleared) onClear();
+  };
 
   const busiestTransfer = cityData.transfers.length > 0
     ? cityData.transfers.reduce((best, transfer) =>
@@ -794,7 +845,7 @@ function AdventureSetup({
     ? "← 重选站点"
     : selectedLineId
       ? "← 重选线路"
-      : "← 返回（ESC）";
+      : "← 返回首页";
 
   return (
     <div className="mode-setup-page route-setup-page">
@@ -863,7 +914,7 @@ function AdventureSetup({
                         marginBottom: 10,
                       }}
                     >
-                      <span className="line-badge" style={{ background: line.color }}>
+                      <span className="line-badge" style={lineStyle(line.color)}>
                         {line.shortName ?? line.id}
                       </span>
                       <span style={{ fontWeight: 800, fontSize: 14 }}>{line.name}</span>
@@ -872,14 +923,7 @@ function AdventureSetup({
                       {idx < line.stations.length - 1 && (
                         <button
                           type="button"
-                          onClick={() => {
-                            onStart(
-                              line.stations.slice(idx),
-                              line.color,
-                              line.name,
-                              line.id
-                            );
-                          }}
+                          onClick={() => onStart(line.stations.slice(idx), line)}
                           style={{
                             flex: 1,
                             minWidth: 140,
@@ -887,10 +931,9 @@ function AdventureSetup({
                             borderRadius: 12,
                             border: "none",
                             cursor: "pointer",
-                            color: "#fff",
                             fontWeight: 800,
                             fontSize: 13,
-                            background: line.color,
+                            ...lineStyle(line.color),
                           }}
                         >
                           往 {line.stations[line.stations.length - 1].name}
@@ -905,14 +948,7 @@ function AdventureSetup({
                       {idx > 0 && (
                         <button
                           type="button"
-                          onClick={() => {
-                            onStart(
-                              line.stations.slice(0, idx + 1).reverse(),
-                              line.color,
-                              line.name,
-                              line.id
-                            );
-                          }}
+                          onClick={() => onStart(line.stations.slice(0, idx + 1).reverse(), line)}
                           style={{
                             flex: 1,
                             minWidth: 140,
@@ -920,7 +956,7 @@ function AdventureSetup({
                             borderRadius: 12,
                             border: `1px solid ${line.color}`,
                             cursor: "pointer",
-                            color: line.color,
+                            color: "var(--text)",
                             fontWeight: 800,
                             fontSize: 13,
                             background: "var(--surface)",
@@ -954,7 +990,7 @@ function AdventureSetup({
                 flexWrap: "wrap",
               }}
             >
-              <span className="line-badge" style={{ background: selectedLine.color }}>
+              <span className="line-badge" style={lineStyle(selectedLine.color)}>
                 {selectedLine.shortName ?? selectedLine.id}
               </span>
               <h2
@@ -974,7 +1010,7 @@ function AdventureSetup({
               }}
             >
               共 {selectedLine.stations.length} 站 · 从始发站或终点站出发
-              {clearedSet.has(selectedLine.id) ? (
+              {clearedSet.has(clearedLineKey(cityData.cityPinyin, selectedLine.id)) ? (
                 <>
                   {" · "}
                   <span className="adventure-line-star-inline" aria-label="已点亮">
@@ -991,14 +1027,7 @@ function AdventureSetup({
                 <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                   <button
                     type="button"
-                    onClick={() =>
-                      onStart(
-                        [...selectedLine.stations],
-                        selectedLine.color,
-                        selectedLine.name,
-                        selectedLine.id
-                      )
-                    }
+                    onClick={() => onStart([...selectedLine.stations], selectedLine)}
                     className="mode-line-btn"
                     style={{ marginBottom: 0, padding: "14px 16px" }}
                   >
@@ -1025,14 +1054,7 @@ function AdventureSetup({
 
                   <button
                     type="button"
-                    onClick={() =>
-                      onStart(
-                        [...selectedLine.stations].reverse(),
-                        selectedLine.color,
-                        selectedLine.name,
-                        selectedLine.id
-                      )
-                    }
+                    onClick={() => onStart([...selectedLine.stations].reverse(), selectedLine)}
                     className="mode-line-btn"
                     style={{ marginBottom: 0, padding: "14px 16px" }}
                   >
@@ -1074,72 +1096,43 @@ function AdventureSetup({
             >
               从哪出发？
             </h2>
-            <p
-              style={{
-                margin: "0 0 8px",
-                textAlign: "center",
-                fontSize: 12.5,
-                color: "var(--text-muted)",
-                lineHeight: 1.6,
-              }}
-            >
-              选线路从始发/终点站开打，或搜索{cityData.city}任意站点
-            </p>
-            <p className="adventure-cleared-meta" aria-live="polite">
-              {clearedCount === 0 ? (
-                "通关整线后，首页地图会亮起官方线色"
-              ) : clearedCount === totalLines ? (
-                <>
-                  <span className="adventure-line-star-inline" aria-hidden="true">
-                    ✦
-                  </span>{" "}
-                  全城 {totalLines} 条线路已点亮
-                </>
-              ) : (
-                <>
-                  <span className="adventure-line-star-inline" aria-hidden="true">
-                    ✦
-                  </span>{" "}
-                  {clearedCount} / {totalLines} 条线路已点亮
-                </>
-              )}
-            </p>
-
-            {/* Tab */}
-            <div
-              className="adventure-source-tabs"
-              role="tablist"
-              aria-label="选择出发方式"
-            >
-              <button
-                type="button"
-                role="tab"
-                className={`adventure-source-tab ${tab === "line" ? "active" : ""}`}
-                aria-selected={tab === "line"}
-                onClick={() => {
-                  setTab("line");
-                  setQuery("");
-                }}
-              >
-                选线路
-              </button>
-              <button
-                type="button"
-                role="tab"
-                className={`adventure-source-tab ${tab === "search" ? "active" : ""}`}
-                aria-selected={tab === "search"}
-                onClick={() => setTab("search")}
-              >
-                搜索站
-              </button>
+            <div className="adventure-source-tabs" role="group" aria-label="选择出发方式">
+              {(["line", "search", "transfer"] as const).map(source => (
+                <button
+                  key={source}
+                  type="button"
+                  className={`adventure-source-tab ${tab === source ? "active" : ""}`}
+                  aria-pressed={tab === source}
+                  onClick={() => setTab(source)}
+                >
+                  {{ line: "选线路", search: "搜索站", transfer: "跨线换乘" }[source]}
+                </button>
+              ))}
             </div>
 
-            {tab === "line" ? (
+            {tab === "line" && (
+              <div className="practice-profile">
+                <div>
+                  <strong>{cityData.city} · 已打卡 {clearedCount} / {totalLines} 条线路</strong>
+                  {cityStats ? (
+                    <p>完成 {cityStats.completions} 次 · 累计 {cityStats.stations} 站 · 最快 {cityStats.bestWpm} 字/分 · 最高准确率 {cityStats.bestAccuracy}%</p>
+                  ) : <p>打完整条线路，点亮首页地图</p>}
+                </div>
+                {profile && (profile.playHistory.length > 0 || profile.unlockedLines.length > 0) && (
+                  <button type="button" onClick={clearProfile}>清空本地记录</button>
+                )}
+                {clearFailed && <p role="alert">浏览器未能清空记录，请检查存储权限。</p>}
+              </div>
+            )}
+            {tab === "transfer" ? (
+              <TransferPlanner key={cityData.cityPinyin} city={cityData} onPlan={onPlan} />
+            ) : tab === "line" ? (
               <div className="route-line-grid adventure-route-grid">
                 {cityData.lines.map((line) => {
                   const first = line.stations[0];
                   const last = line.stations[line.stations.length - 1];
-                  const lit = clearedSet.has(line.id);
+                  const key = clearedLineKey(cityData.cityPinyin, line.id);
+                  const lit = clearedSet.has(key);
                   return (
                     <button
                       key={line.id}
@@ -1167,9 +1160,8 @@ function AdventureSetup({
                         <span
                           className="line-badge"
                           style={{
-                            background: line.color,
+                            ...lineStyle(line.color),
                             minWidth: 28,
-                            opacity: lit ? 1 : 0.72,
                           }}
                         >
                           {line.shortName ?? line.id}
@@ -1200,6 +1192,7 @@ function AdventureSetup({
                         <br />
                         {line.stations.length} 站
                       </div>
+                      <LineProgress stats={profile?.lines[key]} />
                     </button>
                   );
                 })}
@@ -1208,6 +1201,7 @@ function AdventureSetup({
               <>
                 <input
                   autoFocus
+                  aria-label="搜索出发站"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   onKeyDown={(e) => {
@@ -1222,9 +1216,8 @@ function AdventureSetup({
                     border: "1px solid var(--surface-border)",
                     background: "var(--surface-soft)",
                     color: "var(--text)",
-                    fontSize: 14,
+                    fontSize: 16,
                     fontWeight: 600,
-                    outline: "none",
                     marginBottom: 12,
                     flexShrink: 0,
                   }}
@@ -1308,195 +1301,6 @@ function AdventureSetup({
           </div>
         )}
       </section>
-    </div>
-  );
-}
-
-
-function SectionSetup({
-  cityData,
-  onStart,
-  onBack,
-}: {
-  cityData: CityData;
-  onStart: (stations: Station[], color: string, name: string, lineId?: string) => void;
-  onBack: () => void;
-}) {
-  const [fromQuery, setFromQuery] = useState("");
-  const [toQuery, setToQuery] = useState("");
-  const [fromResult, setFromResult] = useState<{
-    lineId: string;
-    lineName: string;
-    station: Station;
-    index: number;
-  } | null>(null);
-  const [toResult, setToResult] = useState<{
-    lineId: string;
-    lineName: string;
-    station: Station;
-    index: number;
-  } | null>(null);
-  const [searchingFrom, setSearchingFrom] = useState(false);
-  const [searchingTo, setSearchingTo] = useState(false);
-
-  const fromResults = fromQuery
-    ? searchStations(cityData.cityPinyin, fromQuery, 8)
-    : [];
-  const toResults = toQuery
-    ? searchStations(cityData.cityPinyin, toQuery, 8)
-    : [];
-
-  const handleStart = () => {
-    if (!fromResult || !toResult) return;
-    if (fromResult.lineId !== toResult.lineId) {
-      alert("请选择同一条线路上的两个站点");
-      return;
-    }
-    const line = cityData.lines.find((l) => l.id === fromResult.lineId);
-    if (!line) return;
-
-    const fromIdx = Math.min(fromResult.index, toResult.index);
-    const toIdx = Math.max(fromResult.index, toResult.index);
-    const stations = line.stations.slice(fromIdx, toIdx + 1);
-
-    onStart(stations, line.color, line.name, line.id);
-  };
-
-  return (
-    <div className="mode-setup-page flex flex-col items-center justify-center">
-      <div className="w-full max-w-md">
-        <h2 className="text-2xl font-bold mb-2 text-center">区间指定</h2>
-        <p className="text-sm text-[var(--muted)] text-center mb-6">
-          选择同一条线路上的起点和终点
-        </p>
-
-        {/* From station */}
-        <div className="mb-4">
-          <label className="text-sm font-bold text-[var(--fg)] block mb-2">
-            起点站
-          </label>
-          {fromResult ? (
-            <div className="flex items-center justify-between p-3 rounded-xl glass-panel border border-[var(--accent)]">
-              <div>
-                <span className="font-bold">{fromResult.station.name}</span>
-                <span className="text-xs text-[var(--muted)] ml-2">
-                  {fromResult.lineName}
-                </span>
-              </div>
-              <button
-                onClick={() => {
-                  setFromResult(null);
-                  setFromQuery("");
-                }}
-                className="text-[var(--muted)] hover:text-[var(--error)]"
-              >
-                ✕
-              </button>
-            </div>
-          ) : (
-            <input
-              type="text"
-              value={fromQuery}
-              onChange={(e) => setFromQuery(e.target.value)}
-              onFocus={() => setSearchingFrom(true)}
-              onBlur={() => setTimeout(() => setSearchingFrom(false), 200)}
-              placeholder="输入站名或拼音搜索..."
-              className="w-full p-3 rounded-xl glass-panel border border-[var(--border-color)] text-[var(--fg)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--accent)]"
-            />
-          )}
-          {searchingFrom && fromResults.length > 0 && (
-            <div className="mt-1 space-y-1 max-h-48 overflow-y-auto">
-              {fromResults.map((r, i) => (
-                <button
-                  key={i}
-                  onClick={() => {
-                    setFromResult(r);
-                    setFromQuery("");
-                    setSearchingFrom(false);
-                  }}
-                  className="w-full text-left p-2 rounded-lg glass-panel border border-[var(--border-color)] hover:border-[var(--accent)] transition-colors"
-                >
-                  <span className="font-medium">{r.station.name}</span>
-                  <span className="text-xs text-[var(--muted)] ml-2">
-                    {r.lineName}
-                  </span>
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* To station */}
-        <div className="mb-6">
-          <label className="text-sm font-bold text-[var(--fg)] block mb-2">
-            终点站
-          </label>
-          {toResult ? (
-            <div className="flex items-center justify-between p-3 rounded-xl glass-panel border border-[var(--accent)]">
-              <div>
-                <span className="font-bold">{toResult.station.name}</span>
-                <span className="text-xs text-[var(--muted)] ml-2">
-                  {toResult.lineName}
-                </span>
-              </div>
-              <button
-                onClick={() => {
-                  setToResult(null);
-                  setToQuery("");
-                }}
-                className="text-[var(--muted)] hover:text-[var(--error)]"
-              >
-                ✕
-              </button>
-            </div>
-          ) : (
-            <input
-              type="text"
-              value={toQuery}
-              onChange={(e) => setToQuery(e.target.value)}
-              onFocus={() => setSearchingTo(true)}
-              onBlur={() => setTimeout(() => setSearchingTo(false), 200)}
-              placeholder="输入站名或拼音搜索..."
-              className="w-full p-3 rounded-xl glass-panel border border-[var(--border-color)] text-[var(--fg)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--accent)]"
-            />
-          )}
-          {searchingTo && toResults.length > 0 && (
-            <div className="mt-1 space-y-1 max-h-48 overflow-y-auto">
-              {toResults.map((r, i) => (
-                <button
-                  key={i}
-                  onClick={() => {
-                    setToResult(r);
-                    setToQuery("");
-                    setSearchingTo(false);
-                  }}
-                  className="w-full text-left p-2 rounded-lg glass-panel border border-[var(--border-color)] hover:border-[var(--accent)] transition-colors"
-                >
-                  <span className="font-medium">{r.station.name}</span>
-                  <span className="text-xs text-[var(--muted)] ml-2">
-                    {r.lineName}
-                  </span>
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-
-        <button
-          onClick={handleStart}
-          disabled={!fromResult || !toResult}
-          className="w-full py-4 rounded-xl bg-[var(--accent)] text-white font-bold text-lg disabled:opacity-40 disabled:cursor-not-allowed hover:scale-105 transition-transform"
-        >
-          开始练习
-        </button>
-
-        <button
-          onClick={onBack}
-          className="mt-4 w-full py-3 rounded-xl glass-panel border border-[var(--border-color)] text-[var(--muted)] hover:text-[var(--fg)] transition-colors"
-        >
-          ← 返回首页
-        </button>
-      </div>
     </div>
   );
 }
