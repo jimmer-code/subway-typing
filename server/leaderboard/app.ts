@@ -906,7 +906,7 @@ export function createLeaderboardApp(options: CreateLeaderboardAppOptions) {
       const powHash = createHash("sha256")
         .update(`${run.pow_challenge}:${powSolution}`)
         .digest("hex");
-      if (!powHash.startsWith("0")) {
+      if (!powSolution || !powHash.startsWith("0")) {
         return apiError(c, 422, "pow_failed", "AI 竞技场需要完成验证挑战");
       }
     }
